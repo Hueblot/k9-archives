@@ -51,6 +51,19 @@ footer{border-top:1px solid #292b30;padding:25px 0;color:#81858c;font-size:12px}
 .home-bottom p{max-width:430px;color:#aeb0b5;line-height:1.7}
 @media(max-width:760px){.premium-hero{padding:39px 0 30px;grid-template-columns:1fr;gap:24px}.brand-art{height:245px}.paw-seal{width:125px;height:125px}.paw-seal svg{width:74px;height:74px}.home-tools{grid-template-columns:1fr;padding:20px 0 28px}.home-bottom{display:block;padding:32px 0 15px}.home-bottom p{margin-top:12px}.generation-control .btn{width:100%}}
 
+
+/* Quiet, focused homepage */
+.simple-home{min-height:calc(100vh - 190px);max-width:760px;margin:0 auto;padding:clamp(72px,13vh,145px) 0 70px;text-align:center;position:relative}
+.simple-home:before{content:"";position:absolute;z-index:-1;width:420px;height:420px;max-width:90vw;max-height:90vw;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,#c8a45a0b 0%,#c8a45a04 45%,transparent 72%)}
+.simple-home h1{font-size:clamp(36px,6vw,58px);letter-spacing:-.045em;line-height:1.08;margin:17px 0 12px}
+.simple-home>p{color:#aeb0b5;font-size:16px;margin:0 auto;max-width:500px}
+.home-search{max-width:650px;margin:30px auto 0}.home-search input{min-height:54px}
+.home-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.home-mark{width:70px;height:70px;margin:58px auto 0;color:#b99a5b;opacity:.72}
+.home-mark svg{width:100%;height:100%;filter:drop-shadow(0 0 20px #c8a45a22)}
+.home-footnote{font-size:9px;letter-spacing:.28em;color:#777b82;margin-top:16px}
+@media(max-width:760px){.simple-home{min-height:calc(100vh - 155px);padding:76px 0 50px}.home-search{flex-direction:column}.home-search .btn{width:100%}.home-mark{margin-top:48px}}
+
 </style>
 </head>
 <body>
@@ -59,43 +72,26 @@ footer{border-top:1px solid #292b30;padding:25px 0;color:#81858c;font-size:12px}
   <svg class="mark" viewBox="0 0 100 100" aria-label="K9 Archives paw emblem"><g fill="none" stroke="#d3b36c" stroke-width="4"><path d="M27 43c-9-7-17-2-16 8 1 8 8 12 16 10M73 43c9-7 17-2 16 8-1 8-8 12-16 10"/><path d="M34 35c-8-2-12-10-9-18 3-8 11-8 15-1 4 7 2 16-6 19ZM66 35c8-2 12-10 9-18-3-8-11-8-15-1-4 7-2 16 6 19Z"/><path d="M50 42c-12 0-25 15-25 29 0 10 9 15 25 15s25-5 25-15c0-14-13-29-25-29Z"/></g><path d="M50 52v24M42 59l8-7 8 7" fill="none" stroke="#8e6d35" stroke-width="2" opacity=".8"/></svg>
   <div><div class="brandname">K9 ARCHIVES</div><div class="brandtag">THE HOME OF K9 LEGACIES</div></div>
  </div>
- <nav id="nav"><button class="active" data-view="home">Home</button><button data-view="archives">Archives</button><button data-view="add">Add Pedigree</button><button data-view="mydogs">My Dogs</button><button data-view="account">Account</button></nav>
+ <nav id="nav"><button class="active" data-view="home">Home</button><button data-view="archives">Find a Dog</button><button data-view="add">Add Pedigree</button><button data-view="mydogs">My Records</button><button data-view="account">Account</button></nav>
  <button class="btn secondary" onclick="show('cart')">Cart <span id="cartcount">0</span></button>
  <button class="quiet mobilemenu" onclick="toggleNav()">☰</button>
 </div></header>
 <main class="shell">
 <section id="home" class="view active">
- <div class="premium-hero">
-  <div class="hero-copy">
-   <div class="eyebrow">THE CANINE LINEAGE ARCHIVE</div>
-   <h1>Every bloodline<br><span>has a story.</span></h1>
-   <p>Discover, document, and preserve the ancestry behind every generation. One place for pedigrees, bloodlines, and lasting records.</p>
-   <div class="search premium-search"><input id="homeSearch" placeholder="Search by dog, kennel, breed, or bloodline"><button class="btn" onclick="searchArchive()">Search Archives</button></div>
-   <div class="hero-actions"><button class="btn" onclick="show('add')">＋ Add a Pedigree</button><button class="btn secondary" onclick="show('archives')">Browse Bloodlines</button></div>
-   <div class="trust-line"><span>●</span> Built for breeders, owners, and preservation-minded communities</div>
+ <div class="simple-home">
+  <div class="eyebrow">K9 ARCHIVES</div>
+  <h1>Every record has a place.</h1>
+  <p>Find a dog. Preserve its pedigree. Keep its record organized.</p>
+  <div class="search home-search"><input id="homeSearch" placeholder="Enter a dog name, breed, kennel, or registration"><button class="btn" onclick="searchArchive()">Find a Dog</button></div>
+  <div class="home-actions">
+   <button class="btn" onclick="show('add')">＋ Add a Pedigree</button>
+   <button class="btn secondary" onclick="show('mydogs')">My Records</button>
   </div>
-  <div class="brand-art" aria-label="K9 Archives paw emblem and DNA motif">
-   <svg class="dna-backdrop" viewBox="0 0 360 300" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="M35 5C315 65 35 235 325 295" stroke="#c8a45a" stroke-width="2.4"/><path d="M325 5C35 65 315 235 35 295" stroke="#8b713f" stroke-width="2.4"/><g stroke="#d7bd82" stroke-width="1.2" opacity=".55"><path d="M72 20L288 20M108 48L252 48M139 82L221 82M153 119L207 119M144 158L216 158M112 198L248 198M73 242L287 242M48 270L312 270"/></g></g></svg>
-   <div class="paw-seal"><svg viewBox="0 0 120 120" role="img" aria-label="Solid paw emblem"><g fill="currentColor"><ellipse cx="28" cy="36" rx="12" ry="17" transform="rotate(-24 28 36)"/><ellipse cx="53" cy="23" rx="12" ry="17" transform="rotate(-7 53 23)"/><ellipse cx="78" cy="27" rx="12" ry="17" transform="rotate(13 78 27)"/><ellipse cx="98" cy="47" rx="11" ry="16" transform="rotate(28 98 47)"/><path d="M60 49c-17 0-39 20-39 39 0 14 13 22 39 22s39-8 39-22c0-19-22-39-39-39Z"/></g></svg></div>
-   <div class="art-caption">PEDIGREES · BLOODLINES · LEGACY</div>
+  <div class="home-mark" aria-hidden="true">
+   <svg viewBox="0 0 120 120"><g fill="currentColor"><ellipse cx="28" cy="36" rx="12" ry="17" transform="rotate(-24 28 36)"/><ellipse cx="53" cy="23" rx="12" ry="17" transform="rotate(-7 53 23)"/><ellipse cx="78" cy="27" rx="12" ry="17" transform="rotate(13 78 27)"/><ellipse cx="98" cy="47" rx="11" ry="16" transform="rotate(28 98 47)"/><path d="M60 49c-17 0-39 20-39 39 0 14 13 22 39 22s39-8 39-22c0-19-22-39-39-39Z"/></g></svg>
   </div>
+  <div class="home-footnote">SEARCH · RECORD · PRESERVE</div>
  </div>
- <div class="home-tools">
-  <button class="tool-card" onclick="show('archives')"><span class="tool-icon">⌕</span><span><strong>Search Archives</strong><small>Find dogs and connected bloodlines</small></span><b>↗</b></button>
-  <button class="tool-card" onclick="show('archives')"><span class="tool-icon">▦</span><span><strong>Browse Bloodlines</strong><small>Explore the public record collection</small></span><b>↗</b></button>
-  <button class="tool-card" onclick="show('add')"><span class="tool-icon">＋</span><span><strong>Add a Pedigree</strong><small>Create or import a canine record</small></span><b>↗</b></button>
- </div>
- <div class="generation-section">
-  <div class="sectionhead"><div><div class="eyebrow">YOUR VIEW. YOUR DEPTH.</div><h2>Choose how much lineage to see.</h2><p class="muted">Pedigree generations stay hidden until you choose to preview them.</p></div></div>
-  <div class="generation-control" role="group" aria-label="Choose pedigree generation depth">
-   <button class="generation-choice" data-generation="3" onclick="selectGeneration(3)">3 generations</button>
-   <button class="generation-choice" data-generation="4" onclick="selectGeneration(4)">4 generations</button>
-   <button class="generation-choice" data-generation="5" onclick="selectGeneration(5)">5 generations</button>
-   <button class="btn secondary" onclick="previewGeneration()">Preview layout</button>
-  </div>
-  <div id="generationPreview" class="generation-preview" hidden aria-live="polite"></div>
- </div>
- <div class="home-bottom"><div><div class="eyebrow">PRESERVE WHAT MATTERS</div><h2>More than a name.<br><span>A record that carries forward.</span></h2></div><p>Build organized records, connect ancestry, and create presentation-quality pedigrees designed to be saved, shared, and printed.</p></div>
 </section>
 <section id="archives" class="view"><div class="eyebrow">THE RECORD COLLECTION</div><h1>Explore the Archives</h1><p class="muted">Search the growing collection of canine records.</p><div class="search" style="max-width:850px"><input id="archiveSearch" placeholder="Dog name, breed, kennel or registration"><button class="btn" onclick="searchArchive(true)">Search K9 Archives</button><button class="btn secondary" onclick="searchWorldwide(true)">Search Google Worldwide</button></div><div id="searchResults" class="empty" style="margin-top:20px">Search K9 Archives for records saved in this browser, or use Google Worldwide to look across public websites. External results are not verified K9 Archives records.</div><div id="worldResults" class="panel" style="display:none;margin-top:16px"></div></section>
 <section id="add" class="view"><div class="eyebrow">CREATE A CANINE RECORD</div><h1>Add a Pedigree</h1><p class="muted">Start with the dog. Add the ancestry you know. You can save a draft and return later.</p>
