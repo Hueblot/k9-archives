@@ -18,6 +18,39 @@ input,select,textarea{background:#0c0e11;border:1px solid #373a40;color:var(--wh
 footer{border-top:1px solid #292b30;padding:25px 0;color:#81858c;font-size:12px}
 .view{display:none;padding:35px 0 70px}.view.active{display:block}.view h1{font-size:34px;margin:8px 0}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field label{display:block;color:#c8c8c8;font-size:12px;margin:0 0 6px}.field.full{grid-column:1/-1}.steps{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.step{border:1px solid #373a40;padding:8px 12px;border-radius:30px;color:#aaa;font-size:12px}.step.on{border-color:var(--gold);color:var(--gold2);background:#c8a45a12}.notice{padding:13px 15px;border:1px solid #51442a;background:#211d14;border-radius:9px;color:#d7c69f;font-size:13px;margin:16px 0}.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.cartline{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #303238;padding:14px 0}.cartline:last-child{border:0}.qty{width:70px}.empty{padding:32px;text-align:center;border:1px dashed #41434a;border-radius:12px;color:#aeb0b5}.small{font-size:12px}.dogrow{padding:14px 0;border-bottom:1px solid #303238}.status{color:var(--green);font-size:11px}
 @media(max-width:760px){.shell{padding:0 16px}.top{height:68px}.brandname{font-size:16px}nav{display:none}.mobilemenu{display:block}.hero{padding:42px 0 25px;grid-template-columns:1fr;gap:24px}.searchbox{min-height:190px}.dna{height:160px}.grid{grid-template-columns:1fr}.pricing{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.sectionhead{align-items:start;flex-direction:column}.search{flex-direction:column}.search .btn{width:100%}}
+
+/* Premium homepage refresh */
+.premium-hero{min-height:470px;padding:65px 0 52px;display:grid;grid-template-columns:1.08fr .92fr;gap:36px;align-items:center;position:relative}
+.premium-hero:after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,#8c6d35,transparent);opacity:.6}
+.hero-copy h1{font-size:clamp(43px,6vw,72px);line-height:.99;letter-spacing:-.055em;margin:15px 0 18px;font-weight:760}
+.hero-copy h1 span,.home-bottom h2 span{color:var(--gold2)}
+.hero-copy p{max-width:540px;color:#b7b8bb;font-size:17px;line-height:1.7}
+.premium-search{max-width:680px;margin-top:25px}.premium-search input{min-height:52px}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.trust-line{font-size:11px;color:#8f9299;margin-top:26px;letter-spacing:.04em}.trust-line span{color:var(--gold)}
+.brand-art{height:350px;position:relative;display:grid;place-items:center;overflow:hidden;border:1px solid #3b3222;border-radius:18px;background:radial-gradient(ellipse at center,#292115 0%,#121316 48%,#0b0c0e 78%);box-shadow:inset 0 0 70px #0009,0 18px 55px #0005}
+.brand-art:before{content:"";position:absolute;inset:12px;border:1px solid #c8a45a22;border-radius:12px}
+.dna-backdrop{position:absolute;width:94%;height:94%;opacity:.48;filter:drop-shadow(0 0 5px #c8a45a55)}
+.paw-seal{position:relative;width:152px;height:152px;border:1px solid #d4b56f;border-radius:50%;display:grid;place-items:center;color:#d7b86f;background:radial-gradient(circle,#241e12 0%,#111214 72%);box-shadow:0 0 0 9px #c8a45a0b,0 0 45px #c8a45a22}
+.paw-seal svg{width:88px;height:88px;filter:drop-shadow(0 4px 10px #000)}
+.art-caption{position:absolute;bottom:23px;color:#c9b27e;font-size:10px;letter-spacing:.25em}
+.home-tools{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:27px 0 38px}
+.tool-card{display:flex;align-items:center;gap:13px;text-align:left;padding:17px 18px;border-radius:12px;border:1px solid #2c2f34;background:linear-gradient(145deg,#171a1f,#101216);color:var(--white);min-width:0}
+.tool-card:hover{border-color:#80683d;transform:translateY(-1px)}.tool-icon{width:39px;height:39px;flex:none;border:1px solid #705a32;border-radius:10px;display:grid;place-items:center;color:var(--gold2);font-size:21px}
+.tool-card strong,.tool-card small{display:block}.tool-card strong{font-size:14px}.tool-card small{font-size:11px;color:#9ea1a8;margin-top:3px}.tool-card b{margin-left:auto;color:var(--gold2);font-weight:400}
+.generation-section{padding:29px 0 42px;border-top:1px solid #282a2e;border-bottom:1px solid #282a2e}
+.generation-section h2,.home-bottom h2{font-size:26px;margin:5px 0}.generation-section .sectionhead{margin-bottom:17px}
+.generation-control{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.generation-choice{border:1px solid #45413a;border-radius:8px;background:#111317;color:#c8c9cc;padding:11px 17px}
+.generation-choice.active{border-color:var(--gold);color:var(--gold2);background:#c8a45a13}
+.generation-preview{margin-top:18px;padding:18px;border:1px solid #55452a;border-radius:12px;background:linear-gradient(140deg,#17150f,#101215);overflow-x:auto}
+.preview-columns{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(125px,1fr);gap:10px;min-width:560px}
+.preview-generation{display:flex;flex-direction:column;gap:7px}.preview-generation label{font-size:10px;letter-spacing:.12em;color:var(--gold2);text-transform:uppercase}
+.preview-node{border:1px solid #51452e;border-radius:6px;padding:8px 9px;background:#0e1013;color:#c9cbd0;font-size:11px;text-align:center}
+.home-bottom{padding:44px 0 24px;display:flex;justify-content:space-between;align-items:center;gap:35px}
+.home-bottom p{max-width:430px;color:#aeb0b5;line-height:1.7}
+@media(max-width:760px){.premium-hero{padding:39px 0 30px;grid-template-columns:1fr;gap:24px}.brand-art{height:245px}.paw-seal{width:125px;height:125px}.paw-seal svg{width:74px;height:74px}.home-tools{grid-template-columns:1fr;padding:20px 0 28px}.home-bottom{display:block;padding:32px 0 15px}.home-bottom p{margin-top:12px}.generation-control .btn{width:100%}}
+
 </style>
 </head>
 <body>
@@ -32,23 +65,37 @@ footer{border-top:1px solid #292b30;padding:25px 0;color:#81858c;font-size:12px}
 </div></header>
 <main class="shell">
 <section id="home" class="view active">
- <div class="hero">
-  <div><div class="eyebrow">CANINE PEDIGREE DATABASE</div><h1>Every bloodline.<br><span>A place in history.</span></h1><p>K9 Archives gives canine records a permanent home. Build pedigrees, connect generations, and preserve the ancestry behind every dog.</p>
-   <div class="search"><input id="homeSearch" placeholder="Search a dog, breed, kennel or registration number"><button class="btn" onclick="searchArchive()">Search K9 Archives</button><button class="btn secondary" onclick="searchWorldwide()">Search Google Worldwide</button></div>
-   <div style="margin-top:17px"><button class="btn secondary" onclick="show('add')">＋ Add a Pedigree</button></div>
+ <div class="premium-hero">
+  <div class="hero-copy">
+   <div class="eyebrow">THE CANINE LINEAGE ARCHIVE</div>
+   <h1>Every bloodline<br><span>has a story.</span></h1>
+   <p>Discover, document, and preserve the ancestry behind every generation. One place for pedigrees, bloodlines, and lasting records.</p>
+   <div class="search premium-search"><input id="homeSearch" placeholder="Search by dog, kennel, breed, or bloodline"><button class="btn" onclick="searchArchive()">Search Archives</button></div>
+   <div class="hero-actions"><button class="btn" onclick="show('add')">＋ Add a Pedigree</button><button class="btn secondary" onclick="show('archives')">Browse Bloodlines</button></div>
+   <div class="trust-line"><span>●</span> Built for breeders, owners, and preservation-minded communities</div>
   </div>
-  <div class="searchbox"><svg class="dna" viewBox="0 0 330 220" aria-label="DNA helix motif"><g fill="none" stroke-linecap="round"><path d="M48 10C290 45 40 175 282 210" stroke="#c9a65d" stroke-width="3"/><path d="M282 10C40 45 290 175 48 210" stroke="#8d713d" stroke-width="3"/><g stroke="#d8c18b" stroke-width="1.6" opacity=".7"><path d="M78 20L252 20M112 42L218 42M142 68L188 68M150 108L180 108M125 145L205 145M90 180L240 180"/></g></g><g fill="#e2c47c"><circle cx="78" cy="20" r="3"/><circle cx="252" cy="20" r="3"/><circle cx="112" cy="42" r="3"/><circle cx="218" cy="42" r="3"/><circle cx="142" cy="68" r="3"/><circle cx="188" cy="68" r="3"/><circle cx="150" cy="108" r="3"/><circle cx="180" cy="108" r="3"/><circle cx="125" cy="145" r="3"/><circle cx="205" cy="145" r="3"/><circle cx="90" cy="180" r="3"/><circle cx="240" cy="180" r="3"/></g></svg><div class="overlay">LINEAGE • RECORD • LEGACY</div></div>
+  <div class="brand-art" aria-label="K9 Archives paw emblem and DNA motif">
+   <svg class="dna-backdrop" viewBox="0 0 360 300" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="M35 5C315 65 35 235 325 295" stroke="#c8a45a" stroke-width="2.4"/><path d="M325 5C35 65 315 235 35 295" stroke="#8b713f" stroke-width="2.4"/><g stroke="#d7bd82" stroke-width="1.2" opacity=".55"><path d="M72 20L288 20M108 48L252 48M139 82L221 82M153 119L207 119M144 158L216 158M112 198L248 198M73 242L287 242M48 270L312 270"/></g></g></svg>
+   <div class="paw-seal"><svg viewBox="0 0 120 120" role="img" aria-label="Solid paw emblem"><g fill="currentColor"><ellipse cx="28" cy="36" rx="12" ry="17" transform="rotate(-24 28 36)"/><ellipse cx="53" cy="23" rx="12" ry="17" transform="rotate(-7 53 23)"/><ellipse cx="78" cy="27" rx="12" ry="17" transform="rotate(13 78 27)"/><ellipse cx="98" cy="47" rx="11" ry="16" transform="rotate(28 98 47)"/><path d="M60 49c-17 0-39 20-39 39 0 14 13 22 39 22s39-8 39-22c0-19-22-39-39-39Z"/></g></svg></div>
+   <div class="art-caption">PEDIGREES · BLOODLINES · LEGACY</div>
+  </div>
  </div>
- <div class="section"><div class="sectionhead"><div><div class="eyebrow">A CLEAR PLACE TO BEGIN</div><h2>Your dogs. Their history. Connected.</h2></div><span class="muted small">Built for every breed and bloodline</span></div>
-  <div class="grid">
-   <div class="tile"><div class="ico">⌕</div><h3>Explore the Archives</h3><p>Find canine records by name, breed, kennel, registration or ancestry.</p><button class="quiet" onclick="show('archives')">Browse records →</button></div>
-   <div class="tile"><div class="ico">✚</div><h3>Add a Pedigree</h3><p>Enter a dog and connect its sire, dam and known ancestors.</p><button class="quiet" onclick="show('add')">Start a record →</button></div>
-   <div class="tile"><div class="ico">▤</div><h3>Your Archive</h3><p>Keep your dog records, drafts and unused pedigree slots together.</p><button class="quiet" onclick="show('mydogs')">View my records →</button></div>
-  </div></div>
- <div class="section" style="padding-top:0"><div class="sectionhead"><div><div class="eyebrow">STRAIGHTFORWARD PRICING</div><h2>Choose the pedigree depth.</h2></div><span class="muted small">One simple checkout for your cart</span></div>
-  <div class="pricing"><div class="pricecard"><div class="tag">STANDARD PEDIGREE</div><div class="price">$1.00</div><p>1–5 generations</p><button class="btn secondary" onclick="addSlot(5)">Add 5-generation slot</button></div><div class="pricecard"><div class="tag">EXTENDED PEDIGREE</div><div class="price">$2.00</div><p>6–10 generations</p><button class="btn secondary" onclick="addSlot(10)">Add 10-generation slot</button></div></div>
-  <p class="muted small">Ten generations maximum. Your purchased slots stay in your account until you use them.</p>
+ <div class="home-tools">
+  <button class="tool-card" onclick="show('archives')"><span class="tool-icon">⌕</span><span><strong>Search Archives</strong><small>Find dogs and connected bloodlines</small></span><b>↗</b></button>
+  <button class="tool-card" onclick="show('archives')"><span class="tool-icon">▦</span><span><strong>Browse Bloodlines</strong><small>Explore the public record collection</small></span><b>↗</b></button>
+  <button class="tool-card" onclick="show('add')"><span class="tool-icon">＋</span><span><strong>Add a Pedigree</strong><small>Create or import a canine record</small></span><b>↗</b></button>
  </div>
+ <div class="generation-section">
+  <div class="sectionhead"><div><div class="eyebrow">YOUR VIEW. YOUR DEPTH.</div><h2>Choose how much lineage to see.</h2><p class="muted">Pedigree generations stay hidden until you choose to preview them.</p></div></div>
+  <div class="generation-control" role="group" aria-label="Choose pedigree generation depth">
+   <button class="generation-choice" data-generation="3" onclick="selectGeneration(3)">3 generations</button>
+   <button class="generation-choice" data-generation="4" onclick="selectGeneration(4)">4 generations</button>
+   <button class="generation-choice" data-generation="5" onclick="selectGeneration(5)">5 generations</button>
+   <button class="btn secondary" onclick="previewGeneration()">Preview layout</button>
+  </div>
+  <div id="generationPreview" class="generation-preview" hidden aria-live="polite"></div>
+ </div>
+ <div class="home-bottom"><div><div class="eyebrow">PRESERVE WHAT MATTERS</div><h2>More than a name.<br><span>A record that carries forward.</span></h2></div><p>Build organized records, connect ancestry, and create presentation-quality pedigrees designed to be saved, shared, and printed.</p></div>
 </section>
 <section id="archives" class="view"><div class="eyebrow">THE RECORD COLLECTION</div><h1>Explore the Archives</h1><p class="muted">Search the growing collection of canine records.</p><div class="search" style="max-width:850px"><input id="archiveSearch" placeholder="Dog name, breed, kennel or registration"><button class="btn" onclick="searchArchive(true)">Search K9 Archives</button><button class="btn secondary" onclick="searchWorldwide(true)">Search Google Worldwide</button></div><div id="searchResults" class="empty" style="margin-top:20px">Search K9 Archives for records saved in this browser, or use Google Worldwide to look across public websites. External results are not verified K9 Archives records.</div><div id="worldResults" class="panel" style="display:none;margin-top:16px"></div></section>
 <section id="add" class="view"><div class="eyebrow">CREATE A CANINE RECORD</div><h1>Add a Pedigree</h1><p class="muted">Start with the dog. Add the ancestry you know. You can save a draft and return later.</p>
@@ -124,6 +171,12 @@ function searchWorldwide(fromArchive=false,mode='web'){
  if(!opened){window.location.href=url}
 }
 function startGoogleImport(){const q=document.getElementById('archiveSearch').value.trim();show('add');document.getElementById('importName').value=q;document.getElementById('importUrl').focus();document.getElementById('importUrl').scrollIntoView({behavior:'smooth',block:'center'});}
+
+let selectedGeneration=3;
+function selectGeneration(n){selectedGeneration=n;document.querySelectorAll('.generation-choice').forEach(b=>b.classList.toggle('active',Number(b.dataset.generation)===n))}
+function previewGeneration(){const box=document.getElementById('generationPreview');const labels=['Primary dog','Parents','Grandparents','Great-grandparents','4th generation','5th generation'];let html='<div class="eyebrow">SAMPLE '+selectedGeneration+'-GENERATION VIEW</div><p class="muted small">Illustrative layout only. Your own pedigree names appear when you open a saved record.</p><div class="preview-columns">';for(let g=0;g<selectedGeneration;g++){const count=Math.pow(2,g);html+='<div class="preview-generation"><label>'+labels[g]+'</label>';for(let i=0;i<count;i++)html+='<div class="preview-node">'+(g===0?'Primary dog':g===1?(i===0?'Sire':'Dam'):'Ancestor '+(i+1))+'</div>';html+='</div>'}html+='</div>';box.innerHTML=html;box.hidden=false;box.scrollIntoView({behavior:'smooth',block:'nearest'})}
+selectGeneration(3);
+
 load();
 </script>
 </body></html>
