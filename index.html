@@ -34,7 +34,7 @@ footer{border-top:1px solid #292b30;padding:25px 0;color:#81858c;font-size:12px}
 <section id="home" class="view active">
  <div class="hero">
   <div><div class="eyebrow">CANINE PEDIGREE DATABASE</div><h1>Every bloodline.<br><span>A place in history.</span></h1><p>K9 Archives gives canine records a permanent home. Build pedigrees, connect generations, and preserve the ancestry behind every dog.</p>
-   <div class="search"><input id="homeSearch" placeholder="Search a dog, breed, kennel or registration number"><button class="btn" onclick="searchArchive()">Search Archives</button></div>
+   <div class="search"><input id="homeSearch" placeholder="Search a dog, breed, kennel or registration number"><button class="btn" onclick="searchArchive()">Search K9 Archives</button><button class="btn secondary" onclick="searchWorldwide()">Search Google Worldwide</button></div>
    <div style="margin-top:17px"><button class="btn secondary" onclick="show('add')">＋ Add a Pedigree</button></div>
   </div>
   <div class="searchbox"><svg class="dna" viewBox="0 0 330 220" aria-label="DNA helix motif"><g fill="none" stroke-linecap="round"><path d="M48 10C290 45 40 175 282 210" stroke="#c9a65d" stroke-width="3"/><path d="M282 10C40 45 290 175 48 210" stroke="#8d713d" stroke-width="3"/><g stroke="#d8c18b" stroke-width="1.6" opacity=".7"><path d="M78 20L252 20M112 42L218 42M142 68L188 68M150 108L180 108M125 145L205 145M90 180L240 180"/></g></g><g fill="#e2c47c"><circle cx="78" cy="20" r="3"/><circle cx="252" cy="20" r="3"/><circle cx="112" cy="42" r="3"/><circle cx="218" cy="42" r="3"/><circle cx="142" cy="68" r="3"/><circle cx="188" cy="68" r="3"/><circle cx="150" cy="108" r="3"/><circle cx="180" cy="108" r="3"/><circle cx="125" cy="145" r="3"/><circle cx="205" cy="145" r="3"/><circle cx="90" cy="180" r="3"/><circle cx="240" cy="180" r="3"/></g></svg><div class="overlay">LINEAGE • RECORD • LEGACY</div></div>
@@ -50,7 +50,7 @@ footer{border-top:1px solid #292b30;padding:25px 0;color:#81858c;font-size:12px}
   <p class="muted small">Ten generations maximum. Your purchased slots stay in your account until you use them.</p>
  </div>
 </section>
-<section id="archives" class="view"><div class="eyebrow">THE RECORD COLLECTION</div><h1>Explore the Archives</h1><p class="muted">Search the growing collection of canine records.</p><div class="search" style="max-width:700px"><input id="archiveSearch" placeholder="Dog name, breed, kennel or registration"><button class="btn" onclick="searchArchive(true)">Search</button></div><div id="searchResults" class="empty" style="margin-top:20px">The public archive is ready for its first records. Search results will appear here as records are added.</div></section>
+<section id="archives" class="view"><div class="eyebrow">THE RECORD COLLECTION</div><h1>Explore the Archives</h1><p class="muted">Search the growing collection of canine records.</p><div class="search" style="max-width:850px"><input id="archiveSearch" placeholder="Dog name, breed, kennel or registration"><button class="btn" onclick="searchArchive(true)">Search K9 Archives</button><button class="btn secondary" onclick="searchWorldwide(true)">Search Google Worldwide</button></div><div id="searchResults" class="empty" style="margin-top:20px">Search K9 Archives for records saved in this browser, or use Google Worldwide to look across public websites. External results are not verified K9 Archives records.</div><div id="worldResults" class="panel" style="display:none;margin-top:16px"></div></section>
 <section id="add" class="view"><div class="eyebrow">CREATE A CANINE RECORD</div><h1>Add a Pedigree</h1><p class="muted">Start with the dog. Add the ancestry you know. You can save a draft and return later.</p><div class="steps"><span class="step on">1 · Dog details</span><span class="step">2 · Parents & ancestry</span><span class="step">3 · Review & save</span></div>
  <div class="notice">A pedigree slot is required to publish a new pedigree. You can begin a draft first, or add a slot to your cart. A submitted record is not automatically verified.</div>
  <div class="panel"><h3 style="margin-top:0">Dog being recorded</h3><div class="formgrid">
@@ -86,7 +86,32 @@ function checkout(){alert('This is a visual prototype. Secure card checkout is n
 function saveDog(){let name=document.getElementById('dogName').value.trim(),breed=document.getElementById('dogBreed').value.trim();if(!name||!breed){alert('Please enter the dog’s name and breed.');return}state.dogs.push({name,breed,sex:document.getElementById('dogSex').value,dob:document.getElementById('dogDob').value,kennel:document.getElementById('dogKennel').value,reg:document.getElementById('dogReg').value,sire:document.getElementById('dogSire').value,dam:document.getElementById('dogDam').value,notes:document.getElementById('dogNotes').value,status:'Local demo draft'});persist();alert('Draft saved in this browser prototype only. It is not yet stored in a live K9 Archives account.');show('mydogs')}
 function renderDogs(){document.getElementById('slots5').textContent=state.slots5;document.getElementById('slots10').textContent=state.slots10;document.getElementById('draftCount').textContent=state.dogs.length;let el=document.getElementById('dogList');el.innerHTML=state.dogs.length?state.dogs.map((d,i)=>`<div class="dogrow"><div class="row"><div><strong>${esc(d.name)}</strong><div class="muted small">${esc(d.breed)} · ${esc(d.sex||'Sex not entered')}</div><div class="muted small">Sire: ${esc(d.sire||'Not entered')} · Dam: ${esc(d.dam||'Not entered')}</div></div><span class="status">● Draft</span></div></div>`).join(''):'<div class="empty">No dog records saved yet.</div>'}
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function searchArchive(fromArchive=false){let q=(fromArchive?document.getElementById('archiveSearch').value:document.getElementById('homeSearch').value).trim();show('archives');document.getElementById('archiveSearch').value=q;document.getElementById('searchResults').textContent=q?'No public records match yet. As members add records, verified and submitted entries will be searchable here.':'The public archive is ready for its first records.'}
+function searchArchive(fromArchive=false){
+ let q=(fromArchive?document.getElementById('archiveSearch').value:document.getElementById('homeSearch').value).trim();
+ show('archives');document.getElementById('archiveSearch').value=q;
+ const box=document.getElementById('searchResults'), world=document.getElementById('worldResults');
+ world.style.display='none';world.innerHTML='';
+ if(!q){box.className='empty';box.textContent='Enter a dog name, breed, kennel or registration number to search.';return}
+ const matches=(state.dogs||[]).filter(d=>[d.name,d.breed,d.kennel,d.reg,d.sire,d.dam].some(v=>String(v||'').toLowerCase().includes(q.toLowerCase())));
+ if(matches.length){box.className='panel';box.innerHTML='<strong>Matching saved records in this browser</strong>'+matches.map(d=>'<div class="dogrow"><strong>'+esc(d.name)+'</strong><div class="muted small">'+esc(d.breed)+' · '+esc(d.kennel||'Breeder not listed')+'</div><div class="muted small">Sire: '+esc(d.sire||'Not entered')+' · Dam: '+esc(d.dam||'Not entered')+'</div><span class="status">Local draft — not publicly verified</span></div>').join('')}
+ else{box.className='empty';box.textContent='No matching records were found in this browser archive. Try Google Worldwide to look for public references.'}
+}
+function googleSearchUrl(q,mode='web'){
+ const terms=mode==='images'?'dog pedigree '+q:mode==='pedigree'?'dog pedigree ancestry bloodline '+q:'"'+q+'" dog pedigree OR bloodline OR kennel OR breeder';
+ return 'https://www.google.com/search?'+(mode==='images'?'tbm=isch&':'')+'q='+encodeURIComponent(terms);
+}
+function searchWorldwide(fromArchive=false,mode='web'){
+ const q=(fromArchive?document.getElementById('archiveSearch').value:document.getElementById('homeSearch').value).trim();
+ if(!q){alert('Enter a dog name or other identifying detail first.');return}
+ const url=googleSearchUrl(q,mode);
+ const opened=window.open(url,'_blank','noopener');
+ const panel=document.getElementById('worldResults');
+ if(fromArchive){
+  panel.style.display='block';
+  panel.innerHTML='<div class="eyebrow">WORLDWIDE PUBLIC WEB SEARCH</div><h3 style="margin:6px 0">Google search prepared for: '+esc(q)+'</h3><p class="muted small">Google opens in a new tab. These are external public-web results, not verified K9 Archives records. Confirm each dog’s identity and source before adding ancestry.</p><div class="row" style="justify-content:flex-start;flex-wrap:wrap"><a class="btn secondary" href="'+url.replace(/&/g,'&amp;')+'" target="_blank" rel="noopener">Open Google results</a><a class="btn dark" href="'+googleSearchUrl(q,'images').replace(/&/g,'&amp;')+'" target="_blank" rel="noopener">Google Images</a><a class="btn dark" href="'+googleSearchUrl(q,'pedigree').replace(/&/g,'&amp;')+'" target="_blank" rel="noopener">Pedigree-focused search</a></div>';
+ }
+ if(!opened){window.location.href=url}
+}
 load();
 </script>
 </body></html>
