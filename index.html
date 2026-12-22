@@ -358,6 +358,50 @@ input:focus,select:focus,textarea:focus{border-color:rgba(183,243,74,.62);box-sh
 .k9-tree-square input{box-sizing:border-box!important;width:100%!important;min-width:0!important}
 .k9-tree-link{flex:0 0 16px!important;align-self:center!important;text-align:center}
 @media(max-width:680px){.k9-tree-column{width:158px!important;min-width:158px!important}.k9-tree-square{min-height:74px!important}}
+
+/* K9 Archives pedigree workspace — compact lineage overview with focused editing */
+.k9-pedigree-overview{display:grid;gap:9px;}
+.k9-foundation-node{display:flex;flex-direction:column;align-items:center;gap:3px;padding:11px 14px;border:1px solid #a7d84d;border-radius:9px;background:linear-gradient(135deg,#273321,#151b17);text-align:center;}
+.k9-foundation-node>span,.k9-foundation-node>small{font-size:8px;letter-spacing:.16em;color:#c4e99a;font-weight:800;}
+.k9-foundation-node strong{font-size:14px;color:#f2f6ed;overflow-wrap:anywhere;}
+.k9-ancestor-generation{padding:8px;border:1px solid #414c57;border-radius:9px;background:linear-gradient(145deg,#252e37,#1b2229);}
+.k9-generation-heading{display:flex;justify-content:space-between;align-items:center;margin:0 0 7px;color:#c5d0d9;font-size:9px;letter-spacing:.14em;font-weight:800;}
+.k9-generation-heading small{color:#8997a4;font-size:9px;letter-spacing:.04em;font-weight:500;}
+.k9-ancestor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;}
+.k9-ancestor-card{min-width:0;min-height:47px;padding:6px 8px;border:1px solid #596674;border-radius:7px;background:linear-gradient(145deg,#384450,#2b3540);color:#eef2f5;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:3px;cursor:pointer;}
+.k9-ancestor-card.selected{border-color:#b7f34a;background:linear-gradient(145deg,#303b2a,#222b20);box-shadow:inset 0 0 0 1px #b7f34a30;}
+.k9-ancestor-label{font-size:8px;color:#aebbc6;letter-spacing:.07em;text-transform:uppercase;}
+.k9-ancestor-name{font-size:11px;font-weight:650;overflow-wrap:anywhere;line-height:1.2;}
+.k9-ancestor-card>small{font-size:7px;color:#91a0ad;letter-spacing:.08em;}
+.k9-ancestor-editor{margin-top:10px;padding:12px;border:1px solid #63717e;border-radius:10px;background:linear-gradient(145deg,#303a44,#202830);}
+.k9-editor-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;}
+.k9-editor-heading h3{margin:3px 0;font-size:16px;color:#f0f3f6;}
+.k9-editor-heading small{font-size:8px;color:#a6b2bd;letter-spacing:.08em;}
+.k9-editor-mark{padding:5px 8px;border:1px solid #8eb94b;border-radius:20px;color:#c8e99b;font-size:8px;letter-spacing:.12em;}
+.k9-ancestor-editor>label{display:block;margin-bottom:5px;color:#cbd4dc;font-size:10px;font-weight:700;}
+.k9-ancestor-editor>input{width:100%;min-width:0;padding:10px;border:1px solid #687784;border-radius:6px;background:#151b21;color:#f4f6f8;font-size:14px;}
+.k9-focus-photo-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding-top:9px;border-top:1px solid #ffffff18;}
+.k9-focus-photo-row>div{display:flex;flex-direction:column;gap:3px;min-width:0;}
+.k9-focus-photo-row strong{font-size:10px;color:#dce3e9;}
+.k9-focus-photo-row small{font-size:9px;color:#9ba8b4;overflow-wrap:anywhere;}
+.k9-focus-photo-button{flex:0 0 auto;padding:8px 10px;border:1px solid #788894;border-radius:6px;background:#252e36;color:#e9eef2;font-size:10px;font-weight:700;cursor:pointer;}
+.k9-focus-photo-preview{display:block;max-width:100%;max-height:110px;margin:9px auto 0;border-radius:7px;object-fit:contain;}
+@media(max-width:480px){.k9-entry-tree{padding:9px}.k9-ancestor-generation{padding:6px}.k9-ancestor-grid{gap:5px}.k9-ancestor-card{min-height:43px;padding:5px 6px}.k9-ancestor-name{font-size:10px}.k9-ancestor-editor{padding:10px}}
+/* Keep the compact lineage board inside the phone viewport; cards wrap in two columns. */
+#pedigreeEntryTree,.k9-pedigree-overview,.k9-ancestor-generation,.k9-ancestor-grid{box-sizing:border-box;width:100%;max-width:100%;min-width:0}
+.k9-ancestor-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.k9-ancestor-card,.k9-ancestor-card *{min-width:0;overflow-wrap:anywhere}
+@media(max-width:480px){#pedigreeEntryTree{padding:9px}.k9-ancestor-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Pedigree deletion actions */
+.pedigree-library-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:14px;border:1px solid #46525e;border-radius:9px;background:linear-gradient(145deg,#222b34,#171d24);color:inherit;text-align:left;}
+.pedigree-library-actions{display:flex;gap:8px;flex-wrap:wrap;width:100%;}
+.btn.danger{border:1px solid #a65a5a;background:linear-gradient(145deg,#512d31,#351f23);color:#ffe7e7;}
+.btn.danger:hover{border-color:#e18b8b;background:linear-gradient(145deg,#63353a,#412328);}
+
+.credit-balance-status{display:block;margin-top:7px;line-height:1.35;color:#c6c9cd;max-width:260px}.credit-balance-status.insufficient{color:#e4b77b}.credit-balance-status.available{color:#9fc8a9}.credit-balance-status.unavailable{color:#e5a0a0}
+
+.credit-balance-panel{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin:18px 0 26px;padding:18px 20px;border:1px solid rgba(200,164,90,.35);border-radius:12px;background:linear-gradient(135deg,rgba(37,33,25,.92),rgba(19,22,26,.96))}.credit-balance-panel strong{display:block;font-size:21px;margin-top:4px;color:var(--gold2)}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -407,11 +451,12 @@ input:focus,select:focus,textarea:focus{border-color:rgba(183,243,74,.62);box-sh
 <section id="archives" class="view"><div class="eyebrow">THE RECORD COLLECTION</div><h1>Explore the Archives</h1><p class="muted">Search the growing collection of canine records.</p><div class="search" style="max-width:850px"><input id="archiveSearch" placeholder="Dog name, breed, kennel or registration"><button class="btn" onclick="searchArchive(true)">Search K9 Archives</button><button class="btn secondary" onclick="searchWorldwide(true)">Worldwide Search</button></div><div id="searchResults" class="empty" style="margin-top:20px">Search your private archive and approved shared K9 Archives records, or use Worldwide Search to research public websites. External results are not verified K9 Archives records.</div><div id="worldResults" class="panel" style="display:none;margin-top:16px"></div></section>
 <section id="creditcenter" class="view credit-center-view"><div class="credit-hero"><div class="credit-hero-top"><span class="eyebrow">K9 ARCHIVES · MEMBER CREDIT CENTER</span><span class="credit-seal">RECORDS · BLOODLINES · HISTORY</span></div><div class="credit-hero-copy"><h1>Preserve the Bloodline.<br><em>Build the Record.</em></h1><p>Credits give you access to the tools that document, connect, and preserve canine history. Choose a package that fits the work ahead.</p></div><div class="credit-hero-foot"><span>YOUR ARCHIVE. YOUR RECORDS. YOUR HISTORY.</span><span>EST. K9 ARCHIVES</span></div></div>
 <div class="credit-section-heading"><div><div class="eyebrow">THE CREDIT COLLECTION</div><h2>Choose Your Credit Package</h2><p class="muted">Straightforward pricing. More credits mean a lower cost per credit.</p></div></div>
+<div class="credit-balance-panel"><div><span class="eyebrow">YOUR ACCOUNT BALANCE</span><strong id="creditBalanceCenter">Sign in to view your available credits.</strong><p class="muted small">Pedigree drafts are not saved until the required credits are available.</p></div><button class="btn secondary" type="button" onclick="show('add')">Return to Pedigree Draft</button></div>
 <div class="credit-package-grid"><article class="credit-package"><span class="credit-package-kicker">SINGLE</span><div class="credit-package-amount">$1<span>.00</span></div><h3>1 Credit</h3><p>$1.00 per credit</p><div class="credit-package-rule"></div><span class="credit-package-detail">A simple way to begin.</span></article><article class="credit-package"><span class="credit-package-kicker">VALUE PACK</span><div class="credit-package-amount">$4<span>.00</span></div><h3>5 Credits</h3><p>$0.80 per credit <b>· Save $1</b></p><div class="credit-package-rule"></div><span class="credit-package-detail">More room for ongoing records.</span></article><article class="credit-package featured"><span class="credit-package-kicker">BEST VALUE</span><div class="credit-package-amount">$10<span>.00</span></div><h3>15 Credits</h3><p>About $0.67 per credit <b>· Save $5</b></p><div class="credit-package-rule"></div><span class="credit-package-detail">Built for serious archive work.</span><span class="credit-feature-mark">MOST CREDIT FOR YOUR MONEY</span></article></div>
 <div class="credit-section-heading"><div><div class="eyebrow">WHAT YOUR CREDITS UNLOCK</div><h2>Pedigree Creation</h2></div></div>
 <div class="credit-depth-grid"><div class="credit-depth-card"><span>01–05 GENERATIONS</span><strong>1 <small>Credit</small></strong><p>One straightforward price for pedigrees up to five generations.</p></div><div class="credit-depth-card"><span>06–10 GENERATIONS</span><strong>2 <small>Credits</small></strong><p>One straightforward price for pedigrees beyond five generations.</p></div></div>
 <div class="credit-info-grid"><article class="credit-info"><span class="eyebrow">ACCOUNT-BASED</span><h3>Your credits stay with your account.</h3><p>Use your available credits across different dogs and pedigree projects. Your archive work stays organized under your member account.</p></article><article class="credit-info"><span class="eyebrow">CLEAR BY DESIGN</span><h3>Know the cost before you create.</h3><p>Generation count determines the creation tier. Package prices and creation costs are shown separately so you can understand the value before proceeding.</p></article></div>
-<div class="credit-checkout-note"><div><span class="eyebrow">SECURE CHECKOUT</span><h3>Payment activation is in progress.</h3><p>Credit packages are displayed for planning. No payment is collected and no credit balance is changed on this page until verified checkout and account-credit processing are connected.</p></div><span class="checkout-lock">SECURE<br>PAYMENTS<br><b>COMING SOON</b></span></div><div class="credit-center-actions"><button class="btn" type="button" onclick="show('add')">Create a Pedigree</button><button class="btn secondary" type="button" onclick="show('account')">View Account</button></div></section><section id="add" class="view"><div class="eyebrow">CREATE A K9 RECORD</div><h1>Add Dog</h1><p class="muted">Enter the dog's basic information and build the complete family tree in the pedigree workspace on this page. Voice-assisted entry is primary: tap a field, speak, then review or correct the result.</p><div class="credit-center-shortcut"><div><span class="eyebrow">K9 ARCHIVES CREDIT CENTER</span><strong>Credits for every chapter of a dog’s history.</strong><p class="muted small">Review packages, understand pedigree costs, and see what your credits make possible.</p></div><button class="btn secondary" type="button" onclick="show('creditcenter')">Explore Credit Center</button></div><div class="panel generation-builder"><div class="eyebrow">GENERATIONS</div><div class="depth-picker-row"><div class="field"><label for="requestedGenerations">GENERATIONS</label><select id="requestedGenerations"><option value="3">3 generations</option><option value="4">4 generations</option><option value="5">5 generations</option><option value="6">6 generations</option><option value="7">7 generations</option><option value="8">8 generations</option><option value="9">9 generations</option><option value="10">10 generations</option></select></div><div class="depth-cost"><span class="eyebrow">CREATION COST</span><strong id="selectedDepthCost">1 Credit</strong><small id="selectedDepthTier">1–5 generations</small></div></div></div><div class="panel"><div class="eyebrow">ENTRY METHOD</div><div class="entry-mode" role="group" aria-label="Choose entry method" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:12px 0"><button class="btn" id="voiceEntryMode" type="button" aria-pressed="true" onclick="setPedigreeEntryMode('voice')">🎙 VOICE-ASSISTED ENTRY</button><button class="btn secondary" id="manualEntryMode" type="button" aria-pressed="false" onclick="setPedigreeEntryMode('manual')">MANUAL ENTRY</button></div><div id="entryModeHelp" class="notice" aria-live="polite">Voice-assisted entry is selected. Tap any text field to speak. Tap it again to replace the entry with a correction, or type manually.</div><div id="voiceStatus" class="muted small" style="margin:8px 0 16px" aria-live="polite">Voice entry is ready. Your browser may ask for microphone permission.</div><div class="eyebrow">DOG INFORMATION</div><div id="pedigreeEntryTree" class="k9-entry-tree" aria-label="Interactive pedigree entry tree"></div><div class="formgrid" style="margin-top:12px"><div class="field"><label for="dogName">Dog's name *</label><input id="dogName" placeholder="Tap and speak or type the dog's name" autocomplete="off" spellcheck="false" onblur="normalizeDogNameField('dogName');checkPedigreeName('dogName')" onclick="maybeDictateField('dogName')" onkeydown="stopVoiceForManualTyping()"></div><div class="field"><label for="dogBreed">Breed *</label><input id="dogBreed" list="breeds" placeholder="Select a breed or Crossbreed" onchange="toggleCrossbreedFields()" oninput="toggleCrossbreedFields()" onclick="maybeDictateField('dogBreed')" onkeydown="stopVoiceForManualTyping()"><datalist id="breeds"><option>American Pit Bull Terrier</option><option>Staffordshire Bull Terrier</option><option>French Terrier</option><option>French Bulldog</option><option>American Bully</option><option>Crossbreed</option><option>Other / Developing Breed Project</option></datalist></div><div id="crossbreedFields" class="panel" style="display:none;grid-column:1/-1;margin-top:8px"><div class="eyebrow">CROSSBREED COMPOSITION</div><p class="muted small">Identify the purebred breeds that make up this dog. Enter at least two contributing breeds. Add more when applicable.</p><div class="formgrid"><div class="field"><label for="crossBreed1">Contributing breed 1 *</label><input id="crossBreed1" placeholder="e.g. American Pit Bull Terrier" oninput="syncInheritedAncestorCrossbreeds()"></div><div class="field"><label for="crossBreed2">Contributing breed 2 *</label><input id="crossBreed2" placeholder="e.g. Patterdale Terrier" oninput="syncInheritedAncestorCrossbreeds()"></div><div class="field"><label for="crossBreed3">Additional breed (optional)</label><input id="crossBreed3" placeholder="Third contributing breed" oninput="syncInheritedAncestorCrossbreeds()"></div><div class="field"><label for="crossBreed4">Additional breed (optional)</label><input id="crossBreed4" placeholder="Fourth contributing breed" oninput="syncInheritedAncestorCrossbreeds()"></div></div><div class="notice small">The dog will be recorded as a Crossbreed, with its contributing breeds preserved as structured pedigree information.</div></div><div class="field"><label for="dogSex">Sex</label><select id="dogSex"><option value="">Select</option><option>Male</option><option>Female</option><option>Unknown</option></select></div><div class="field"><label for="dogDob">Date of whelp</label><input id="dogDob" type="date"></div><div class="field"><label for="dogKennel">Breeder / kennel</label><input id="dogKennel" placeholder="Kennel or breeder name" onblur="normalizeDogNameField('dogKennel')" onclick="maybeDictateField('dogKennel')" onkeydown="stopVoiceForManualTyping()"></div><div class="field"><label for="dogReg">Registration / ID</label><input id="dogReg" placeholder="Registration number or ID" onclick="maybeDictateField('dogReg')" onkeydown="stopVoiceForManualTyping()"></div></div><input id="dogSire" type="hidden"><input id="dogDam" type="hidden"><input id="ancestorSireSire" type="hidden"><input id="ancestorSireDam" type="hidden"><input id="ancestorDamSire" type="hidden"><input id="ancestorDamDam" type="hidden"><div id="nameRecognitionPanel" class="notice" aria-live="polite" style="margin-top:14px">NO DUPLICATES · Names are checked against approved K9 Archives records to help identify existing dogs.</div><div class="row" style="margin-top:20px;flex-wrap:wrap"><span class="muted small">Dog name and breed are required. Enter every known ancestor directly in the pedigree tree.</span><button class="btn" type="button" onclick="saveDog()">Save Dog Record</button></div></div><div class="notice">If voice recognition is unavailable, select Manual Entry or use your device keyboard microphone. You can correct every field before saving.</div></section>
+<div class="credit-checkout-note"><div><span class="eyebrow">SECURE CHECKOUT</span><h3>Credit purchases are not active yet.</h3><p>Package prices are displayed for planning. Credits will be added only after a verified payment is received and recorded to your account. Pedigree saving remains locked until the account balance is confirmed.</p></div><span class="checkout-lock">SECURE<br>PAYMENTS<br><b>COMING SOON</b></span></div><div class="credit-center-actions"><button class="btn" type="button" onclick="show('add')">Create a Pedigree</button><button class="btn secondary" type="button" onclick="show('account')">View Account</button></div></section><section id="add" class="view"><div class="eyebrow">CREATE A K9 RECORD</div><h1>Add Dog</h1><p class="muted">Enter the dog's basic information and build the complete family tree in the pedigree workspace on this page. Voice-assisted entry is primary: tap a field, speak, then review or correct the result.</p><div class="credit-center-shortcut"><div><span class="eyebrow">K9 ARCHIVES CREDIT CENTER</span><strong>Credits for every chapter of a dog’s history.</strong><p class="muted small">Review packages, understand pedigree costs, and see what your credits make possible.</p></div><button class="btn secondary" type="button" onclick="show('creditcenter')">Explore Credit Center</button></div><div class="panel generation-builder"><div class="eyebrow">GENERATIONS</div><div class="depth-picker-row"><div class="field"><label for="requestedGenerations">GENERATIONS</label><select id="requestedGenerations"><option value="3">3 generations</option><option value="4">4 generations</option><option value="5">5 generations</option><option value="6">6 generations</option><option value="7">7 generations</option><option value="8">8 generations</option><option value="9">9 generations</option><option value="10">10 generations</option></select></div><div class="depth-cost"><span class="eyebrow">CREATION COST</span><strong id="selectedDepthCost">1 Credit</strong><small id="selectedDepthTier">1–5 generations</small><small id="availableCreditBalance" class="credit-balance-status" aria-live="polite">Sign in to check your balance.</small></div></div></div><div class="panel"><div class="eyebrow">ENTRY METHOD</div><div class="entry-mode" role="group" aria-label="Choose entry method"><button class="entry-mode-card is-active" id="voiceEntryMode" type="button" aria-pressed="true" onclick="setPedigreeEntryMode('voice')"><span class="entry-mode-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="12" rx="3"></rect><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7"></path></svg></span><span class="entry-mode-copy"><strong>VOICE ASSISTED</strong><small>Speak a name · hands-free entry</small></span><span class="entry-mode-state">READY</span></button><button class="entry-mode-card" id="manualEntryMode" type="button" aria-pressed="false" onclick="setPedigreeEntryMode('manual')"><span class="entry-mode-icon keyboard-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"></rect><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M8 15.5h8"></path></svg></span><span class="entry-mode-copy"><strong>MANUAL ENTRY</strong><small>Type, review · edit every detail</small></span><span class="entry-mode-state">SELECT</span></button></div><div id="entryModeHelp" class="notice" aria-live="polite">Voice-assisted entry is selected. Tap any text field to speak. Tap it again to replace the entry with a correction, or type manually.</div><div id="voiceStatus" class="muted small" style="margin:8px 0 16px" aria-live="polite">Voice entry is ready. Your browser may ask for microphone permission.</div><div class="eyebrow">DOG INFORMATION</div><div id="pedigreeEntryTree" class="k9-entry-tree" aria-label="Interactive pedigree entry tree"></div><div class="formgrid" style="margin-top:12px"><div class="field"><label for="dogName">Dog's name *</label><input id="dogName" placeholder="Tap and speak or type the dog's name" autocomplete="off" spellcheck="false" onblur="normalizeDogNameField('dogName');checkPedigreeName('dogName')" onclick="maybeDictateField('dogName')" onkeydown="stopVoiceForManualTyping()"></div><div class="field"><label for="dogBreed">Breed *</label><input id="dogBreed" list="breeds" placeholder="Select a breed or Crossbreed" onchange="toggleCrossbreedFields()" oninput="toggleCrossbreedFields()" onclick="maybeDictateField('dogBreed')" onkeydown="stopVoiceForManualTyping()"><datalist id="breeds"><option>American Pit Bull Terrier</option><option>Staffordshire Bull Terrier</option><option>French Terrier</option><option>French Bulldog</option><option>American Bully</option><option>Crossbreed</option><option>Other / Developing Breed Project</option></datalist></div><div id="crossbreedFields" class="panel" style="display:none;grid-column:1/-1;margin-top:8px"><div class="eyebrow">CROSSBREED COMPOSITION</div><p class="muted small">Identify the purebred breeds that make up this dog. Enter at least two contributing breeds. Add more when applicable.</p><div class="formgrid"><div class="field"><label for="crossBreed1">Contributing breed 1 *</label><input id="crossBreed1" placeholder="e.g. American Pit Bull Terrier" oninput="syncInheritedAncestorCrossbreeds()"></div><div class="field"><label for="crossBreed2">Contributing breed 2 *</label><input id="crossBreed2" placeholder="e.g. Patterdale Terrier" oninput="syncInheritedAncestorCrossbreeds()"></div><div class="field"><label for="crossBreed3">Additional breed (optional)</label><input id="crossBreed3" placeholder="Third contributing breed" oninput="syncInheritedAncestorCrossbreeds()"></div><div class="field"><label for="crossBreed4">Additional breed (optional)</label><input id="crossBreed4" placeholder="Fourth contributing breed" oninput="syncInheritedAncestorCrossbreeds()"></div></div><div class="notice small">The dog will be recorded as a Crossbreed, with its contributing breeds preserved as structured pedigree information.</div></div><div class="field"><label for="dogSex">Sex</label><select id="dogSex"><option value="">Select</option><option>Male</option><option>Female</option><option>Unknown</option></select></div><div class="field"><label for="dogDob">Date of whelp</label><input id="dogDob" type="date"></div><div class="field"><label for="dogKennel">Breeder / kennel</label><input id="dogKennel" placeholder="Kennel or breeder name" onblur="normalizeDogNameField('dogKennel')" onclick="maybeDictateField('dogKennel')" onkeydown="stopVoiceForManualTyping()"></div><div class="field"><label for="dogReg">Registration / ID</label><input id="dogReg" placeholder="Registration number or ID" onclick="maybeDictateField('dogReg')" onkeydown="stopVoiceForManualTyping()"></div></div><input id="dogSire" type="hidden"><input id="dogDam" type="hidden"><input id="ancestorSireSire" type="hidden"><input id="ancestorSireDam" type="hidden"><input id="ancestorDamSire" type="hidden"><input id="ancestorDamDam" type="hidden"><div id="nameRecognitionPanel" class="notice" aria-live="polite" style="margin-top:14px">NO DUPLICATES · Names are checked against approved K9 Archives records to help identify existing dogs.</div><div class="row" style="margin-top:20px;flex-wrap:wrap"><span class="muted small">Dog name and breed are required. Enter every known ancestor directly in the pedigree tree.</span><button class="btn" id="savePedigreeButton" type="button" onclick="saveDog()">Save Dog Record</button></div></div><div class="notice">If voice recognition is unavailable, select Manual Entry or use your device keyboard microphone. You can correct every field before saving.</div></section>
 <section id="mydogs" class="view">
  <div class="eyebrow">YOUR ACCOUNT WORKSPACE</div>
  <h1>My Dogs &amp; Pedigrees</h1>
@@ -485,7 +530,7 @@ async function checkPedigreeName(fieldId){
 }
 
 let isK9Admin=false;
-function show(id){if(id==='admin'&&!isK9Admin){id='account';authStatus('Administrator access is not available for this account.')}document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));if(id==='mydogs')renderDogs();if(id==='add')buildPedigreeEntryTree();if(id==='admin')loadAdminDashboard();if(window.innerWidth<=760){document.getElementById('nav').style.display='none';const menu=document.querySelector('.mobilemenu');if(menu)menu.setAttribute('aria-expanded','false')}window.scrollTo({top:0,behavior:'smooth'})}
+function show(id){if(id==='admin'&&!isK9Admin){id='account';authStatus('Administrator access is not available for this account.')}document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));if(id==='mydogs')renderDogs();if(id==='add'){buildPedigreeEntryTree();refreshK9CreditBalance()}if(id==='creditcenter'||id==='account')refreshK9CreditBalance();if(id==='admin')loadAdminDashboard();if(window.innerWidth<=760){document.getElementById('nav').style.display='none';const menu=document.querySelector('.mobilemenu');if(menu)menu.setAttribute('aria-expanded','false')}window.scrollTo({top:0,behavior:'smooth'})}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.view));
  function toggleNav(){const n=document.getElementById('nav'),b=document.querySelector('.mobilemenu'),open=n.style.display==='flex';n.style.display=open?'none':'flex';n.style.position='absolute';n.style.right='16px';n.style.top='65px';n.style.background='#11151a';n.style.padding='10px';n.style.border='1px solid #596572';n.style.borderRadius='10px';n.style.flexDirection='column';if(b)b.setAttribute('aria-expanded',String(!open))}
 let k9Recognition=null;
@@ -497,8 +542,8 @@ function setPedigreeEntryMode(mode){
  pedigreeEntryMode=mode==='manual'?'manual':'voice';
  if(pedigreeEntryMode==='manual')stopVoiceForManualTyping();
  const manual=document.getElementById('manualEntryMode'),voice=document.getElementById('voiceEntryMode'),help=document.getElementById('entryModeHelp'),status=document.getElementById('voiceStatus');
- if(manual){manual.classList.toggle('secondary',pedigreeEntryMode!=='manual');manual.setAttribute('aria-pressed',String(pedigreeEntryMode==='manual'))}
- if(voice){voice.classList.toggle('secondary',pedigreeEntryMode!=='voice');voice.setAttribute('aria-pressed',String(pedigreeEntryMode==='voice'))}
+ if(manual){manual.classList.toggle('secondary',pedigreeEntryMode!=='manual');manual.setAttribute('aria-pressed',String(pedigreeEntryMode==='manual'));const badge=manual.querySelector('.entry-mode-state');if(badge)badge.textContent=pedigreeEntryMode==='manual'?'ACTIVE':'SELECT'}
+ if(voice){voice.classList.toggle('secondary',pedigreeEntryMode!=='voice');voice.setAttribute('aria-pressed',String(pedigreeEntryMode==='voice'));const badge=voice.querySelector('.entry-mode-state');if(badge)badge.textContent=pedigreeEntryMode==='voice'?'ACTIVE':'SELECT'}
  if(help)help.textContent=pedigreeEntryMode==='voice'?'Voice entry is ready. Tap a name field once to start listening. Listening ends automatically; tap again only when you want another entry. You can always type instead.':'Manual entry is selected. Type directly into the same fields. Switch back to voice at any time.';
  if(status)status.textContent=pedigreeEntryMode==='voice'?'Microphone is idle. Tap a name field when ready.':'Manual entry selected. Microphone is off.';
 }
@@ -617,9 +662,9 @@ async function persistPedigreeAncestorRecords(rootRecord,pedigreeData,ownerId,se
   const nodeInfo=nodeBreedData[node.path]||{},nodeBreed=nodeInfo.breed||baseBreed,nodeClass=nodeInfo.breed_classification||(breedClassification==='crossbreed'?'crossbreed':'single_breed'),nodeContrib=Array.isArray(nodeInfo.contributing_breeds)?nodeInfo.contributing_breeds:(nodeClass==='crossbreed'?contributingBreeds:[]);
   const pd={version:3,auto_created_from_pedigree:true,source_record_id:rootRecord.id,pedigree_node_path:node.path,breed_classification:nodeClass,contributing_breeds:nodeContrib,inferred_breed:nodeInfo.inferred!==false,inherited_breed_from_record_id:rootRecord.id};
   const rec={owner_id:ownerId,name:node.name,breed:nodeBreed,sex:null,date_of_birth:null,kennel:null,registration:null,sire_name:node.sireName,dam_name:node.damName,source_url:null,source_notes:nodeInfo.inferred===false?'Breed classification entered for this ancestor in the pedigree builder.':'Automatically indexed from a K9 Archives pedigree; breed classification inherited from the foundation dog.',source_type:'pedigree_ancestor',review_status:'pending_review',pedigree_data:pd};
-  const r=await fetch(cfg.url+'/rest/v1/dogs',{method:'POST',headers:{apikey:cfg.key,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify(rec)});
+  const r=await fetch(cfg.url+'/rest/v1/rpc/save_k9_pedigree_ancestor',{method:'POST',headers:{apikey:cfg.key,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({p_root_dog_id:rootRecord.id,p_record:rec})});
   const body=await r.text();if(!r.ok)throw Error('Ancestor record '+node.name+' could not be saved (HTTP '+r.status+'): '+body.slice(0,220));
-  const saved=JSON.parse(body||'[]')[0];if(!saved||!saved.id)throw Error('The archive did not return an ID for ancestor '+node.name+'.');
+  const saved=JSON.parse(body||'null');if(!saved||!saved.id)throw Error('The archive did not return an ID for ancestor '+node.name+'.');
   ids[node.path]=saved.id;created.push(saved);byName.set(k,[saved]);
  }
  pedigreeData.ancestor_record_ids=ids;pedigreeData.ancestor_breed_data={};for(const node of nodes){const info=nodeBreedData[node.path]||{};pedigreeData.ancestor_breed_data[node.path]={breed:info.breed||baseBreed,breed_classification:info.breed_classification||(breedClassification==='crossbreed'?'crossbreed':'single_breed'),contributing_breeds:Array.isArray(info.contributing_breeds)?info.contributing_breeds:(breedClassification==='crossbreed'?contributingBreeds:[]),inferred:info.inferred!==false}}return {ids,created,ambiguous};
@@ -638,22 +683,21 @@ async function saveDog(){
  if(!session||!session.access_token||!session.user){alert('Sign in to your K9 Archives account before saving a private dog record.');show('account');return}
  const ancestors={sire_sire:document.getElementById('ancestorSireSire').value.trim()||null,sire_dam:document.getElementById('ancestorSireDam').value.trim()||null,dam_sire:document.getElementById('ancestorDamSire').value.trim()||null,dam_dam:document.getElementById('ancestorDamDam').value.trim()||null};document.querySelectorAll('#pedigreeEntryTree [data-new-ancestor-path]').forEach(el=>{ancestors[el.dataset.newAncestorPath]=el.value.trim()||null});
  const generation=Number(document.getElementById('requestedGenerations').value)||3;
+ try{const balance=await getK9CreditBalance(session,cfg),cost=pedigreeCreditCost(generation);if(balance<cost){const el=document.getElementById('availableCreditBalance');if(el){el.className='credit-balance-status insufficient';el.textContent='Available: '+balance+' · need '+cost+' credit'+(cost===1?'':'s')+'. Draft stays here until credits are added.'}alert('This pedigree needs '+cost+' credit'+(cost===1?'':'s')+' to save. Your draft is still here. Add credits, return to this page, and save it without starting over.');return}}catch(creditError){alert('K9 Archives could not verify your credit balance, so this pedigree was not saved. Your draft is still here. '+creditError.message);return}
  const ancestorBreedData={};let invalidAncestorCross='';document.querySelectorAll('#pedigreeEntryTree [data-ancestor-breed-path]').forEach(el=>{const path=el.dataset.ancestorBreedPath,breedValue=el.value.trim()||breed,crossText=document.querySelector('[data-ancestor-cross-path="'+path+'"]')?.value.trim()||'',crossParts=crossText.split(/[×,]/).map(v=>v.trim()).filter(Boolean),cross=isCrossbreedSelection(breedValue);ancestorBreedData[path]={breed:cross?(crossParts.length?'Crossbreed: '+crossParts.join(' × '):'Crossbreed'):breedValue,breed_classification:cross?'crossbreed':'single_breed',contributing_breeds:cross?crossParts:[],inferred:!el.dataset.userSet||el.dataset.userSet!=='true'};if(cross&&crossParts.length<2&&!invalidAncestorCross)invalidAncestorCross=path});if(invalidAncestorCross){alert('Enter at least two contributing breeds for crossbred ancestor '+invalidAncestorCross.replace(/_/g,' ')+'.');return}
  const pedigree={sire,dam};
  const pedigreeData={version:2,pedigree,ancestors,requested_generations:generation,photos:{},entry_method:pedigreeEntryMode,...(isCrossbred?{breed_classification:'crossbreed',contributing_breeds:contributingBreeds}:{breed_classification:'single_breed'})};
  const record={owner_id:session.user.id,name,breed,sex:document.getElementById('dogSex').value||null,date_of_birth:document.getElementById('dogDob').value||null,kennel:document.getElementById('dogKennel').value.trim()||null,registration:document.getElementById('dogReg').value.trim()||null,sire_name:sire,dam_name:dam,source_url:null,source_notes:null,source_type:pedigreeEntryMode,review_status:'pending_review',pedigree_data:pedigreeData};
  try{
-  const res=await fetch(cfg.url+'/rest/v1/dogs',{method:'POST',headers:{apikey:cfg.key,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify(record)});
-  const body=await res.text();if(!res.ok)throw new Error('Supabase HTTP '+res.status+(body?': '+body.slice(0,900):''));
-  const saved=JSON.parse(body||'[]')[0];if(!saved||!saved.id)throw Error('The server did not return the saved record ID.');
-  let ancestorIndexResult={created:[],ambiguous:[]};try{ancestorIndexResult=await persistPedigreeAncestorRecords(saved,pedigreeData,session.user.id,session,cfg,breed,isCrossbred?'crossbreed':'single_breed',contributingBreeds,ancestorBreedData);const linkSave=await fetch(cfg.url+'/rest/v1/dogs?id=eq.'+encodeURIComponent(saved.id),{method:'PATCH',headers:{apikey:cfg.key,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({pedigree_data:pedigreeData})});if(!linkSave.ok)throw Error('Ancestor links could not be saved to the foundation record (HTTP '+linkSave.status+').')}catch(indexError){ancestorIndexResult.error=indexError.message}
+  const saved=await saveK9PedigreeRpc(null,record,session,cfg);
+  let ancestorIndexResult={created:[],ambiguous:[]};try{ancestorIndexResult=await persistPedigreeAncestorRecords(saved,pedigreeData,session.user.id,session,cfg,breed,isCrossbred?'crossbreed':'single_breed',contributingBreeds,ancestorBreedData);await saveK9PedigreeMetadata(saved.id,pedigreeData,session,cfg)}catch(indexError){ancestorIndexResult.error=indexError.message}
   const photoErrors=[];for(const [photoKey,photoFile] of Object.entries(k9EntryPhotoFiles)){try{pedigreeData.photos[photoKey]=await uploadK9Photo(photoFile,session.user.id,saved.id,photoKey,session,cfg)}catch(photoError){photoErrors.push(photoKey+': '+photoError.message)}}
-  if(Object.keys(pedigreeData.photos).length){const photoSave=await fetch(cfg.url+'/rest/v1/dogs?id=eq.'+encodeURIComponent(saved.id),{method:'PATCH',headers:{apikey:cfg.key,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({pedigree_data:pedigreeData})});if(!photoSave.ok)photoErrors.push('Photo references could not be saved (HTTP '+photoSave.status+').')}
+  if(Object.keys(pedigreeData.photos).length){try{await saveK9PedigreeMetadata(saved.id,pedigreeData,session,cfg)}catch(photoSaveError){photoErrors.push('Photo references could not be saved: '+photoSaveError.message)}}
   ['dogName','dogBreed','dogSex','dogDob','dogKennel','dogReg','dogSire','dogDam','crossBreed1','crossBreed2','crossBreed3','crossBreed4','ancestorSireSire','ancestorSireDam','ancestorDamSire','ancestorDamDam'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});k9EntryExtraValues={};k9EntryExtraBreedValues={};k9EntryExtraCrossValues={};k9EntryPhotoFiles={};
   document.getElementById('requestedGenerations').value='3';
   await loadMyDogs();const savedIndex=state.dogs.findIndex(d=>String(d.id)===String(saved.id));show('mydogs');if(savedIndex>=0)await openDogRecord(savedIndex);
   alert('Pedigree saved to your private K9 Archives account and submitted for review.'+(ancestorIndexResult.created.length?' '+ancestorIndexResult.created.length+' ancestor record(s) were also added to the archive.':'')+(ancestorIndexResult.ambiguous.length?' Some ancestor names matched multiple existing records and were not linked: '+ancestorIndexResult.ambiguous.join(', ')+'.':'')+(ancestorIndexResult.error?' Ancestor indexing needs attention: '+ancestorIndexResult.error:'')+(photoErrors.length?' Some photos could not be attached: '+photoErrors.join(' · '):''));
- }catch(e){alert('SAVE FAILED — the record was not confirmed as saved.\n\n'+(e.message||'Unknown network error'))}
+ }catch(e){const msg=e.message||'Unknown network error';if(msg.startsWith('NOT_ENOUGH_CREDITS:')){const parts=msg.split(':');alert('You need '+parts[2]+' credit(s) to save this pedigree, but your balance is '+parts[1]+'. Your entries are still here. Add credits and return to save.')}else alert('SAVE FAILED — the record was not confirmed as saved.\n\n'+msg)}
 }
 // Print Studio no longer pre-fills a browser-rendered certificate; paid generation is server-side only.
 let k9EntryExtraValues={};
@@ -661,36 +705,113 @@ let k9EntryExtraBreedValues={};
 let k9EntryExtraCrossValues={};
 let k9EntryPhotoFiles={};
 function k9EntryPhotoSelected(path,input){const file=input.files&&input.files[0];if(!file)return;k9EntryPhotoFiles[path]=file;const label=document.getElementById('k9PhotoName_'+path);if(label)label.textContent=file.name;const preview=document.getElementById('k9PhotoPreview_'+path);if(preview){preview.src=URL.createObjectURL(file);preview.style.display='block'}}
+let k9SelectedAncestorPath='dog';
+let k9EntryPhotoUrls={};
+function k9SelectPedigreeAncestor(path){
+ const depth=Number(document.getElementById('requestedGenerations')?.value)||3;
+ const valid=path==='dog'||path==='sire'||path==='dam'||/^((sire|dam)(_(sire|dam)){1,8})$/.test(path);
+ if(!valid)return;
+ const generation=path.split('_').length;
+ if(generation>depth)return;
+ k9SelectedAncestorPath=path;
+ const ids={dog:'dogName',sire:'dogSire',dam:'dogDam',sire_sire:'ancestorSireSire',sire_dam:'ancestorSireDam',dam_sire:'ancestorDamSire',dam_dam:'ancestorDamDam'};
+ const labels={dog:'Foundation dog',sire:'Sire · father',dam:'Dam · mother',sire_sire:"Sire's sire",sire_dam:"Sire's dam",dam_sire:"Dam's sire",dam_dam:"Dam's dam"};
+ const knownId=ids[path],value=knownId?(document.getElementById(knownId)?.value||''):(k9EntryExtraValues[path]||'');
+ const label=labels[path]||path.split('_').map(w=>w==='sire'?'Sire':'Dam').join(' · ');
+ const focus=document.getElementById('k9FocusName'),title=document.getElementById('k9FocusTitle'),pathLabel=document.getElementById('k9FocusPath');
+ if(title)title.textContent=label;
+ if(pathLabel)pathLabel.textContent='GENERATION '+generation+' · '+(path==='dog'?'FOUNDATION DOG':path.toUpperCase().replaceAll('_',' / '));
+ if(focus){focus.dataset.path=path;focus.dataset.syncTarget=knownId||'';focus.value=value;focus.placeholder='Enter this ancestor’s name';}
+ document.querySelectorAll('.k9-ancestor-card').forEach(card=>card.classList.toggle('selected',card.dataset.path===path));
+ const editorPhotoName=document.getElementById('k9FocusPhotoName');
+ const editorPreview=document.getElementById('k9FocusPhotoPreview');
+ if(editorPhotoName)editorPhotoName.textContent=k9EntryPhotoFiles[path]?.name||'No photo selected';
+ if(editorPreview){editorPreview.src=k9EntryPhotoUrls[path]||'';editorPreview.style.display=k9EntryPhotoUrls[path]?'block':'none';}
+ const editorInput=document.getElementById('k9FocusPhoto');
+ if(editorInput)editorInput.dataset.path=path;
+}
+function k9UpdateFocusedAncestor(input){
+ const path=input.dataset.path;if(!path)return;
+ const value=input.value;
+ if(input.dataset.syncTarget){const target=document.getElementById(input.dataset.syncTarget);if(target)target.value=value;}
+ else k9EntryExtraValues[path]=value;
+ const card=document.querySelector('.k9-ancestor-card[data-path="'+path+'"] .k9-ancestor-name');
+ if(card)card.textContent=value.trim()||'Name not entered';
+ if(path==='dog'){const root=document.getElementById('k9FoundationName');if(root)root.textContent=value.trim()||'Dog name will appear here';}
+}
+function k9FocusPhotoSelected(input){
+ const path=input.dataset.path,file=input.files&&input.files[0];if(!path||!file)return;
+ k9EntryPhotoFiles[path]=file;k9EntryPhotoUrls[path]=URL.createObjectURL(file);
+ const preview=document.getElementById('k9FocusPhotoPreview'),name=document.getElementById('k9FocusPhotoName');
+ if(preview){preview.src=k9EntryPhotoUrls[path];preview.style.display='block';}
+ if(name)name.textContent=file.name;
+ const card=document.querySelector('.k9-ancestor-card[data-path="'+path+'"] small');if(card)card.textContent='PHOTO ADDED';
+}
 function buildPedigreeEntryTree(){
  const host=document.getElementById('pedigreeEntryTree');if(!host)return;
  const depth=Number(document.getElementById('requestedGenerations')?.value)||3;
  const ids={dog:'dogName',sire:'dogSire',dam:'dogDam',sire_sire:'ancestorSireSire',sire_dam:'ancestorSireDam',dam_sire:'ancestorDamSire',dam_dam:'ancestorDamDam'};
- const labels={dog:'Foundation dog',sire:'Sire · father',dam:'Dam · mother',sire_sire:"Sire's sire",sire_dam:"Sire's dam",dam_sire:"Dam's sire",dam_dam:"Dam's dam"};
- const inheritedBreed=document.getElementById('dogBreed')?.value||'',inheritedCross=['crossBreed1','crossBreed2','crossBreed3','crossBreed4'].map(id=>document.getElementById(id)?.value.trim()).filter(Boolean).join(' × ');
- let paths=[],html='<div class="k9-entry-tree-head"><div><strong>BUILD THE PEDIGREE</strong><br><small>Tap any square to speak a name, or type it in. Unknown ancestors can stay blank.</small></div><span class="record-tag">'+depth+' GENERATIONS</span></div><div class="k9-tree-columns">';
- for(let gen=1;gen<=depth;gen++){
-  let nodes=gen===1?['dog']:gen===2?['sire','dam']:gen===3?['sire_sire','sire_dam','dam_sire','dam_dam']:paths.flatMap(path=>[path+'_sire',path+'_dam']);
-  if(gen>=3)paths=nodes.slice();
-  html+='<div class="k9-tree-column gen-col-'+gen+'"><div class="k9-tree-generation">GENERATION '+gen+'</div>';
-  for(const path of nodes){
-   const knownId=ids[path],value=knownId?(document.getElementById(knownId)?.value||''):(k9EntryExtraValues[path]||''),label=labels[path]||path.split('_').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' · '),id='k9Tree_'+path;
-   html+='<div class="k9-tree-square gen-card-'+gen+' '+(gen===1?'root':'')+'"><label for="'+id+'">'+label+'</label><input id="'+id+'" '+(knownId?'data-sync-target="'+knownId+'"':'data-new-ancestor-path="'+path+'"')+' value="'+esc(value)+'" placeholder="Tap to enter name" autocomplete="off" onclick="maybeDictateField(\''+id+'\')" oninput="if(this.dataset.syncTarget)document.getElementById(this.dataset.syncTarget).value=this.value;if(this.dataset.newAncestorPath)k9EntryExtraValues[this.dataset.newAncestorPath]=this.value" onkeydown="stopVoiceForManualTyping()" onblur="this.value=normalizeEnglishPossessives(this.value);if(this.dataset.syncTarget)document.getElementById(this.dataset.syncTarget).value=this.value;if(this.dataset.newAncestorPath)k9EntryExtraValues[this.dataset.newAncestorPath]=this.value">'+'<div class="k9-entry-photo-row"><label class="k9-entry-photo-button" for="k9Photo_'+path+'">＋ Add photo</label><span class="k9-entry-photo-name" id="k9PhotoName_'+path+'">Optional</span><input id="k9Photo_'+path+'" type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="k9EntryPhotoSelected(\''+path+'\',this)"></div><img id="k9PhotoPreview_'+path+'" class="k9-entry-photo-preview" alt="Selected ancestor photo preview" style="display:none"></div>';
+ const inheritedBreed=document.getElementById('dogBreed')?.value||'';
+ const pathsByGeneration={2:['sire','dam']};
+ for(let gen=3;gen<=depth;gen++)pathsByGeneration[gen]=pathsByGeneration[gen-1].flatMap(path=>[path+'_sire',path+'_dam']);
+ let html='<div class="k9-entry-tree-head"><div><strong>BUILD THE PEDIGREE</strong><br><small>Select an ancestor to edit its name and photo. Sire and dam branches stay distinct.</small></div><span class="record-tag">'+depth+' GENERATIONS</span></div>';
+ html+='<div class="k9-pedigree-overview">';
+ html+='<button type="button" class="k9-foundation-node" data-path="dog" onclick="k9SelectPedigreeAncestor(\'dog\')"><span>FOUNDATION DOG</span><strong id="k9FoundationName">'+esc(document.getElementById('dogName')?.value||'Dog name will appear here')+'</strong><small>GENERATION 1 · SELECT TO EDIT</small></button>';
+ for(let gen=2;gen<=depth;gen++){
+  const paths=pathsByGeneration[gen]||[];
+  html+='<section class="k9-ancestor-generation"><div class="k9-generation-heading"><span>GENERATION '+gen+'</span><small>'+paths.length+' ancestor'+(paths.length===1?'':'s')+'</small></div><div class="k9-ancestor-grid">';
+  for(const path of paths){
+   const knownId=ids[path],value=knownId?(document.getElementById(knownId)?.value||''):(k9EntryExtraValues[path]||'');
+   const label=path.split('_').map((w,i)=>i===0?(w==='sire'?'Sire':'Dam'):(w==='sire'?'Sire':'Dam')).join(' · ');
+   html+='<button type="button" class="k9-ancestor-card" data-path="'+path+'" onclick="k9SelectPedigreeAncestor(\''+path+'\')"><span class="k9-ancestor-label">'+label+'</span><strong class="k9-ancestor-name">'+esc(value||'Name not entered')+'</strong><small>'+(k9EntryPhotoFiles[path]?'PHOTO ADDED':'SELECT TO EDIT')+'</small></button>';
   }
-  html+='</div>'+(gen<depth?'<div class="k9-tree-link" aria-hidden="true">›</div>':'');
+  html+='</div></section>';
  }
+ html+='</div><section class="k9-ancestor-editor" aria-live="polite"><div class="k9-editor-heading"><div><span class="eyebrow">ANCESTOR DETAILS</span><h3 id="k9FocusTitle">Sire · father</h3><small id="k9FocusPath">GENERATION 2 · SIRE</small></div><span class="k9-editor-mark">EDITING</span></div><label for="k9FocusName">Ancestor name</label><input id="k9FocusName" autocomplete="off" spellcheck="false" placeholder="Enter this ancestor’s name" onclick="maybeDictateField(\'k9FocusName\')" oninput="k9UpdateFocusedAncestor(this)" onblur="this.value=normalizeEnglishPossessives(this.value);k9UpdateFocusedAncestor(this)" onkeydown="stopVoiceForManualTyping()"><div class="k9-focus-photo-row"><div><strong>Ancestor photograph</strong><small id="k9FocusPhotoName">No photo selected</small></div><label class="k9-focus-photo-button" for="k9FocusPhoto">＋ Add photo</label><input id="k9FocusPhoto" type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="k9FocusPhotoSelected(this)"></div><img id="k9FocusPhotoPreview" class="k9-focus-photo-preview" alt="Selected ancestor photo preview" style="display:none"></section>';
  Object.values(ids).forEach(id=>{const field=document.getElementById(id);if(field&&!host.contains(field)&&field.closest('.field'))field.closest('.field').style.display='none'});
- host.innerHTML=html+'</div><div class="k9-tree-note">Sire and dam branches remain separate as the pedigree expands. Scroll horizontally to move through generations.</div>';
+ host.innerHTML=html;
+ const foundation=document.getElementById('dogName');
+ if(foundation)foundation.addEventListener('input',()=>{const name=document.getElementById('k9FoundationName');if(name)name.textContent=foundation.value||'Dog name will appear here';},{once:true});
  const select=document.getElementById('requestedGenerations');
  if(select)select.onchange=()=>selectPedigreeDepth(Number(select.value));
  updatePedigreeDepthCost(depth);
+ const firstPath=k9SelectedAncestorPath==='dog'||k9SelectedAncestorPath.split('_').length<=depth?k9SelectedAncestorPath:'sire';
+ k9SelectPedigreeAncestor(firstPath);
 }
 
+let k9PendingPedigreeRequestId=null;
+function nextK9PedigreeRequestId(){if(!k9PendingPedigreeRequestId)k9PendingPedigreeRequestId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'k9-'+Date.now()+'-'+Math.random().toString(36).slice(2);return k9PendingPedigreeRequestId}
+async function getK9CreditBalance(session,cfg){
+ const r=await fetch(cfg.url+'/rest/v1/rpc/get_k9_credit_balance',{method:'POST',headers:{apikey:cfg.key,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:'{}'});
+ const body=await r.text();if(!r.ok)throw Error('Credit verification is not available yet (HTTP '+r.status+'). '+body.slice(0,220));
+ const value=Number(JSON.parse(body));if(!Number.isFinite(value)||value<0)throw Error('The account credit balance could not be verified.');
+ return value;
+}
+async function refreshK9CreditBalance(){
+ const el=document.getElementById('availableCreditBalance');if(!el)return;
+ const session=await ensureAuthSession(),cfg=getDbConfig(),depth=Number(document.getElementById('requestedGenerations')?.value)||3,cost=pedigreeCreditCost(depth);
+ const center=document.getElementById('creditBalanceCenter');
+ if(!session||!session.access_token){el.className='credit-balance-status';el.textContent='Sign in to check your credit balance.';if(center)center.textContent='Sign in to view your available credits.';return}
+ el.className='credit-balance-status';el.textContent='Checking available credits…';if(center)center.textContent='Checking your account balance…';
+ try{const balance=await getK9CreditBalance(session,cfg);if(center)center.textContent=balance+' available credit'+(balance===1?'':'s');if(balance>=cost){el.className='credit-balance-status available';el.textContent='Available: '+balance+' credit'+(balance===1?'':'s')+' · enough to save this pedigree.'}else{el.className='credit-balance-status insufficient';el.textContent='Available: '+balance+' · need '+cost+' credit'+(cost===1?'':'s')+'. Draft stays here until credits are added.'}}
+ catch(e){el.className='credit-balance-status unavailable';el.textContent='Credit verification unavailable. Saving is locked until the credit system is enabled.';if(center)center.textContent='Balance verification unavailable.'}
+}
+async function saveK9PedigreeRpc(dogId,record,session,cfg){
+ const r=await fetch(cfg.url+'/rest/v1/rpc/save_k9_pedigree',{method:'POST',headers:{apikey:cfg.key,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({p_dog_id:dogId,p_record:record,p_request_id:nextK9PedigreeRequestId()})});
+ const body=await r.text();if(!r.ok){let detail='';try{const parsed=JSON.parse(body);detail=parsed.message||parsed.details||parsed.hint||body}catch(e){detail=body}if(String(detail).includes('K9_INSUFFICIENT_CREDITS')){const d=(()=>{try{return JSON.parse(JSON.parse(body).details||'{}')}catch(e){return {}}})();throw Error('NOT_ENOUGH_CREDITS:'+Number(d.available||0)+':'+Number(d.required||pedigreeCreditCost(record?.pedigree_data?.requested_generations)))}throw Error('Pedigree could not be saved (HTTP '+r.status+'): '+String(detail).slice(0,350))}
+ const saved=JSON.parse(body||'null');if(!saved||!saved.id)throw Error('The archive did not confirm the saved pedigree.');k9PendingPedigreeRequestId=null;return saved;
+}
+async function saveK9PedigreeMetadata(dogId,pedigreeData,session,cfg){
+ const r=await fetch(cfg.url+'/rest/v1/rpc/save_k9_pedigree_metadata',{method:'POST',headers:{apikey:cfg.key,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({p_dog_id:dogId,p_pedigree_data:pedigreeData})});
+ const body=await r.text();if(!r.ok)throw Error('Pedigree details could not be finalized (HTTP '+r.status+'): '+body.slice(0,350));return true;
+}
 function pedigreeCreditCost(depth){const n=Math.max(1,Math.min(10,Number(depth)||3));return n<=5?1:2}
 function updatePedigreeDepthCost(depth){
  const allowed=Math.max(3,Math.min(10,Number(depth)||3)),cost=pedigreeCreditCost(allowed);
  const costEl=document.getElementById('selectedDepthCost'),tierEl=document.getElementById('selectedDepthTier');
  if(costEl)costEl.textContent=cost+' '+(cost===1?'Credit':'Credits');
  if(tierEl)tierEl.textContent=(cost===1?'1–5':'6–10')+' generations';
+ if(document.getElementById('availableCreditBalance'))refreshK9CreditBalance();
 }
 function selectPedigreeDepth(depth){
  const allowed=Math.max(3,Math.min(10,Number(depth)||3)),select=document.getElementById('requestedGenerations');
@@ -723,10 +844,10 @@ function renderDogs(){
  const filtered=dogs.filter(matches);
  const dogList=document.getElementById('dogList');
  document.getElementById('dogsResultCount').textContent=filtered.length+' '+(filtered.length===1?'record':'records');
- dogList.innerHTML=filtered.length?filtered.map(d=>'<div class="workspace-record"><div class="record-main"><strong>'+esc(d.name)+'</strong><div class="muted small">'+esc(d.breed)+' · '+esc(d.sex||'Sex not entered')+'</div><div class="muted small">Sire: '+esc(d.sire_name||'Not entered')+' · Dam: '+esc(d.dam_name||'Not entered')+'</div></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end"><span class="record-tag">'+(d.pedigree_data?'PEDIGREE ATTACHED':'RECORD')+'</span><button class="btn secondary" style="padding:7px 10px;font-size:11px" onclick="openDogRecord('+state.dogs.indexOf(d)+')">Open record</button></div></div>').join(''):'<div class="empty">'+(query?'No dog records match that search.':'No dog records saved yet. Sign in and add a dog to begin your archive.')+'</div>';
+ dogList.innerHTML=filtered.length?filtered.map(d=>'<div class="workspace-record"><div class="record-main"><strong>'+esc(d.name)+'</strong><div class="muted small">'+esc(d.breed)+' · '+esc(d.sex||'Sex not entered')+'</div><div class="muted small">Sire: '+esc(d.sire_name||'Not entered')+' · Dam: '+esc(d.dam_name||'Not entered')+'</div></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end"><span class="record-tag">'+(d.pedigree_data?'PEDIGREE ATTACHED':'RECORD')+'</span><button class="btn secondary" style="padding:7px 10px;font-size:11px" onclick="openDogRecord('+state.dogs.indexOf(d)+')">Open record</button>'+(d.pedigree_data&&typeof d.pedigree_data==='object'?'<button class="btn danger" style="padding:7px 10px;font-size:11px" onclick="deleteOwnPedigree(&quot;'+esc(d.id)+'&quot;)">Delete pedigree</button>':'')+'</div></div>').join(''):'<div class="empty">'+(query?'No dog records match that search.':'No dog records saved yet. Sign in and add a dog to begin your archive.')+'</div>';
  const pedigreeMatches=withPedigrees.filter(matches);
  document.getElementById('pedigreeResultCount').textContent=pedigreeMatches.length+' '+(pedigreeMatches.length===1?'pedigree':'pedigrees');
- document.getElementById('pedigreeList').innerHTML=pedigreeMatches.length?pedigreeMatches.map(d=>'<button type="button" class="pedigree-library-card" onclick="openDogRecord('+state.dogs.indexOf(d)+')"><strong>'+esc(d.name)+'</strong><small>'+esc(d.breed||'Breed not recorded')+' · '+esc(d.sex||'Sex not recorded')+' · '+(Number(d.pedigree_data?.requested_generations)||3)+' generations</small><span class="record-tag">OPEN PEDIGREE</span></button>').join(''):'<div class="empty">'+(query?'No pedigrees match that search.':'No pedigrees attached to your dog records yet. Add a dog and import a pedigree to build your library.')+'</div>';
+ document.getElementById('pedigreeList').innerHTML=pedigreeMatches.length?pedigreeMatches.map(d=>'<div class="pedigree-library-card"><strong>'+esc(d.name)+'</strong><small>'+esc(d.breed||'Breed not recorded')+' · '+esc(d.sex||'Sex not recorded')+' · '+(Number(d.pedigree_data?.requested_generations)||3)+' generations</small><div class="pedigree-library-actions"><button type="button" class="btn secondary" onclick="openDogRecord('+state.dogs.indexOf(d)+')">OPEN PEDIGREE</button><button type="button" class="btn danger" onclick="deleteOwnPedigree(\''+esc(d.id)+'\')">DELETE PEDIGREE</button></div></div>').join(''):'<div class="empty">'+(query?'No pedigrees match that search.':'No pedigrees attached to your dog records yet. Add a dog and import a pedigree to build your library.')+'</div>';
 }
 
 function pedigreeNode(name,role,featured=false){
@@ -828,6 +949,7 @@ async function openDogRecord(index){
   html+='<div class="field ancestor-entry"><label>'+labels[key].toUpperCase()+'</label><input id="detailName_'+key+'" value="'+esc(names[key]||'')+'" '+(key==='dog'?'readonly':'')+' placeholder="'+(key==='dog'?'Dog record name':'Tap to speak or type '+labels[key].toLowerCase()+' name')+'" onfocus="showAncestorPhotoOption(\''+key+'\')" '+(key==='dog'?'':'onclick="dictateInto(this.id)" onkeydown="stopVoiceForManualTyping()" onblur="this.value=normalizeEnglishPossessives(this.value)"')+'><div class="ancestor-photo-action" id="photoAction_'+key+'" hidden><button class="btn secondary" type="button" onclick="triggerAncestorPhoto(\''+key+'\')">＋ Add photo (optional)</button><span class="muted small" id="photoName_'+key+'"></span></div><input id="detailPhoto_'+key+'" data-ancestor-photo="'+key+'" type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="ancestorPhotoSelected(\''+key+'\',this)"><img id="detailImg_'+key+'" data-ancestor-photo-preview="'+key+'" alt="'+labels[key]+' photograph" style="display:none;max-width:100%;max-height:170px;object-fit:cover;border-radius:8px;margin-top:8px"></div>';
  }
  html+='</div><div id="extendedAncestorFields" style="margin-top:18px"><div class="eyebrow">ADDITIONAL ANCESTORS</div><p class="muted small">Expand a generation to enter the remaining ancestors in that branch. These fields follow the selected generation count.</p></div><div class="field" style="margin-top:14px"><label for="detailGeneration">GENERATIONS</label><select id="detailGeneration" onchange="buildExtendedAncestorSections('+index+')"><option value="3">3 generations</option><option value="4">4 generations</option><option value="5">5 generations</option><option value="6">6 generations</option><option value="7">7 generations</option><option value="8">8 generations</option><option value="9">9 generations</option><option value="10">10 generations</option></select></div><div class="row" style="justify-content:flex-start;margin-top:16px;flex-wrap:wrap"><button class="btn" type="button" onclick="saveDogDetail('+index+')">Save pedigree details</button></div></details><div class="row" style="justify-content:flex-start;margin-top:12px"><button class="btn secondary" type="button" onclick="closeDogRecord()">Back to library</button></div>';
+ html=html.replace('<button class="btn secondary" type="button" onclick="closeDogRecord()">Back to library</button>','<button class="btn secondary" type="button" onclick="closeDogRecord()">Back to library</button>'+(d.pedigree_data&&typeof d.pedigree_data==='object'?'<button class="btn danger" type="button" onclick="deleteOwnPedigree(&quot;'+esc(d.id)+'&quot;)">DELETE THIS PEDIGREE</button>':''));
  document.getElementById('detailDogContent').innerHTML=html;
  document.getElementById('detailGeneration').value=String([3,5,8,10].includes(depth)?depth:3);
  buildExtendedAncestorSections(index);
@@ -847,18 +969,17 @@ async function saveDogDetail(index){
  pd.requested_generations=Number(document.getElementById('detailGeneration').value)||3;
  document.querySelectorAll('#extendedAncestorFields [data-ancestor-path]').forEach(input=>{pd.ancestors[input.dataset.ancestorPath]=input.value.trim()||null});
  try{
+  if(!d.pedigree_data){const balance=await getK9CreditBalance(session,cfg),cost=pedigreeCreditCost(pd.requested_generations);if(balance<cost)throw Error('NOT_ENOUGH_CREDITS:'+balance+':'+cost)}
+  await saveK9PedigreeRpc(d.id,{pedigree_data:pd,sire_name:values.sire,dam_name:values.dam},session,cfg);
   const photoIssues=[];
   for(const input of document.querySelectorAll('#detailDogContent [data-ancestor-photo]')){const key=input.dataset.ancestorPhoto,file=input.files&&input.files[0];if(file){try{pd.photos[key]=await uploadK9Photo(file,session.user.id,d.id,key,session,cfg)}catch(e){photoIssues.push(e.message||('Upload failed: '+key))}}}
   let ancestorIndexIssue='';
- try{const result=await persistPedigreeAncestorRecords(d,pd,session.user.id,session,cfg,d.breed||'Unknown breed',pd.breed_classification||'single_breed',Array.isArray(pd.contributing_breeds)?pd.contributing_breeds:[],pd.ancestor_breed_data||{});if(result.ambiguous.length)ancestorIndexIssue='Multiple existing matches were found for: '+result.ambiguous.join(', ')+'.'}catch(e){ancestorIndexIssue=e.message||'Ancestor indexing failed.'}
- const payload={pedigree_data:pd,sire_name:values.sire,dam_name:values.dam};
-  const r=await fetch(cfg.url+'/rest/v1/dogs?id=eq.'+encodeURIComponent(d.id),{method:'PATCH',headers:{apikey:cfg.key,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(payload)});
-  if(!r.ok)throw Error('Could not save pedigree details (HTTP '+r.status+'): '+(await r.text()).slice(0,400));
+  try{const result=await persistPedigreeAncestorRecords(d,pd,session.user.id,session,cfg,d.breed||'Unknown breed',pd.breed_classification||'single_breed',Array.isArray(pd.contributing_breeds)?pd.contributing_breeds:[],pd.ancestor_breed_data||{});if(result.ambiguous.length)ancestorIndexIssue='Multiple existing matches were found for: '+result.ambiguous.join(', ')+'.'}catch(e){ancestorIndexIssue=e.message||'Ancestor indexing failed.'}
+  await saveK9PedigreeMetadata(d.id,pd,session,cfg);
   await loadMyDogs();const updatedIndex=state.dogs.findIndex(x=>String(x.id)===String(d.id));if(updatedIndex>=0)await openDogRecord(updatedIndex);
   alert('Pedigree details saved.'+(ancestorIndexIssue?' Ancestor indexing needs attention: '+ancestorIndexIssue:'')+(photoIssues.length?' Some photos could not be attached: '+photoIssues.join(' · '):''));
- }catch(e){alert(e.message||'Could not save pedigree details.')}
+ }catch(e){const msg=e.message||'Could not save pedigree details.';if(msg.startsWith('NOT_ENOUGH_CREDITS:')){const parts=msg.split(':');alert('This pedigree needs '+parts[2]+' credit(s), but your balance is '+parts[1]+'. Your entries are still here. Add credits and return to save.')}else alert(msg)}
 }
-
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function safeExternalUrl(value){try{const u=new URL(String(value||''));return ['http:','https:'].includes(u.protocol)?u.href:''}catch(e){return ''}}
 function getAuthSession(){try{return JSON.parse(localStorage.getItem('k9authsession')||'null')}catch(e){return null}}
@@ -891,14 +1012,53 @@ async function checkAdminAccess(){
 async function loadAdminDashboard(){
  const status=document.getElementById('adminStatus'),target=document.getElementById('adminRecords');if(!isK9Admin){if(status)status.textContent='Administrator authorization is required.';return}
  const session=await ensureAuthSession(),cfg=getDbConfig();if(!session||!cfg.url||!cfg.key){if(status)status.textContent='Sign in and configure the database from this private administrator area.';return}
- const url=cfg.url+'/rest/v1/dogs?select=id,name,breed,sex,kennel,registration,sire_name,dam_name,review_status,source_url,created_at,owner_id&order=created_at.desc&limit=100';
+ const base=cfg.url+'/rest/v1/dogs?select=id,name,breed,sex,kennel,registration,sire_name,dam_name,review_status,source_url,created_at,owner_id,pedigree_data&order=created_at.desc';
  try{
-  const r=await fetch(url,{headers:{apikey:cfg.key,Authorization:'Bearer '+session.access_token}}),body=await r.text();if(!r.ok)throw Error('Could not load records (HTTP '+r.status+'): '+body.slice(0,400));
-  const rows=JSON.parse(body||'[]');if(status)status.textContent=rows.length+' archive record(s) loaded. Showing up to 100 most recent.';
+  let rows=[],offset=0,page=[];
+  do{const r=await fetch(base,{headers:{apikey:cfg.key,Authorization:'Bearer '+session.access_token,Range:offset+'-'+(offset+999)}}),body=await r.text();if(!r.ok)throw Error('Could not load records (HTTP '+r.status+'): '+body.slice(0,400));page=JSON.parse(body||'[]');rows=rows.concat(page);offset+=page.length;}while(page.length===1000);
+  const pedigrees=rows.filter(d=>d.pedigree_data&&typeof d.pedigree_data==='object');
+  if(status)status.textContent=rows.length+' archive record(s) loaded · '+pedigrees.length+' saved pedigree(s) available for administration.';
   if(!target)return;if(!rows.length){target.innerHTML='<p class="muted small">No dog records are in the archive yet.</p>';return}
-  target.innerHTML=rows.map(d=>'<div class="dogrow"><div class="row" style="align-items:flex-start"><div style="min-width:0"><strong>'+esc(d.name||'Unnamed record')+'</strong><div class="muted small">'+esc(d.breed||'Breed not recorded')+' · '+esc(d.review_status||'status unknown')+'</div><div class="muted small">Sire: '+esc(d.sire_name||'Not recorded')+' · Dam: '+esc(d.dam_name||'Not recorded')+'</div><div class="muted small">Owner ID: '+esc(d.owner_id||'Unowned / public submission')+'</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="btn secondary" onclick="setAdminReview(\''+esc(d.id)+'\',\'approved\')">Approve</button><button class="btn dark" onclick="setAdminReview(\''+esc(d.id)+'\',\'pending_review\')">Return to review</button><button class="btn dark" onclick="deleteAdminRecord(\''+esc(d.id)+'\')">Remove</button></div></div></div>').join('');
+  target.innerHTML=rows.map(d=>{
+   const deleteAction=d.pedigree_data&&typeof d.pedigree_data==='object'?'<button class="btn danger" data-record="'+esc(d.id)+'" onclick="deleteAnyPedigree(this.dataset.record)">Delete pedigree</button>':'';
+   return '<div class="dogrow"><div class="row" style="align-items:flex-start"><div style="min-width:0"><strong>'+esc(d.name||'Unnamed record')+'</strong><div class="muted small">'+esc(d.breed||'Breed not recorded')+' · '+esc(d.review_status||'status unknown')+'</div><div class="muted small">Sire: '+esc(d.sire_name||'Not recorded')+' · Dam: '+esc(d.dam_name||'Not recorded')+'</div><div class="muted small">Owner ID: '+esc(d.owner_id||'Unowned / public submission')+'</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">'+deleteAction+'<button class="btn secondary" data-record="'+esc(d.id)+'" onclick="setAdminReview(this.dataset.record,&quot;approved&quot;)">Approve</button><button class="btn dark" data-record="'+esc(d.id)+'" onclick="setAdminReview(this.dataset.record,&quot;pending_review&quot;)">Return to review</button><button class="btn dark" data-record="'+esc(d.id)+'" onclick="deleteAdminRecord(this.dataset.record)">Remove dog</button></div></div></div>';
+  }).join('');
  }catch(e){if(status)status.textContent=e.message}
 }
+async function removePedigreePhotos(pd,session,cfg){
+ const paths=Object.values(pd?.photos||{}).filter(path=>typeof path==='string'&&path.startsWith(session.user.id+'/'));
+ if(!paths.length)return true;
+ try{const r=await fetch(cfg.url+'/storage/v1/object/k9-pedigree-photos',{method:'DELETE',headers:{apikey:cfg.key,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({prefixes:paths})});return r.ok}catch(e){return false}
+}
+async function deleteOwnPedigree(id){
+ const session=await ensureAuthSession(),cfg=getDbConfig(),d=state.dogs.find(row=>String(row.id)===String(id));
+ if(!session||!session.user||!d||String(d.owner_id)!==String(session.user.id)){alert('You can only delete pedigrees saved to your own account.');return}
+ if(!d.pedigree_data||typeof d.pedigree_data!=='object')return;
+ if(!confirm('Delete the saved pedigree for '+(d.name||'this dog')+'? The dog record will remain in your account, but its pedigree and sire/dam entries will be removed. This cannot be undone.'))return;
+ try{
+  const r=await fetch(cfg.url+'/rest/v1/rpc/delete_k9_pedigree',{method:'POST',headers:{apikey:cfg.key,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({p_dog_id:id})});
+  if(!r.ok)throw Error('Could not delete this pedigree (HTTP '+r.status+'): '+(await r.text()).slice(0,400));
+  const cleaned=await removePedigreePhotos(d.pedigree_data,session,cfg);
+  const detail=document.getElementById('pedigreeDetailPanel');if(detail)detail.hidden=true;
+  await loadMyDogs();alert('Pedigree deleted. The dog record remains in your account.'+(cleaned?'':' Some stored photo files could not be removed automatically.'));
+ }catch(e){alert(e.message||'Could not delete this pedigree.')}
+}
+async function deleteAnyPedigree(id){
+ if(!isK9Admin)return;
+ const session=await ensureAuthSession(),cfg=getDbConfig();if(!session||!session.access_token)return;
+ if(!confirm('ADMIN ACTION: Permanently delete only this dog’s saved pedigree and its sire/dam entries? The dog record and owner account will remain. This cannot be undone.'))return;
+ try{
+  const get=await fetch(cfg.url+'/rest/v1/dogs?id=eq.'+encodeURIComponent(id)+'&select=id,pedigree_data',{headers:{apikey:cfg.key,Authorization:'Bearer '+session.access_token}});
+  if(!get.ok)throw Error('Could not load pedigree before deletion (HTTP '+get.status+').');
+  const rows=await get.json(),pd=rows[0]?.pedigree_data;if(!rows.length||!pd||typeof pd!=='object'){await loadAdminDashboard();return}
+  const r=await fetch(cfg.url+'/rest/v1/rpc/delete_k9_pedigree',{method:'POST',headers:{apikey:cfg.key,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({p_dog_id:id})});
+  if(!r.ok)throw Error('Could not delete pedigree (HTTP '+r.status+'): '+(await r.text()).slice(0,400));
+  const paths=Object.values(pd.photos||{}).filter(path=>typeof path==='string');
+  if(paths.length){try{await fetch(cfg.url+'/storage/v1/object/k9-pedigree-photos',{method:'DELETE',headers:{apikey:cfg.key,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({prefixes:paths})})}catch(e){}}
+  await loadAdminDashboard();alert('Pedigree deleted. The dog record remains in the archive.');
+ }catch(e){alert(e.message||'Could not delete this pedigree.')}
+}
+
 async function setAdminReview(id,reviewStatus){
  if(!isK9Admin)return;const session=await ensureAuthSession(),cfg=getDbConfig();if(!session||!cfg.url||!cfg.key)return;
  try{const r=await fetch(cfg.url+'/rest/v1/dogs?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{apikey:cfg.key,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({review_status:reviewStatus})});if(!r.ok)throw Error('Update failed (HTTP '+r.status+'): '+(await r.text()).slice(0,400));await loadAdminDashboard()}catch(e){alert(e.message)}
@@ -1103,4 +1263,25 @@ const cfgOnStart=getDbConfig();if(cfgOnStart.url&&cfgOnStart.key)initAccount();e
 .analysis-caveat{border-left:3px solid #a8c77b;padding:12px 14px;background:rgba(150,190,99,.07);color:#c4cdd2;font-size:11px;line-height:1.65;border-radius:0 8px 8px 0;margin-top:14px}
 .analysis-footer{color:#83909a;font-size:10px;letter-spacing:.08em;margin:18px 2px}
 @media(max-width:760px){.analysis-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.analysis-grid{grid-template-columns:1fr}.analysis-hero{padding:22px 18px}.analysis-stat{padding:14px}.analysis-stat strong{font-size:25px}}
+
+/* Premium voice/manual entry selector */
+.entry-mode{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 16px}
+.entry-mode-card{position:relative;display:flex;align-items:center;gap:13px;min-width:0;min-height:88px;padding:15px 16px;text-align:left;border:1px solid #3d4851;border-radius:14px;background:linear-gradient(145deg,#1c2329,#11171c 72%);color:#e9eef2;cursor:pointer;overflow:hidden;transition:border-color .18s ease,background .18s ease,box-shadow .18s ease,transform .18s ease}
+.entry-mode-card:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:transparent;transition:background .18s ease}
+.entry-mode-card:hover{border-color:#778894;transform:translateY(-1px)}
+.entry-mode-card.is-active,.entry-mode-card[aria-pressed="true"]{border-color:#a7d66b;background:radial-gradient(ellipse at 8% 50%,rgba(164,218,99,.13),transparent 48%),linear-gradient(145deg,#263129,#141b19 72%);box-shadow:inset 0 1px rgba(255,255,255,.07),0 8px 22px rgba(0,0,0,.2),0 0 0 1px rgba(167,214,107,.1)}
+.entry-mode-card.is-active:before,.entry-mode-card[aria-pressed="true"]:before{background:#b7f34a;box-shadow:0 0 14px rgba(183,243,74,.65)}
+.entry-mode-icon{display:grid;place-items:center;flex:0 0 46px;width:46px;height:46px;border:1px solid #52616a;border-radius:12px;background:linear-gradient(145deg,#303b43,#1b242a);color:#c9d4dc}
+.entry-mode-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.entry-mode-card.is-active .entry-mode-icon,.entry-mode-card[aria-pressed="true"] .entry-mode-icon{color:#c9f28f;border-color:#77964f;background:linear-gradient(145deg,#34452f,#1b281e);box-shadow:0 0 18px rgba(183,243,74,.1)}
+.entry-mode-copy{display:grid;gap:5px;min-width:0}
+.entry-mode-copy strong{font-size:11px;letter-spacing:.12em;font-weight:850;color:#edf2f5}
+.entry-mode-copy small{font-size:10px;line-height:1.35;color:#9daab4}
+.entry-mode-state{margin-left:auto;align-self:flex-start;padding:5px 7px;border:1px solid #46535d;border-radius:5px;color:#aab7c0;font-size:8px;letter-spacing:.1em;font-weight:850;white-space:nowrap}
+.entry-mode-card.is-active .entry-mode-state,.entry-mode-card[aria-pressed="true"] .entry-mode-state{color:#d5f4aa;border-color:#607b45;background:rgba(153,205,89,.1)}
+#entryModeHelp{border-left:3px solid #8fae69}
+#voiceStatus{display:flex;align-items:center;gap:8px;min-height:28px}
+#voiceStatus:before{content:"";width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#82909a;box-shadow:0 0 0 3px rgba(130,144,154,.12)}
+@media(max-width:560px){.entry-mode{grid-template-columns:1fr;gap:9px}.entry-mode-card{min-height:76px;padding:12px}.entry-mode-icon{width:42px;height:42px;flex-basis:42px}.entry-mode-copy strong{font-size:10px}.entry-mode-copy small{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.entry-mode-card,.entry-mode-card:before{transition:none}}
 </style>

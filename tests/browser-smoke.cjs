@@ -55,7 +55,7 @@ const assert = require('node:assert/strict');
     // Add a Dog defaults to voice; corrections never require switching to manual.
     await page.locator('nav [data-view="add"]').click();
     assert.equal(await page.locator('#voiceEntryMode').getAttribute('aria-pressed'), 'true');
-    const voiceField = page.locator('#k9Tree_dog');
+    const voiceField = page.locator('#k9FocusName');
     for (const [transcript, expected] of [
       ["Jones's Hublot", "Jones' Hublot"],
       ["Jones's Hublot H U E B L O T", "Jones' HUEBLOT"],
@@ -65,7 +65,7 @@ const assert = require('node:assert/strict');
       await page.evaluate(value => { window.__speechTranscript = value; }, transcript);
       await voiceField.click();
       await page.waitForFunction(expected => {
-        const input = document.querySelector('#k9Tree_dog');
+        const input = document.querySelector('#k9FocusName');
         const status = document.querySelector('#voiceStatus');
         return input.value === expected && status.textContent.includes('Review the text before saving.');
       }, expected);
@@ -84,7 +84,7 @@ const assert = require('node:assert/strict');
     ]) {
       await page.evaluate(value => { window.__speechTranscript = value; }, transcript);
       await voiceField.click();
-      await page.waitForFunction(() => document.querySelector('#k9Tree_dog').value.length > 0);
+      await page.waitForFunction(() => document.querySelector('#k9FocusName').value.length > 0);
       await page.waitForTimeout(30);
       assert.equal(await voiceField.inputValue(), expected, 'Voice possessive normalization: ' + transcript);
     }
@@ -92,27 +92,29 @@ const assert = require('node:assert/strict');
     await page.locator('#manualEntryMode').click();
     assert.equal(await page.locator('#manualEntryMode').getAttribute('aria-pressed'), 'true');
     // Manual entry applies the same clean surname possessive convention on blur.
-    await page.locator('#k9Tree_dog').fill("Jones's Hublot");
-    await page.locator('#k9Tree_dog').evaluate(el => el.blur());
+    await page.locator('#k9FocusName').fill("Jones's Hublot");
+    await page.locator('#k9FocusName').evaluate(el => el.blur());
     assert.equal(await page.locator('#dogName').inputValue(), "Jones' Hublot");
-    await page.locator('#k9Tree_dog').fill('Thomases Hublot');
-    await page.locator('#k9Tree_dog').evaluate(el => el.blur());
+    await page.locator('#k9FocusName').fill('Thomases Hublot');
+    await page.locator('#k9FocusName').evaluate(el => el.blur());
     assert.equal(await page.locator('#dogName').inputValue(), "Thomas' Hublot");
-    await page.locator('#k9Tree_dog').fill('Jameses Hublot');
-    await page.locator('#k9Tree_dog').evaluate(el => el.blur());
+    await page.locator('#k9FocusName').fill('Jameses Hublot');
+    await page.locator('#k9FocusName').evaluate(el => el.blur());
     assert.equal(await page.locator('#dogName').inputValue(), "James' Hublot");
-    await page.locator('#k9Tree_dog').fill("Ashley's Hublot");
-    await page.locator('#k9Tree_dog').evaluate(el => el.blur());
+    await page.locator('#k9FocusName').fill("Ashley's Hublot");
+    await page.locator('#k9FocusName').evaluate(el => el.blur());
     assert.equal(await page.locator('#dogName').inputValue(), "Ashley's Hublot");
-    await page.locator('#k9Tree_dog').fill('K9 Health Check Test');
+    await page.locator('#k9FocusName').fill('K9 Health Check Test');
     await page.locator('#dogBreed').fill('French Terrier');
     await page.locator('#dogSex').selectOption('Male');
     await page.locator('#dogDob').fill('2024-01-15');
     await page.locator('#dogKennel').fill('Health Check Kennel');
     await page.locator('#dogReg').fill('K9-TEST-001');
-    await page.locator('#k9Tree_sire').fill('Test Sire');
-    await page.locator('#k9Tree_dam').fill('Test Dam');
-    assert.equal(await page.locator('#add input[type="file"]').count(), await page.locator('#pedigreeEntryTree .k9-entry-photo-row input[type="file"]').count(), 'Photo uploads must be limited to the optional pedigree-square photos.');
+    await page.locator('.k9-ancestor-card[data-path="sire"]').click();
+    await page.locator('#k9FocusName').fill('Test Sire');
+    await page.locator('.k9-ancestor-card[data-path="dam"]').click();
+    await page.locator('#k9FocusName').fill('Test Dam');
+    assert.equal(await page.locator('#add input[type="file"]').count(), 1, 'The focused ancestor editor should expose one deliberate photo control at a time.');
     assert.equal(await page.locator('#add input[type="url"]').count(), 0, 'Add a Dog must not offer URL imports.');
     assert.deepEqual(await page.locator('#requestedGenerations option').evaluateAll(options => options.map(o => o.value)), ['3','4','5','6','7','8','9','10'], 'All pedigree depths from three through ten should be offered.');
     assert.equal(await page.locator('.credit-package').count(), 3, 'The Credit Center should show only the three approved purchase packages.');
@@ -131,17 +133,30 @@ const assert = require('node:assert/strict');
       assert.equal(await page.locator('#requestedGenerations').inputValue(), depth, `Depth selector should retain ${depth} generations.`);
       assert.equal(await page.locator('#selectedDepthCost').textContent(), Number(depth) <= 5 ? '1 Credit' : '2 Credits', `Depth ${depth} should show the correct credit cost.`);
       assert.equal(await page.locator('#selectedDepthTier').textContent(), Number(depth) <= 5 ? '1–5 generations' : '6–10 generations');
-      assert.equal(await page.locator('#pedigreeEntryTree .k9-tree-column').count(), Number(depth), `Depth ${depth} should render the matching number of pedigree generations.`);
+      assert.equal(await page.locator('#pedigreeEntryTree .k9-ancestor-generation').count(), Number(depth)-1, `Depth ${depth} should render every ancestor generation.`);
+      assert.equal(await page.locator('#pedigreeEntryTree .k9-ancestor-card').count(), Math.pow(2,Number(depth))-2, `Depth ${depth} should render every ancestor position.`);
     }
+    // Compact two-column lineage board remains within the mobile viewport without horizontal clipping.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.locator('#requestedGenerations').selectOption('4');
+    const mobileBoard = await page.locator('#pedigreeEntryTree').evaluate(el => ({scrollWidth:el.scrollWidth,clientWidth:el.clientWidth,cardCount:el.querySelectorAll('.k9-ancestor-card').length}));
+    assert.ok(mobileBoard.scrollWidth <= mobileBoard.clientWidth + 2, 'The four-generation pedigree workspace must not require horizontal scrolling on a phone.');
+    assert.equal(mobileBoard.cardCount, 14, 'Four generations should display all fourteen ancestor positions.');
+    await page.locator('#requestedGenerations').selectOption('5');
+    assert.equal(await page.locator('#pedigreeEntryTree .k9-ancestor-card').count(), 30, 'Five generations should retain all thirty ancestor positions.');
+    await page.setViewportSize({ width: 1365, height: 900 });
+
     await page.evaluate(() => {
       state.dogs = [{ id: 'smoke-record', name: 'Pedigree Smoke Test', breed: 'French Terrier', sex: 'Male', sire_name: 'Smoke Sire', dam_name: 'Smoke Dam', kennel: 'Test Kennel', registration: 'K9-SMOKE-01', date_of_birth: '2024-01-15', review_status: 'pending_review', pedigree_data: { version: 2, pedigree: { sire: 'Smoke Sire', dam: 'Smoke Dam' }, ancestors: { sire_sire: 'Grand Sire', dam_sire: 'Grand Sire' }, requested_generations: 5, photos: {} } }];
       renderDogs();
       show('mydogs');
     });
+    assert.equal(await page.locator('#dogList').getByRole('button', { name: 'Delete pedigree' }).count(), 1, 'Members should be able to delete a pedigree directly from their Dogs list.');
     await page.locator('#dogList').getByRole('button', { name: 'Open record' }).click();
     assert.equal(await page.locator('#pedigreeDetailPanel').isVisible(), true, 'Opening a dog should display its record details.');
     assert.equal(await page.locator('#detailDogTitle').textContent(), 'Pedigree Smoke Test');
     assert.equal(await page.locator('.pedigree-heritage').count(), 1, 'Every opened dog record should show the natural pedigree library template.');
+    assert.equal(await page.locator('#pedigreeDetailPanel').getByRole('button', { name: 'DELETE THIS PEDIGREE' }).count(), 1, 'Members should have a delete-pedigree action on the saved record.');
     assert.match(await page.locator('.pedigree-heritage').innerText(), /K9 ARCHIVES · PEDIGREE/);
     const printLock = page.locator('.pedigree-heritage-actions').getByRole('button', { name: 'PAID PRINT COPY · LOCKED' });
     assert.equal(await printLock.count(), 1, 'The pedigree print action must remain visibly locked until secure paid generation is available.');
@@ -165,6 +180,8 @@ const assert = require('node:assert/strict');
     assert.equal(await page.locator('#extendedAncestorFields details').first().locator('summary').textContent(), 'Generation 4 · 8 ancestors');
     assert.ok(await page.locator('#detailVoiceStatus').isVisible(), 'The expanded pedigree editor must show its own voice-entry status.');
     assert.match(await page.locator('#detailDogContent').innerText(), /Tap any parent, grandparent, or deeper ancestor name field to speak/i);
+    // Deeper ancestor groups are intentionally collapsed; expand generation four before interacting with its fields.
+    await page.locator('#extendedAncestorFields details').first().locator('summary').click();
     for (const [selector, transcript] of [
       ['#detailName_sire', 'Voice Entered Sire'],
       ['#detailName_dam', 'Voice Entered Dam'],
@@ -179,6 +196,8 @@ const assert = require('node:assert/strict');
     await page.locator('#detailGeneration').selectOption('8');
     const generationEightPath = '#ancestorPath_sire_sire_sire_sire_sire_sire_sire';
     assert.equal(await page.locator(generationEightPath).count(), 1, 'Eight-generation ancestor positions must be available for voice entry.');
+    // Changing depth rebuilds the collapsed groups, so open generation eight before clicking its field.
+    await page.locator('#extendedAncestorFields details').last().locator('summary').click();
     await page.evaluate(value => { window.__speechTranscript = value; }, 'Voice Entered Generation Eight Ancestor');
     await page.locator(generationEightPath).click();
     await page.waitForFunction(({selector, transcript}) => document.querySelector(selector)?.value === transcript, {selector: generationEightPath, transcript: 'Voice Entered Generation Eight Ancestor'});
@@ -194,8 +213,11 @@ const assert = require('node:assert/strict');
     assert.equal(await page.locator('#detailPhoto_sire_sire_sire').isVisible(), false, 'Deeper ancestor file pickers must remain hidden until the user requests a photo.');
     await page.locator('#pedigreeDetailPanel').getByRole('button', { name: 'Back to library' }).first().click();
     await page.locator('#pedigreesTab').click();
-    await page.locator('#pedigreeList .pedigree-library-card').click();
+    assert.equal(await page.locator('#pedigreeList .pedigree-library-card').getByRole('button', { name: 'DELETE PEDIGREE' }).count(), 1, 'Members should have a delete action on each pedigree-library card.');
+    await page.locator('#pedigreeList .pedigree-library-card').getByRole('button', { name: 'OPEN PEDIGREE' }).click();
     assert.equal(await page.locator('#detailDogTitle').textContent(), 'Pedigree Smoke Test', 'Pedigree library cards must open the selected dog.');
+    assert.equal(await page.evaluate(() => typeof deleteOwnPedigree), 'function', 'Member pedigree deletion must be wired to its account-scoped action.');
+    assert.equal(await page.evaluate(() => typeof deleteAnyPedigree), 'function', 'Administrator pedigree deletion must be wired to its global action.');
     await page.locator('#pedigreeDetailPanel').getByRole('button', { name: 'Back to library' }).first().click();
 
     assert.equal(await page.locator('#dogSire').inputValue(), 'Test Sire');
