@@ -479,7 +479,7 @@ async function signedK9Photo(path,session,cfg){
  const r=await fetch(cfg.url+'/storage/v1/object/sign/k9-pedigree-photos/'+path.split('/').map(encodeURIComponent).join('/'),{method:'POST',headers:{apikey:cfg.key,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({expiresIn:3600})});
  if(!r.ok)return '';
  const d=await r.json();const url=d.signedURL||d.signedUrl||'';
- return url.startsWith('http')?url:(cfg.url+'/storage/v1'+url);
+ return url.startsWith('http')?url:(cfg.url+(url.startsWith('/storage/v1')?url:'/storage/v1'+url));
 }
 async function saveDog(){
  ['dogName','dogKennel','dogSire','dogDam'].forEach(normalizeDogNameField);
