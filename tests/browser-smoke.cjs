@@ -64,7 +64,11 @@ const assert = require('node:assert/strict');
     ]) {
       await page.evaluate(value => { window.__speechTranscript = value; }, transcript);
       await voiceField.click();
-      await page.waitForFunction(expected => document.querySelector('#dogName').value === expected, expected);
+      await page.waitForFunction(expected => {
+        const input = document.querySelector('#dogName');
+        const status = document.querySelector('#voiceStatus');
+        return input.value === expected && status.textContent.includes('Updated field to');
+      }, expected);
     }
     assert.equal(await voiceField.inputValue(), "Jones' HUEBLOT", 'The spelled correction must replace the misheard word and apply the K9 possessive convention.');
     assert.match(await page.locator('#voiceStatus').textContent(), /Tap this field again whenever you need another correction/);
