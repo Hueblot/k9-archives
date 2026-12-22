@@ -2,7 +2,7 @@ name: K9 Archives checks
 
 on:
   push:
-    branches: [main]
+    branches: [main, rebuild/k9-archives-foundation, rebuild/k9-archives-non-pedigree]
   pull_request:
     branches: [main]
 
