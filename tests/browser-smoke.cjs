@@ -78,6 +78,7 @@ const assert = require('node:assert/strict');
       ["Jones's Hublot", "Jones' Hublot"],
       ["Joneses Hublot", "Jones' Hublot"],
       ["Thomases Hublot", "Thomas' Hublot"],
+      ["Jameses Hublot", "James' Hublot"],
       ["Ashley's Hublot", "Ashley's Hublot"],
       ["Tomlin's Hublot", "Tomlin's Hublot"]
     ]) {
