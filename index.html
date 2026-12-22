@@ -551,6 +551,7 @@ function buildExtendedAncestorSections(index){
  const pd=d.pedigree_data&&typeof d.pedigree_data==='object'?d.pedigree_data:{},anc=pd.ancestors||{};
  const depth=Number(document.getElementById('detailGeneration').value)||3;
  const host=document.getElementById('extendedAncestorFields');if(!host)return;
+ host.querySelectorAll('[data-ancestor-path]').forEach(input=>{anc[input.dataset.ancestorPath]=input.value.trim()||null});
  host.querySelectorAll('details').forEach(el=>el.remove());
  let groups={};function walk(path,level){if(level>depth)return;if(level>=4){if(!groups[level])groups[level]=[];groups[level].push(path)}walk(path+'_sire',level+1);walk(path+'_dam',level+1)}
  walk('sire',2);walk('dam',2);
