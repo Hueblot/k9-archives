@@ -151,6 +151,7 @@ const assert = require('node:assert/strict');
       renderDogs();
       show('mydogs');
     });
+    assert.equal(await page.locator('#dogList').getByRole('button', { name: 'Delete pedigree' }).count(), 1, 'Members should be able to delete a pedigree directly from their Dogs list.');
     await page.locator('#dogList').getByRole('button', { name: 'Open record' }).click();
     assert.equal(await page.locator('#pedigreeDetailPanel').isVisible(), true, 'Opening a dog should display its record details.');
     assert.equal(await page.locator('#detailDogTitle').textContent(), 'Pedigree Smoke Test');
