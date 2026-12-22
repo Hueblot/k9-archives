@@ -105,6 +105,60 @@ footer{border-color:#424a53}
 
 .breed-home-panel{cursor:pointer;position:relative}.breed-prompt{min-height:28px;color:#e0e5eb;font-size:15px;letter-spacing:.02em;padding:4px 0}.breed-rollodex{position:relative;z-index:2;margin-top:5px;padding:0;background:transparent;border:0;box-shadow:none}.breed-rollodex[hidden]{display:none}.breed-directory-list{display:flex;flex-direction:column;gap:0;max-height:290px;overflow-y:auto;overscroll-behavior:contain;background:transparent;scrollbar-width:thin;scrollbar-color:#8793a0 transparent}.breed-entry{display:block;width:100%;background:transparent;color:#e0e5eb;border:0;padding:8px 2px;text-align:left;font-size:15px;cursor:pointer}.breed-entry:hover,.breed-entry:focus{background:transparent;color:#fff;text-decoration:underline;outline:none}.breed-entry strong{font-weight:500}
 .certificate-sheet{background:#f5f5f2;color:#171a1f;border:1px solid #aab1b8;padding:32px;max-width:900px;margin:20px auto;font-family:Georgia,serif}.certificate-head{text-align:center}.certificate-kicker,.certificate-grid small,.certificate-parents small,.certificate-foot{font:700 10px Inter,sans-serif;letter-spacing:.16em;color:#59636e}.certificate-head h2{font-size:30px;letter-spacing:.08em}.certificate-rule{height:2px;background:linear-gradient(90deg,transparent,#5c6670,transparent)}.certificate-grid{display:grid;grid-template-columns:1fr 1fr;border:1px solid #aab1b8;margin-top:25px}.certificate-grid>div{padding:13px;border:1px solid #d1d5d9;min-height:65px}.certificate-grid small,.certificate-parents small{display:block;margin-bottom:7px}.certificate-grid strong{font-size:15px}.certificate-lineage{margin-top:22px;border-top:1px solid #aab1b8;padding-top:8px}.certificate-lineage h3{text-align:center;letter-spacing:.15em}.certificate-parents{display:grid;grid-template-columns:1fr 1fr;gap:12px}.certificate-parents>div{padding:14px;border:1px solid #aab1b8;min-height:75px}.certificate-lineage p{font:11px/1.5 Inter,sans-serif;color:#59636e;margin-top:16px}.certificate-foot{text-align:center;margin-top:25px}@media print{body{background:white!important;color:#111!important}header,footer,.view:not(#certificate),#certificate>.eyebrow,#certificate>h1,#certificate>p,#certificate>.panel{display:none!important}main.shell{max-width:none;padding:0}#certificate{display:block!important;padding:0}.certificate-sheet{box-shadow:none;border:0;margin:0;max-width:none;padding:.4in}}@media(max-width:600px){.certificate-grid,.certificate-parents{grid-template-columns:1fr}.certificate-sheet{padding:16px}}
+/* K9 Archives — blue-lit brushed steel finish */
+:root{
+ --accent-blue:#58b8f2;
+ --accent-blue-bright:#91d8ff;
+ --accent-blue-soft:rgba(88,184,242,.16);
+ --steel-edge:rgba(190,205,219,.48);
+}
+body{
+ background-image:
+  radial-gradient(ellipse at 12% 8%,rgba(39,132,190,.13),transparent 31%),
+  radial-gradient(ellipse at 88% 42%,rgba(43,111,164,.09),transparent 34%),
+  linear-gradient(115deg,rgba(6,8,11,.91),rgba(12,14,18,.93)),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 800'%3E%3Cg fill='none' stroke='%23cbd3dc' stroke-width='1.5' opacity='.25'%3E%3Cpath d='M-80 110 C120 40 160 190 330 130 S560 20 720 110 980 190 1280 75'/%3E%3Cpath d='M-60 126 C130 58 170 205 340 145 S570 38 730 128 990 205 1260 92' opacity='.45'/%3E%3Cpath d='M-90 510 C100 430 210 590 390 500 S650 390 810 485 1030 570 1290 440'/%3E%3Cpath d='M-70 530 C120 450 230 610 410 520 S670 410 830 505 1050 590 1270 460' opacity='.4'/%3E%3C/g%3E%3C/svg%3E");
+}
+header{border-bottom-color:rgba(112,190,235,.52);box-shadow:0 8px 30px rgba(0,0,0,.28),0 1px 0 rgba(88,184,242,.08)}
+.brandtag,.eyebrow,.tag{color:var(--accent-blue-bright)}
+nav button:hover,nav button.active{background:rgba(65,151,204,.12);color:#d8f1ff}
+nav button.active{box-shadow:inset 0 -2px 0 var(--accent-blue)}
+.btn{border-color:#aab8c6;background:linear-gradient(135deg,#dce5ed,#8495a5);color:#101820}
+.btn.secondary{
+ background:rgba(8,16,24,.18);
+ color:#c8eaff;
+ border:1px solid rgba(105,190,239,.78);
+ box-shadow:inset 0 1px rgba(255,255,255,.07),0 0 0 1px rgba(88,184,242,.04);
+ backdrop-filter:blur(8px);
+}
+.btn.secondary:hover{background:rgba(58,147,198,.13);border-color:var(--accent-blue-bright);color:#effaff;box-shadow:0 0 18px rgba(88,184,242,.14)}
+.search .btn,.home-panel .search .btn{
+ background:transparent;
+ color:#d8f1ff;
+ border:1px solid rgba(105,190,239,.78);
+ box-shadow:inset 0 1px rgba(255,255,255,.07);
+}
+.search .btn:hover,.home-panel .search .btn:hover{background:rgba(58,147,198,.14);border-color:var(--accent-blue-bright);color:#fff;box-shadow:0 0 20px rgba(88,184,242,.16)}
+input:focus,select:focus,textarea:focus{border-color:var(--accent-blue);box-shadow:0 0 0 3px rgba(88,184,242,.18),0 0 16px rgba(88,184,242,.08)}
+.home-panel,.tile,.panel,.workspace-panel,.workspace-stat,.pricecard{border-color:rgba(155,177,197,.42)}
+.home-panel.primary,.home-panel.worldwide{border-color:rgba(88,184,242,.55)}
+.home-panel label,.field label{color:#d5e4ef}
+.home-panel.primary{box-shadow:0 14px 34px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.06),0 0 24px rgba(88,184,242,.055)}
+.home-panel.worldwide{background:linear-gradient(145deg,rgba(26,43,56,.76),rgba(10,15,20,.94))}
+.home-panel .hint,.field-help{color:#a9c4d7}
+.tile .ico,.tool-icon{border-color:rgba(88,184,242,.58);color:var(--accent-blue-bright);background:rgba(88,184,242,.055)}
+.home-panel.add .btn,.btn.dark{border-color:rgba(151,174,194,.65)}
+.step.on,.generation-choice.active{border-color:var(--accent-blue);color:#d8f1ff;background:rgba(88,184,242,.12)}
+.notice{border-color:rgba(88,184,242,.45);background:linear-gradient(135deg,rgba(27,57,76,.54),rgba(16,21,27,.92));color:#d7eaf7}
+.workspace-record:hover{border-color:rgba(88,184,242,.8);box-shadow:0 0 16px rgba(88,184,242,.07)}
+.empty{border-color:rgba(88,184,242,.4)}
+.view>.eyebrow:first-child{color:var(--accent-blue-bright)}
+footer{border-top-color:rgba(88,184,242,.25)}
+@media(prefers-reduced-motion:no-preference){
+ .home-panel,.tile,.panel,.workspace-panel,.btn{transition:border-color .2s ease,box-shadow .2s ease,background .2s ease,transform .2s ease}
+}
+
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
