@@ -602,10 +602,10 @@ function buildPedigreeEntryTree(){
  for(let gen=1;gen<=depth;gen++){
   let nodes=gen===1?['dog']:gen===2?['sire','dam']:gen===3?['sire_sire','sire_dam','dam_sire','dam_dam']:paths.flatMap(path=>[path+'_sire',path+'_dam']);
   if(gen>=3)paths=nodes.slice();
-  html+='<div class="k9-tree-column"><div class="k9-tree-generation">GENERATION '+gen+'</div>';
+  html+='<div class="k9-tree-column gen-col-'+gen+'"><div class="k9-tree-generation">GENERATION '+gen+'</div>';
   for(const path of nodes){
    const knownId=ids[path],value=knownId?(document.getElementById(knownId)?.value||''):(k9EntryExtraValues[path]||''),label=labels[path]||path.split('_').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' · '),id='k9Tree_'+path;
-   html+='<div class="k9-tree-square '+(gen===1?'root':'')+'"><label for="'+id+'">'+label+'</label><input id="'+id+'" '+(knownId?'data-sync-target="'+knownId+'"':'data-new-ancestor-path="'+path+'"')+' value="'+esc(value)+'" placeholder="Tap to enter name" autocomplete="off" onclick="maybeDictateField(\''+id+'\')" oninput="if(this.dataset.syncTarget)document.getElementById(this.dataset.syncTarget).value=this.value" onkeydown="stopVoiceForManualTyping()" onblur="this.value=normalizeEnglishPossessives(this.value);if(this.dataset.syncTarget)document.getElementById(this.dataset.syncTarget).value=this.value;if(this.dataset.newAncestorPath)k9EntryExtraValues[this.dataset.newAncestorPath]=this.value"><div class="k9-entry-photo-row"><label class="k9-entry-photo-button" for="k9Photo_'+path+'">＋ Add photo</label><span class="k9-entry-photo-name" id="k9PhotoName_'+path+'">Optional</span><input id="k9Photo_'+path+'" type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="k9EntryPhotoSelected(\''+path+'\',this)"></div><img id="k9PhotoPreview_'+path+'" class="k9-entry-photo-preview" alt="Selected ancestor photo preview" style="display:none"></div>';
+   html+='<div class="k9-tree-square gen-card-'+gen+' '+(gen===1?'root':'')+'"><label for="'+id+'">'+label+'</label><input id="'+id+'" '+(knownId?'data-sync-target="'+knownId+'"':'data-new-ancestor-path="'+path+'"')+' value="'+esc(value)+'" placeholder="Tap to enter name" autocomplete="off" onclick="maybeDictateField(\''+id+'\')" oninput="if(this.dataset.syncTarget)document.getElementById(this.dataset.syncTarget).value=this.value" onkeydown="stopVoiceForManualTyping()" onblur="this.value=normalizeEnglishPossessives(this.value);if(this.dataset.syncTarget)document.getElementById(this.dataset.syncTarget).value=this.value;if(this.dataset.newAncestorPath)k9EntryExtraValues[this.dataset.newAncestorPath]=this.value"><div class="k9-entry-photo-row"><label class="k9-entry-photo-button" for="k9Photo_'+path+'">＋ Add photo</label><span class="k9-entry-photo-name" id="k9PhotoName_'+path+'">Optional</span><input id="k9Photo_'+path+'" type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="k9EntryPhotoSelected(\''+path+'\',this)"></div><img id="k9PhotoPreview_'+path+'" class="k9-entry-photo-preview" alt="Selected ancestor photo preview" style="display:none"></div>';
   }
   html+='</div>'+(gen<depth?'<div class="k9-tree-link" aria-hidden="true">›</div>':'');
  }
@@ -915,4 +915,61 @@ const cfgOnStart=getDbConfig();if(cfgOnStart.url&&cfgOnStart.key)initAccount();e
 .k9-entry-photo-button:hover{border-color:#c7ef83;background:rgba(183,243,74,.12)}
 .k9-entry-photo-name{font-size:10px;color:#e1e9ef}
 .k9-entry-photo-preview{width:100%;max-height:105px;object-fit:cover;border-radius:6px;border:1px solid rgba(235,242,247,.35);margin-top:4px}
+</style>
+
+<style>
+/* Two-tone pedigree studio: a bright steel canvas with raised, generation-coded dog cards */
+.k9-entry-tree{
+ background:
+  radial-gradient(ellipse at 12% 0%,rgba(255,255,255,.88),transparent 46%),
+  radial-gradient(ellipse at 92% 100%,rgba(187,204,218,.55),transparent 42%),
+  linear-gradient(135deg,#dce5eb 0%,#c5d2dc 52%,#b5c4d0 100%) !important;
+ border:1px solid #9aabb8 !important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 16px 34px rgba(0,0,0,.25) !important;
+ color:#24313b;
+}
+.k9-entry-tree-head strong{color:#243542!important;text-shadow:none!important}
+.k9-entry-tree-head small{color:#425665!important}
+.k9-entry-tree .record-tag{background:#344958!important;border:1px solid #718696!important;color:#f5f8fa!important}
+.k9-tree-columns{align-items:stretch;gap:12px!important;padding:14px 5px 16px!important}
+.k9-tree-column{
+ background:linear-gradient(180deg,rgba(255,255,255,.43),rgba(235,242,247,.24))!important;
+ border:1px solid rgba(93,116,133,.35)!important;border-radius:13px!important;
+ padding:10px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 5px 14px rgba(49,68,82,.10)!important
+}
+.k9-tree-generation{
+ color:#334d5f!important;font-size:10px!important;font-weight:850!important;
+ letter-spacing:.16em!important;padding:4px 2px 7px;border-bottom:1px solid rgba(67,91,108,.22);margin-bottom:5px!important
+}
+.k9-tree-square{
+ background:linear-gradient(150deg,#f8fbfd 0%,#dce6ed 100%)!important;
+ border:1px solid #8fa4b3!important;border-radius:10px!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 5px 11px rgba(35,53,67,.22)!important;
+ padding:10px!important;gap:7px!important;min-height:78px!important
+}
+.k9-tree-square label{color:#3d5668!important;font-size:9px!important;font-weight:800!important;letter-spacing:.09em!important}
+.k9-tree-square input{
+ background:#fff!important;border:1px solid #a6b7c3!important;color:#172b39!important;
+ font-size:13px!important;font-weight:700!important;box-shadow:inset 0 1px 3px rgba(22,40,54,.08)
+}
+.k9-tree-square input::placeholder{color:#718491!important;font-weight:450!important}
+.k9-tree-square input:focus{border-color:#6d9138!important;box-shadow:0 0 0 3px rgba(143,184,73,.22)!important}
+.k9-tree-square.root{
+ background:linear-gradient(145deg,#526b50 0%,#304735 100%)!important;
+ border:1px solid #b7d78a!important;min-height:112px!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 9px 20px rgba(32,56,38,.3)!important
+}
+.k9-tree-square.root label{color:#e8f4d8!important}
+.k9-tree-square.root input{background:#f7fbf1!important;border-color:#b5c99e!important;color:#1d3325!important}
+.k9-tree-square.gen-card-2:not(.root){background:linear-gradient(145deg,#e8f1f6,#c7d9e5)!important;border-color:#7897ab!important}
+.k9-tree-square.gen-card-3:not(.root){background:linear-gradient(145deg,#f4eee2,#e3d6bf)!important;border-color:#b29b76!important}
+.k9-tree-square.gen-card-2 label{color:#36566c!important}
+.k9-tree-square.gen-card-3 label{color:#68563b!important}
+.k9-tree-square.gen-card-2 input,.k9-tree-square.gen-card-3 input{background:rgba(255,255,255,.94)!important}
+.k9-tree-link{color:#425d70!important;text-shadow:0 1px 0 rgba(255,255,255,.8)!important;font-size:28px!important;font-weight:700}
+.k9-tree-note{color:#344d5d!important;font-weight:550}
+.k9-entry-photo-button{background:#344958!important;border-color:#718b9c!important;color:#fff!important}
+.k9-entry-photo-name{color:#42596a!important}
+.k9-entry-photo-preview{border-color:#8298a7!important;box-shadow:0 4px 10px rgba(35,53,67,.18)}
+@media(max-width:680px){.k9-tree-column{padding:8px!important}.k9-tree-square{min-height:72px!important;padding:8px!important}}
 </style>
