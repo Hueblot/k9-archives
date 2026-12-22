@@ -56,11 +56,15 @@ const assert = require('node:assert/strict');
     await page.locator('nav [data-view="add"]').click();
     assert.equal(await page.locator('#voiceEntryMode').getAttribute('aria-pressed'), 'true');
     const voiceField = page.locator('#dogName');
-    for (const transcript of ["Jones's Hublot", "Jones's Hublot H U E B L O T", "Jones's H-U-E-B-L-O-T", "Jones's Hublot H U E B L O T"]) {
+    for (const [transcript, expected] of [
+      ["Jones's Hublot", "Jones' Hublot"],
+      ["Jones's Hublot H U E B L O T", "Jones' HUEBLOT"],
+      ["Jones's H-U-E-B-L-O-T", "Jones' HUEBLOT"],
+      ["Jones's Hublot H U E B L O T", "Jones' HUEBLOT"]
+    ]) {
       await page.evaluate(value => { window.__speechTranscript = value; }, transcript);
       await voiceField.click();
-      await page.waitForFunction(() => document.querySelector('#dogName').value.length > 0);
-      await page.waitForTimeout(30);
+      await page.waitForFunction(expected => document.querySelector('#dogName').value === expected, expected);
     }
     assert.equal(await voiceField.inputValue(), "Jones' HUEBLOT", 'The spelled correction must replace the misheard word and apply the K9 possessive convention.');
     assert.match(await page.locator('#voiceStatus').textContent(), /Tap this field again whenever you need another correction/);
@@ -100,9 +104,8 @@ const assert = require('node:assert/strict');
     await page.locator('#dogReg').fill('K9-TEST-001');
     await page.locator('#dogSire').fill('Test Sire');
     await page.locator('#dogDam').fill('Test Dam');
-    for (const id of ['photoDog','photoSire','photoDam','photoSireSire','photoSireDam','photoDamSire','photoDamDam']) {
-      assert.equal(await page.locator('#' + id).getAttribute('type'), 'file', 'Family photo input should be available: ' + id);
-    }
+    assert.equal(await page.locator('#add input[type="file"]').count(), 0, 'Add a Dog must remain a simple text/voice form without photo uploads.');
+    assert.equal(await page.locator('#add input[type="url"]').count(), 0, 'Add a Dog must not offer URL imports.');
     assert.deepEqual(await page.locator('#requestedGenerations option').evaluateAll(options => options.map(o => o.value)), ['3','5','8'], 'Only the supported pedigree depths should be offered.');
     assert.equal(await page.locator('.generation-card').count(), 7, 'The page should show four credit packages and three pedigree depths.');
     const packagePanel = page.locator('.credit-packages');
