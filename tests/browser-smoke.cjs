@@ -1,0 +1,71 @@
+const { chromium } = require('playwright');
+const assert = require('node:assert/strict');
+
+(async () => {
+  const browser = await chromium.launch({ headless: true });
+  const page = await browser.newPage({ viewport: { width: 1365, height: 900 } });
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await page.route('https://*.supabase.co/**', route => route.abort());
+
+  try {
+    let loaded = false;
+    for (let attempt = 0; attempt < 30; attempt++) {
+      try {
+        const response = await page.goto('http://127.0.0.1:4173', { waitUntil: 'domcontentloaded', timeout: 3000 });
+        if (response && response.ok()) { loaded = true; break; }
+      } catch (_) {}
+      await new Promise(resolve => setTimeout(resolve, 300));
+    }
+    assert.ok(loaded, 'The K9 Archives page should load from the test server.');
+    assert.match(await page.title(), /K9 Archives/i);
+
+    // Breed directory search and selection.
+    await page.locator('#breedSearchInput').fill('Rottly');
+    await page.getByRole('button', { name: 'Rottly', exact: true }).click();
+    assert.equal(await page.locator('#homeSearch').inputValue(), 'Rottly');
+
+    // Main navigation remains responsive.
+    await page.locator('nav [data-view="archives"]').click();
+    assert.ok(await page.locator('#archives').evaluate(el => el.classList.contains('active')));
+    await page.locator('nav [data-view="mydogs"]').click();
+    assert.ok(await page.locator('#mydogs').evaluate(el => el.classList.contains('active')));
+    await page.locator('nav [data-view="certificate"]').click();
+    assert.ok(await page.locator('#certificate').evaluate(el => el.classList.contains('active')));
+    await page.locator('nav [data-view="account"]').click();
+    assert.ok(await page.locator('#account').evaluate(el => el.classList.contains('active')));
+
+    // Add a Dog defaults to voice; manual fallback and field editing work.
+    await page.locator('nav [data-view="add"]').click();
+    assert.equal(await page.locator('#voiceEntryMode').getAttribute('aria-pressed'), 'true');
+    await page.locator('#manualEntryMode').click();
+    assert.equal(await page.locator('#manualEntryMode').getAttribute('aria-pressed'), 'true');
+    await page.locator('#dogName').fill('K9 Health Check Test');
+    await page.locator('#dogBreed').fill('French Terrier');
+    await page.locator('#dogSex').selectOption('Male');
+    await page.locator('#dogDob').fill('2024-01-15');
+    await page.locator('#dogKennel').fill('Health Check Kennel');
+    await page.locator('#dogReg').fill('K9-TEST-001');
+    await page.locator('#dogSire').fill('Test Sire');
+    await page.locator('#dogDam').fill('Test Dam');
+    assert.equal(await page.locator('#dogSire').inputValue(), 'Test Sire');
+    assert.equal(await page.locator('#dogDam').inputValue(), 'Test Dam');
+    await page.locator('#voiceEntryMode').click();
+    assert.equal(await page.locator('#voiceEntryMode').getAttribute('aria-pressed'), 'true');
+    await page.locator('#manualEntryMode').click();
+
+    // Save path must fail safely to sign-in when no session exists, not throw a JS error.
+    page.once('dialog', dialog => dialog.accept());
+    await page.getByRole('button', { name: 'Save Dog Record' }).click();
+    await page.waitForTimeout(250);
+    assert.ok(await page.locator('#account').evaluate(el => el.classList.contains('active')));
+
+    assert.deepEqual(pageErrors, [], 'The app must not throw uncaught browser JavaScript errors.');
+    console.log('Browser smoke tests passed: page load, breed search, navigation, voice/manual toggles, Add a Dog fields, and unauthenticated save handling.');
+  } finally {
+    await browser.close();
+  }
+})().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
