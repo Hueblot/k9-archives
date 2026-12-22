@@ -32,6 +32,7 @@ const assert = require('node:assert/strict');
     assert.equal(await page.locator('#account #supabaseUrl, #account #supabaseAnon').count(), 0, 'Member Account must not expose database connection fields.');
     assert.equal(await page.locator('#account').getByRole('button', { name: 'Sign in' }).count(), 1);
     assert.equal(await page.locator('#account').getByRole('button', { name: 'Create account' }).count(), 1);
+    assert.equal(await page.locator('#account').getByRole('button', { name: 'Forgot password?' }).count(), 1, 'Members must have a password recovery option.');
     assert.equal(await page.locator('#account').getByRole('button', { name: 'Sign out' }).count(), 0, 'Sign out belongs in the signed-in member workspace, not Account.');
     assert.equal(await page.locator('#memberSignOut').count(), 1, 'Signed-in members retain a sign-out control in their workspace.');
     assert.doesNotMatch(await page.locator('#account').innerText(), /shared database connection|supabase project url|publishable \/ anon key/i, 'Account page is reserved for member authentication.');
@@ -125,6 +126,7 @@ const assert = require('node:assert/strict');
 
     assert.equal(await page.locator('#dogSire').inputValue(), 'Test Sire');
     assert.equal(await page.locator('#dogDam').inputValue(), 'Test Dam');
+    await page.locator('nav [data-view="add"]').click();
     await page.locator('#voiceEntryMode').click();
     assert.equal(await page.locator('#voiceEntryMode').getAttribute('aria-pressed'), 'true');
     await page.locator('#manualEntryMode').click();
