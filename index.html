@@ -718,7 +718,7 @@ function buildPedigreeEntryTree(){
  for(let gen=1;gen<=depth;gen++){
   const nodes=gen===1?['dog']:gen===2?['sire','dam']:gen===3?['sire_sire','sire_dam','dam_sire','dam_dam']:paths.flatMap(path=>[path+'_sire',path+'_dam']);
   if(gen>=3)paths=nodes.slice();
-  const columnHeight=Math.max(480,nodes.length*86+30);
+  const columnHeight=Math.max(480,Math.pow(2,depth-1)*86+30);
   html+='<div class="k9-tree-column gen-col-'+gen+'" style="--k9-node-count:'+nodes.length+';--k9-column-height:'+columnHeight+'px"><div class="k9-tree-generation">GENERATION '+gen+'</div>';
   for(const path of nodes){
    const knownId=ids[path],value=knownId?(document.getElementById(knownId)?.value||''):(k9EntryExtraValues[path]||''),label=labels[path]||path.split('_').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' · '),id='k9Tree_'+path;
