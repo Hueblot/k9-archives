@@ -5,6 +5,7 @@
    - `supabase/migrations/001_create_dogs.sql`
    - `supabase/migrations/002_member_owned_dogs.sql`
    - `supabase/migrations/003_admin_access.sql`
+   - `supabase/migrations/004_private_pedigree_photos.sql`
 3. Set the shared project URL and publishable/anon public key in the `K9_PUBLIC_DB` configuration in `index.html` before deployment. These are browser-safe public values; never put a `service_role` secret in the website or a browser.
 4. Enable Supabase email/password authentication. Review the email-confirmation setting and configure the site's allowed redirect URLs if email confirmation is enabled.
 
@@ -14,6 +15,6 @@ Dog submissions are marked `pending_review`. Public visitors can read approved r
 
 The Add a Dog page has two entry methods: voice-assisted entry (default) and manual entry (fallback). Voice recognition depends on the visitor's browser and microphone permission. If browser speech recognition is unavailable, visitors can use their device keyboard microphone or select Manual Entry. Names must be reviewed and corrected before saving.
 
-Photo/OCR upload and pedigree URL import have been removed from the member entry workflow. Worldwide Search opens public web searches for research only; it does not automatically import or verify external records.
+Dog, sire, dam, and grandparent photographs are uploaded to the private `k9-pedigree-photos` Storage bucket. Migration 004 creates the bucket and limits each signed-in member to files inside their own user-ID folder. The Add a Dog workflow accepts JPG, PNG, and WebP images up to 5 MB each.
 
 Member email/password sign-up and sign-in use Supabase Auth. Email confirmation behavior follows the project's Auth settings. Direct third-party registry verification, a unified provider-backed worldwide search feed, payments, and paid access control are not implemented. Five- and ten-generation balances remain display-only until a verified purchase/credit ledger is implemented.
