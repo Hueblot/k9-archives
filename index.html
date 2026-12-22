@@ -345,17 +345,6 @@ footer{border-top-color:rgba(88,184,242,.25)}
 <div class="field"><label for="ancestorDamDam">Dam's dam (maternal grandmother)</label><input id="ancestorDamDam" placeholder="Name of dam's dam" onclick="maybeDictateField('ancestorDamDam')" onkeydown="stopVoiceForManualTyping()"></div>
 <div class="field full"><label for="requestedGenerations">PEDIGREE DEPTH</label><select id="requestedGenerations"><option value="3">3 generations</option><option value="5">5 generations</option><option value="8">8 generations</option></select><p class="muted small">Choose the depth you want to build. Known names stay saved; unknown ancestors can be added later.</p></div>
 </div>
-<div class="eyebrow" style="margin-top:22px">DOG &amp; FAMILY PHOTOGRAPHS</div>
-<p class="muted small">Upload a photo for the dog, parents, and grandparents. Photos are stored privately with this record.</p>
-<div class="formgrid" style="margin-top:12px">
-<div class="field"><label for="photoDog">DOG PHOTO</label><input id="photoDog" type="file" accept="image/jpeg,image/png,image/webp"></div>
-<div class="field"><label for="photoSire">SIRE PHOTO</label><input id="photoSire" type="file" accept="image/jpeg,image/png,image/webp"></div>
-<div class="field"><label for="photoDam">DAM PHOTO</label><input id="photoDam" type="file" accept="image/jpeg,image/png,image/webp"></div>
-<div class="field"><label for="photoSireSire">SIRE'S SIRE PHOTO</label><input id="photoSireSire" type="file" accept="image/jpeg,image/png,image/webp"></div>
-<div class="field"><label for="photoSireDam">SIRE'S DAM PHOTO</label><input id="photoSireDam" type="file" accept="image/jpeg,image/png,image/webp"></div>
-<div class="field"><label for="photoDamSire">DAM'S SIRE PHOTO</label><input id="photoDamSire" type="file" accept="image/jpeg,image/png,image/webp"></div>
-<div class="field"><label for="photoDamDam">DAM'S DAM PHOTO</label><input id="photoDamDam" type="file" accept="image/jpeg,image/png,image/webp"></div>
-</div>
 <div id="nameRecognitionPanel" class="notice" aria-live="polite" style="margin-top:14px">NAME CHECK · Similar names in approved K9 Archives records may be suggested for review.</div><div class="row" style="margin-top:20px;flex-wrap:wrap"><span class="muted small">Dog name and breed are required. Unknown parent details can stay blank.</span><button class="btn" type="button" onclick="saveDog()">Save Dog Record</button></div></div><div class="notice">If voice recognition is unavailable, select Manual Entry or use your device keyboard microphone. You can correct every field before saving.</div></section>
 <section id="mydogs" class="view">
  <div class="eyebrow">YOUR ACCOUNT WORKSPACE</div>
@@ -448,8 +437,8 @@ function normalizeDogNameField(id){
 function normalizeSpokenSpelling(transcript){
  let value=String(transcript||'').trim().replace(/[.,;:]+$/,'');
  value=normalizeK9Possessives(value);
- // Normalize clearly dictated letter sequences, whether spoken with pauses or hyphens.
- value=value.replace(/\b([A-Za-z](?:\s*[- ]\s*[A-Za-z]){2,})\b/g,match=>match.replace(/[\s-]/g,'').toUpperCase());
+ // Convert hyphenated spelling without swallowing the final letter of a possessive surname.
+ value=value.replace(/\b([A-Za-z](?:-[A-Za-z]){2,})\b/g,match=>match.replace(/-/g,'').toUpperCase());
  const tokens=value.split(/\s+/),letters=[];
  for(let i=tokens.length-1;i>=0&&/^[A-Za-z]$/.test(tokens[i]);i--)letters.unshift(tokens[i].toUpperCase());
  if(letters.length>=3){
@@ -458,8 +447,8 @@ function normalizeSpokenSpelling(transcript){
    tokens.splice(tokens.length-letters.length-1,letters.length+1,letters.join(''));
   }else tokens.splice(tokens.length-letters.length,letters.length,letters.join(''));
   value=tokens.join(' ');
- }else if(tokens.length>=2&&/^[A-Z]{3,}$/.test(tokens[tokens.length-1])&&/^[A-Z]?[a-z][A-Za-z'’]*$/.test(tokens[tokens.length-2])){
-  // The recognizer may return a spoken word followed by one collapsed spelling token.
+ }else if(tokens.length>=2&&/^[A-Z]{3,}$/.test(tokens[tokens.length-1])&&/^[A-Z]?[a-z][A-Za-z'’]*$/.test(tokens[tokens.length-2])&&!/[’']$/.test(tokens[tokens.length-2])){
+  // Replace a misheard word only; never remove a preceding possessive surname.
   tokens.splice(tokens.length-2,2,tokens[tokens.length-1]);
   value=tokens.join(' ');
  }
@@ -544,22 +533,10 @@ async function saveDog(){
   const res=await fetch(cfg.url+'/rest/v1/dogs',{method:'POST',headers:{apikey:cfg.key,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify(record)});
   const body=await res.text();if(!res.ok)throw new Error('Supabase HTTP '+res.status+(body?': '+body.slice(0,900):''));
   const saved=JSON.parse(body||'[]')[0];if(!saved||!saved.id)throw Error('The server did not return the saved record ID.');
-  const photoFields={dog:'photoDog',sire:'photoSire',dam:'photoDam',sire_sire:'photoSireSire',sire_dam:'photoSireDam',dam_sire:'photoDamSire',dam_dam:'photoDamDam'};
-  let photoError='';const photoIssues=[];
-  for(const [key,id] of Object.entries(photoFields)){
-   const file=document.getElementById(id).files[0];if(!file)continue;
-   try{pedigreeData.photos[key]=await uploadK9Photo(file,session.user.id,saved.id,key,session,cfg)}catch(e){photoIssues.push(e.message||('Upload failed: '+key))}
-  }
-  if(Object.keys(pedigreeData.photos).length){
-   const patch=await fetch(cfg.url+'/rest/v1/dogs?id=eq.'+encodeURIComponent(saved.id),{method:'PATCH',headers:{apikey:cfg.key,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({pedigree_data:pedigreeData})});
-   if(!patch.ok)photoIssues.push('Photo links could not be saved (HTTP '+patch.status+').');
-  }
-  photoError=photoIssues.join(' · ');
   ['dogName','dogBreed','dogSex','dogDob','dogKennel','dogReg','dogSire','dogDam','ancestorSireSire','ancestorSireDam','ancestorDamSire','ancestorDamDam'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});
-  Object.values(photoFields).forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});
   document.getElementById('requestedGenerations').value='3';
   await loadMyDogs();show('mydogs');
-  alert(photoError?'Dog record saved, but a photo could not be attached: '+photoError:'Dog record and selected family photos saved to your private K9 Archives account and submitted for review.');
+  alert('Dog record saved to your private K9 Archives account and submitted for review.');
  }catch(e){alert('SAVE FAILED — the record was not confirmed as saved.\n\n'+(e.message||'Unknown network error'))}
 }
 function prefillCertificate(){const pairs=[['printDogName','dogName'],['printBreed','dogBreed'],['printSex','dogSex'],['printDob','dogDob'],['printSire','dogSire'],['printDam','dogDam'],['printKennel','dogKennel'],['printReg','dogReg']];pairs.forEach(([p,d])=>{const a=document.getElementById(p),b=document.getElementById(d);if(a&&b&&!a.value)a.value=b.value});buildCertificate()}
