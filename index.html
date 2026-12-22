@@ -175,6 +175,65 @@ footer{border-color:#424a53}
 .access-drawer{margin-top:14px;padding:0 17px}.access-drawer summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0}.access-drawer summary::-webkit-details-marker{display:none}.access-summary{color:var(--gold2);font-size:11px}.access-balances{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:6px 0 12px}.access-balances>div{padding:13px;background:#0c0e11;border:1px solid #2d3035;border-radius:8px}.access-balances strong{display:block;font-size:24px;margin-top:3px}
 @media(max-width:760px){.workspace-summary{grid-template-columns:1fr 1fr}.workspace-stat:first-child{grid-column:1/-1}.workspace-toolbar{align-items:stretch;flex-direction:column}.workspace-toolbar>.btn{width:100%}.workspace-tabs{display:grid;grid-template-columns:1fr 1fr}.workspace-tab{width:100%}.workspace-panel{padding:14px}.access-drawer summary{align-items:flex-start}.record-tag{font-size:8px}}
 
+
+/* Interface refinement — non-pedigree surfaces */
+:root{
+ --bg:#090b0e;--panel:#151a20;--panel2:#1d242c;--line:#46515d;
+ --gold:#aeb8c3;--gold2:#e0e6ed;--muted:#aab3bd;--white:#f3f5f7;
+ --focus:rgba(202,214,226,.34);
+}
+html{scroll-behavior:smooth;scroll-padding-top:92px}
+body{letter-spacing:.005em;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.shell{max-width:1240px}
+header{box-shadow:0 8px 28px rgba(0,0,0,.22)}
+.brand{min-width:0}
+.brandname{line-height:1.1}
+.brandtag{line-height:1.35}
+nav{gap:4px}
+nav button{white-space:nowrap;transition:background .18s ease,color .18s ease}
+nav button.active{box-shadow:inset 0 -2px 0 #c6d0da}
+.btn{min-height:42px;box-shadow:0 5px 16px rgba(0,0,0,.16);transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}
+.btn:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(0,0,0,.24)}
+.btn:active{transform:translateY(0)}
+input,select,textarea{min-height:43px;transition:border-color .18s ease,box-shadow .18s ease,background .18s ease}
+textarea{min-height:100px;resize:vertical}
+:where(button,input,select,textarea,[tabindex]):focus-visible{outline:2px solid #d5dee7;outline-offset:3px}
+.view{min-height:calc(100vh - 150px)}
+.view>.eyebrow:first-child{margin-bottom:8px}
+.view>h1{letter-spacing:-.035em}
+.panel,.tile,.home-panel,.workspace-panel,.workspace-stat{box-shadow:0 12px 32px rgba(0,0,0,.16),inset 0 1px rgba(255,255,255,.035)}
+.panel,.tile,.home-panel,.workspace-panel{backdrop-filter:blur(10px)}
+.notice{border-color:#687581;background:linear-gradient(135deg,rgba(44,53,62,.75),rgba(19,23,28,.9));color:#d7dfe7}
+.muted{color:#aab3bd}
+.empty{padding:28px 20px;border:1px dashed #596572;border-radius:10px;color:#b4bdc7;text-align:center}
+.workspace-record{border-color:#46515d;background:rgba(12,16,21,.46);border-radius:9px;padding:14px 15px;transition:border-color .18s ease,background .18s ease}
+.workspace-record:hover{border-color:#8492a0;background:rgba(35,43,52,.58)}
+.record-tag{letter-spacing:.1em}
+.field label{color:#c8d0d8}
+footer{background:rgba(7,9,12,.35)}
+.mobilemenu{border:1px solid #596572;border-radius:8px;min-width:42px;min-height:42px}
+@media(max-width:760px){
+ .shell{padding-left:17px;padding-right:17px}
+ .top{gap:10px}
+ .brand{gap:9px}
+ .brandname{font-size:16px}
+ .brandtag{font-size:9px;letter-spacing:.1em}
+ nav{max-width:calc(100vw - 32px);max-height:calc(100vh - 90px);overflow:auto;box-shadow:0 18px 45px rgba(0,0,0,.48)}
+ nav button{width:100%;text-align:left;padding:12px 14px}
+ .view{padding-top:27px}
+ .view>h1{font-size:clamp(27px,7vw,34px)}
+ .home-dashboard{gap:11px}
+ .home-panel{padding:16px}
+ .workspace-record{align-items:flex-start;gap:12px}
+ footer .row{align-items:flex-start;flex-direction:column;gap:6px}
+}
+@media(hover:none){
+ .btn:hover,.workspace-record:hover{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -184,8 +243,8 @@ footer{border-color:#424a53}
   <div aria-hidden="true" style="width:43px;height:43px;display:grid;place-items:center;border:1px solid #9ba7b3;border-radius:8px;color:#e0e5eb;font:700 17px 'Space Grotesk',sans-serif;letter-spacing:-.08em;background:linear-gradient(145deg,#343b44,#11151a)">K9</div>
   <div><div class="brandname">K9 ARCHIVES</div><div class="brandtag">HISTORY MADE VISIBLE · CONTROL THE FUTURE</div></div>
  </div>
- <nav id="nav"><button class="active" data-view="home">Home</button><button data-view="archives">K9 Search</button><button data-view="add">Add a Dog</button><button data-view="mydogs">My Records</button><button data-view="certificate">Print Pedigree</button><button data-view="account">Account</button><button id="adminNav" data-view="admin" hidden>Administrator</button></nav>
- <button class="quiet mobilemenu" onclick="toggleNav()">☰</button>
+ <nav id="nav" aria-label="Main navigation"><button class="active" data-view="home">Home</button><button data-view="archives">K9 Search</button><button data-view="add">Add a Dog</button><button data-view="mydogs">My Records</button><button data-view="certificate">Print Pedigree</button><button data-view="account">Account</button><button id="adminNav" data-view="admin" hidden>Administrator</button></nav>
+ <button class="quiet mobilemenu" type="button" aria-label="Toggle navigation" aria-controls="nav" aria-expanded="false" onclick="toggleNav()">☰</button>
 </div></header>
 <main class="shell">
 <section id="home" class="view active">
@@ -288,9 +347,9 @@ function render(){renderDogs()}
 function load(){try{const saved=JSON.parse(localStorage.getItem('k9demo')||'{}');state.slots5=Number(saved.slots5)||0;state.slots10=Number(saved.slots10)||0}catch(e){}state.dogs=[];render()}
 function persist(){localStorage.setItem('k9demo',JSON.stringify(state));render()}
 let isK9Admin=false;
-function show(id){if(id==='admin'&&!isK9Admin){id='account';authStatus('Administrator access is not available for this account.')}document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));if(id==='mydogs')renderDogs();if(id==='certificate')prefillCertificate();if(id==='admin'){const cfg=getDbConfig(),u=document.getElementById('supabaseUrl'),k=document.getElementById('supabaseAnon');if(u)u.value=cfg.url||'';if(k)k.value=cfg.key||'';loadAdminDashboard()}if(window.innerWidth<=760)document.getElementById('nav').style.display='none';window.scrollTo({top:0,behavior:'smooth'})}
+function show(id){if(id==='admin'&&!isK9Admin){id='account';authStatus('Administrator access is not available for this account.')}document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));if(id==='mydogs')renderDogs();if(id==='certificate')prefillCertificate();if(id==='admin'){const cfg=getDbConfig(),u=document.getElementById('supabaseUrl'),k=document.getElementById('supabaseAnon');if(u)u.value=cfg.url||'';if(k)k.value=cfg.key||'';loadAdminDashboard()}if(window.innerWidth<=760){document.getElementById('nav').style.display='none';const menu=document.querySelector('.mobilemenu');if(menu)menu.setAttribute('aria-expanded','false')}window.scrollTo({top:0,behavior:'smooth'})}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.view));
- function toggleNav(){const n=document.getElementById('nav');n.style.display=n.style.display==='flex'?'none':'flex';n.style.position='absolute';n.style.right='16px';n.style.top='65px';n.style.background='#111318';n.style.padding='10px';n.style.border='1px solid #333';n.style.borderRadius='10px';n.style.flexDirection='column'}
+ function toggleNav(){const n=document.getElementById('nav'),b=document.querySelector('.mobilemenu'),open=n.style.display==='flex';n.style.display=open?'none':'flex';n.style.position='absolute';n.style.right='16px';n.style.top='65px';n.style.background='#11151a';n.style.padding='10px';n.style.border='1px solid #596572';n.style.borderRadius='10px';n.style.flexDirection='column';if(b)b.setAttribute('aria-expanded',String(!open))}
 async function saveDog(){
  const name=document.getElementById('dogName').value.trim(),breed=document.getElementById('dogBreed').value.trim();
  if(!name||!breed){alert('Please enter the dog’s name and breed.');return}
