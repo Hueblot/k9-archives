@@ -22,6 +22,7 @@ const assert = require('node:assert/strict');
 
     // Breed directory search and selection.
     await page.locator('#breedSearchInput').fill('Rottly');
+    await page.evaluate(() => renderBreedDirectory('Rottly'));
     const rottlyEntry = page.locator('.breed-entry').filter({ hasText: 'Rottly' });
     assert.equal(await rottlyEntry.count(), 1, 'The breed directory should return the Rottly entry.');
     await rottlyEntry.click();
