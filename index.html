@@ -376,11 +376,14 @@ function normalizeSpokenSpelling(transcript){
  const tokens=value.split(/\\s+/),letters=[];
  for(let i=tokens.length-1;i>=0&&/^[A-Za-z]$/.test(tokens[i]);i--)letters.unshift(tokens[i].toUpperCase());
  if(letters.length>=3){
-  // When the speaker says the word and immediately spells its correction
-  // (e.g. "Jones's Hublot H U E B L O T"), use the spelling as authoritative.
+  // "Hublot H U E B L O T" means the spelled version corrects the spoken word.
   if(tokens.length-letters.length>0&&/^[A-Za-z][A-Za-z'’]*$/.test(tokens[tokens.length-letters.length-1])){
    tokens.splice(tokens.length-letters.length-1,letters.length+1,letters.join(''));
   }else tokens.splice(tokens.length-letters.length,letters.length,letters.join(''));
+  value=tokens.join(' ');
+ }else if(tokens.length>=2&&/^[A-Z]{3,}$/.test(tokens[tokens.length-1])&&/^[A-Z]?[a-z][A-Za-z'’]*$/.test(tokens[tokens.length-2])){
+  // The recognizer may return a spoken word followed by one collapsed spelling token.
+  tokens.splice(tokens.length-2,2,tokens[tokens.length-1]);
   value=tokens.join(' ');
  }
  return value.trim();
