@@ -546,6 +546,23 @@ function renderDogs(){
  document.getElementById('pedigreeResultCount').textContent=pedigreeMatches.length+' '+(pedigreeMatches.length===1?'pedigree':'pedigrees');
  document.getElementById('pedigreeList').innerHTML=pedigreeMatches.length?pedigreeMatches.map(d=>'<div class="workspace-record" onclick="openDogRecord('+state.dogs.indexOf(d)+')" style="cursor:pointer"><div class="record-main"><strong>'+esc(d.name)+'</strong><div class="muted small">'+esc(d.breed)+' · Family tree attached</div></div><span class="record-tag">VIEW PEDIGREE</span></div>').join(''):'<div class="empty">'+(query?'No pedigrees match that search.':'No pedigrees attached to your dog records yet. Add a dog and import a pedigree to build your library.')+'</div>';
 }
+function buildExtendedAncestorSections(index){
+ const d=state.dogs[index];if(!d)return;
+ const pd=d.pedigree_data&&typeof d.pedigree_data==='object'?d.pedigree_data:{},anc=pd.ancestors||{};
+ const depth=Number(document.getElementById('detailGeneration').value)||3;
+ const host=document.getElementById('extendedAncestorFields');if(!host)return;
+ host.querySelectorAll('details').forEach(el=>el.remove());
+ let groups={};function walk(path,level){if(level>depth)return;if(level>=4){if(!groups[level])groups[level]=[];groups[level].push(path)}walk(path+'_sire',level+1);walk(path+'_dam',level+1)}
+ walk('sire',2);walk('dam',2);
+ for(let gen=4;gen<=depth;gen++){
+  const paths=groups[gen]||[];if(!paths.length)continue;
+  const details=document.createElement('details');details.style.cssText='margin:8px 0;padding:12px;border:1px solid #39414a;border-radius:8px;background:#0d1014';
+  const summary=document.createElement('summary');summary.textContent='Generation '+gen+' · '+paths.length+' ancestors';summary.style.cursor='pointer';details.appendChild(summary);
+  const fields=document.createElement('div');fields.className='formgrid';fields.style.marginTop='12px';
+  paths.forEach(path=>{const field=document.createElement('div');field.className='field';const label=path.split('_').map((part,i)=>i===0?part[0].toUpperCase()+part.slice(1):part).join(' → ');const lab=document.createElement('label');lab.textContent=label;const input=document.createElement('input');input.id='ancestorPath_'+path;input.dataset.ancestorPath=path;input.placeholder='Ancestor name';input.value=anc[path]||'';field.append(lab,input);fields.appendChild(field)});
+  details.appendChild(fields);host.appendChild(details);
+ }
+}
 function closeDogRecord(){
  const p=document.getElementById('pedigreeDetailPanel');if(p)p.hidden=true;
  document.getElementById('dogsPanel').hidden=workspaceTab!=='dogs';
@@ -562,11 +579,11 @@ async function openDogRecord(index){
  const ancestors=pd.ancestors||{},photos=pd.photos||{},depth=Number(pd.requested_generations)||3;
  const labels={dog:'Dog',sire:'Sire',dam:'Dam',sire_sire:"Sire's sire",sire_dam:"Sire's dam",dam_sire:"Dam's sire",dam_dam:"Dam's dam"};
  const names={dog:d.name,sire:d.sire_name||pd.pedigree?.sire,dam:d.dam_name||pd.pedigree?.dam,sire_sire:ancestors.sire_sire,sire_dam:ancestors.sire_dam,dam_sire:ancestors.dam_sire,dam_dam:ancestors.dam_dam};
- let html='<div class="notice">Requested pedigree: <strong>'+depth+' generations</strong>. Add known ancestor names and photographs here. Unknown ancestors can remain blank until researched.</div><div class="formgrid">';
+ let html='<div class="notice">Requested pedigree: <strong>'+depth+' generations</strong>. Add known ancestor names and photographs here. Unknown ancestors can remain blank until researched.</div><div class="muted small">Whelp: '+esc(d.date_of_birth||'Not recorded')+' · Kennel: '+esc(d.kennel||'Not recorded')+' · Registration: '+esc(d.registration||'Not recorded')+'</div><div class="formgrid">';
  for(const key of Object.keys(labels)){
   html+='<div class="field"><label>'+labels[key].toUpperCase()+'</label><input id="detailName_'+key+'" value="'+esc(names[key]||'')+'" '+(key==='dog'?'readonly':'')+' placeholder="Enter '+labels[key].toLowerCase()+' name"><label style="margin-top:8px">PHOTO</label><input id="detailPhoto_'+key+'" type="file" accept="image/jpeg,image/png,image/webp"><img id="detailImg_'+key+'" alt="'+labels[key]+' photograph" style="display:none;max-width:100%;max-height:170px;object-fit:cover;border-radius:8px;margin-top:8px"></div>';
  }
- html+='</div><div class="field" style="margin-top:14px"><label for="detailGeneration">PEDIGREE DEPTH</label><select id="detailGeneration"><option value="3">3 generations</option><option value="5">5 generations</option><option value="8">8 generations</option><option value="10">10 generations</option></select></div><div class="row" style="justify-content:flex-start;margin-top:16px;flex-wrap:wrap"><button class="btn" type="button" onclick="saveDogDetail('+index+')">Save pedigree details</button><button class="btn secondary" type="button" onclick="closeDogRecord()">Back to library</button></div>';
+ html+='</div><div id="extendedAncestorFields" style="margin-top:18px"><div class="eyebrow">ADDITIONAL ANCESTORS</div><p class="muted small">Expand a generation to enter the remaining ancestors in that branch. These fields follow the selected pedigree depth.</p></div><div class="field" style="margin-top:14px"><label for="detailGeneration">PEDIGREE DEPTH</label><select id="detailGeneration" onchange="buildExtendedAncestorSections('+index+')"><option value="3">3 generations</option><option value="5">5 generations</option><option value="8">8 generations</option><option value="10">10 generations</option></select></div><div class="row" style="justify-content:flex-start;margin-top:16px;flex-wrap:wrap"><button class="btn" type="button" onclick="saveDogDetail('+index+')">Save pedigree details</button><button class="btn secondary" type="button" onclick="closeDogRecord()">Back to library</button></div>';
  document.getElementById('detailDogContent').innerHTML=html;
  document.getElementById('detailGeneration').value=String([3,5,8,10].includes(depth)?depth:3);
  const session=await ensureAuthSession(),cfg=getDbConfig();
@@ -583,6 +600,7 @@ async function saveDogDetail(index){
  pd.pedigree.sire=values.sire;pd.pedigree.dam=values.dam;
  pd.ancestors.sire_sire=values.sire_sire;pd.ancestors.sire_dam=values.sire_dam;pd.ancestors.dam_sire=values.dam_sire;pd.ancestors.dam_dam=values.dam_dam;
  pd.requested_generations=Number(document.getElementById('detailGeneration').value)||3;
+ document.querySelectorAll('#extendedAncestorFields [data-ancestor-path]').forEach(input=>{pd.ancestors[input.dataset.ancestorPath]=input.value.trim()||null});
  const photoFields={dog:'detailPhoto_dog',sire:'detailPhoto_sire',dam:'detailPhoto_dam',sire_sire:'detailPhoto_sire_sire',sire_dam:'detailPhoto_sire_dam',dam_sire:'detailPhoto_dam_sire',dam_dam:'detailPhoto_dam_dam'};
  try{
   for(const key of keys){const file=document.getElementById(photoFields[key]).files[0];if(file)pd.photos[key]=await uploadK9Photo(file,session.user.id,d.id,key,session,cfg)}
