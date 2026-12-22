@@ -55,7 +55,7 @@ jobs:
           for (const retired of ['id="importUrl"','id="worldImportUrl"','id="pedigreeImage"','id="ocrText"','ORIGINAL PEDIGREE PAGE URL','BRING THE SOURCE BACK INTO K9 ARCHIVES']) {
             if (html.includes(retired)) throw new Error('Retired photo/URL import workflow is still present: ' + retired);
           }
-          for (const requiredText of ['Rottly','French Terrier','function saveDog()','function checkAdminAccess()','function loadMyDogs()','function searchWorldwide()']) {
+          for (const requiredText of ['Rottly','French Terrier','function saveDog()','function checkAdminAccess()','function loadMyDogs()','function searchWorldwide(']) {
             if (!html.includes(requiredText)) throw new Error('Required application feature missing: ' + requiredText);
           }
           console.log('Static health checks passed: JavaScript syntax, unique IDs, navigation targets, inline handlers, Add a Dog fields, voice-first mode, and retired import UI.');
