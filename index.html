@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>K9 Archives — The Home of K9 Legacies</title>
+<title>K9 Archives — History Made Visible. Control the Future.</title>
 <style>
 :root{--bg:#090a0c;--panel:#121418;--panel2:#191c21;--line:#2b2d31;--gold:#c8a45a;--gold2:#ead49a;--muted:#a4a7ad;--white:#f5f3ed;--green:#83b99b}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -10%,#292115 0,transparent 34%),var(--bg);color:var(--white);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
@@ -64,35 +64,87 @@ footer{border-top:1px solid #292b30;padding:25px 0;color:#81858c;font-size:12px}
 .home-footnote{font-size:9px;letter-spacing:.28em;color:#777b82;margin-top:16px}
 @media(max-width:760px){.simple-home{min-height:calc(100vh - 155px);padding:76px 0 50px}.home-search{flex-direction:column}.home-search .btn{width:100%}.home-mark{margin-top:48px}}
 
+
+/* K9 ARCHIVES — BLACK MARBLE / BRUSHED STEEL */
+:root{--bg:#090b0e;--panel:#171a1f;--panel2:#20242a;--line:#414850;--gold:#aeb8c3;--gold2:#e0e5eb;--muted:#a3abb5;--white:#f2f4f7;--green:#aeb8c3}
+body{font-family:Inter,ui-sans-serif,system-ui,sans-serif;background-color:#090b0e;background-image:linear-gradient(115deg,rgba(6,8,11,.91),rgba(12,14,18,.93)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 800'%3E%3Cg fill='none' stroke='%23cbd3dc' stroke-width='1.5' opacity='.25'%3E%3Cpath d='M-80 110 C120 40 160 190 330 130 S560 20 720 110 980 190 1280 75'/%3E%3Cpath d='M-60 126 C130 58 170 205 340 145 S570 38 730 128 990 205 1260 92' opacity='.45'/%3E%3Cpath d='M-90 510 C100 430 210 590 390 500 S650 390 810 485 1030 570 1290 440'/%3E%3Cpath d='M-70 530 C120 450 230 610 410 520 S670 410 830 505 1050 590 1270 460' opacity='.4'/%3E%3Cpath d='M300 -60 C260 100 420 150 350 300 S240 510 340 860' opacity='.35'/%3E%3Cpath d='M900 -60 C820 130 1010 180 920 360 S850 600 990 860' opacity='.3'/%3E%3C/g%3E%3C/svg%3E");background-size:cover;background-attachment:fixed;background-position:center}
+header{background:rgba(9,11,14,.88);border-bottom:1px solid #555e68;backdrop-filter:blur(20px)}
+.brandname{font-family:"Space Grotesk",sans-serif;letter-spacing:.12em;font-size:21px}
+.brandtag{font-family:"Barlow Condensed",sans-serif;color:#bfc8d1;letter-spacing:.15em;font-size:11px}
+nav button,.btn,.eyebrow,.tag,.step,.field label{font-family:"Barlow Condensed",sans-serif;letter-spacing:.1em}
+nav button{text-transform:uppercase;font-size:15px}
+.btn{text-transform:uppercase;background:linear-gradient(135deg,#e0e5eb,#8995a1);border-color:#d0d7df;color:#11151a;border-radius:7px}
+.btn.secondary{background:rgba(22,26,31,.78);color:#e0e5eb;border-color:#7b8793}
+.btn.dark{background:#242a31;color:#edf1f5;border-color:#58636e}
+input,select,textarea{background:rgba(11,14,18,.86);border-color:#59636e;border-radius:7px}
+input:focus,select:focus,textarea:focus{border-color:#d0d8e0;box-shadow:0 0 0 3px #bfc8d122}
+.simple-home{max-width:780px;min-height:calc(100vh - 170px);padding:clamp(48px,8vh,95px) 0 60px;text-align:left}
+.simple-home:before{width:600px;height:600px;background:radial-gradient(circle,rgba(193,204,216,.1),rgba(193,204,216,.025) 48%,transparent 72%)}
+.simple-home .eyebrow{color:#bfc8d1;font-size:13px;letter-spacing:.22em}
+.simple-home h1{font-family:"Space Grotesk",sans-serif;font-size:clamp(39px,6.4vw,70px);font-weight:700;letter-spacing:-.055em;line-height:.99;max-width:750px;margin:18px 0 0}
+.simple-home>p{color:#c0c7cf;font-size:16px;max-width:570px;margin:12px 0 0}
+.simple-home .tagline{font-family:"Barlow Condensed",sans-serif;font-size:clamp(23px,3vw,31px);font-weight:600;letter-spacing:.12em;color:#bfc8d1;margin-top:9px}
+.home-mark{display:none}.home-footnote{color:#9da7b1;letter-spacing:.24em}
+.home-dashboard{display:grid;gap:13px;margin:30px 0 0;max-width:720px}
+.home-panel{padding:18px 20px;border:1px solid rgba(174,186,199,.4);border-radius:11px;background:linear-gradient(145deg,rgba(37,43,50,.9),rgba(13,16,20,.93));box-shadow:0 16px 40px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.06);backdrop-filter:blur(13px)}
+.home-panel label{display:block;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:16px;letter-spacing:.13em;color:#d9e0e7;margin-bottom:9px}
+.home-panel .search{margin:0;max-width:none;gap:9px}
+.home-panel input{min-height:48px;background:rgba(5,8,12,.78);border-color:#65717e}
+.home-panel .btn{min-width:145px}
+.home-panel .hint{font-size:11px;color:#aab4be;margin-top:8px}
+.home-panel.primary{border-color:#9ca8b4}
+.home-panel.google{background:linear-gradient(145deg,rgba(30,35,42,.94),rgba(10,13,17,.95))}
+.home-panel.add{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.home-panel.add p{font-size:12px;color:#aeb8c2;margin:3px 0 0}
+.home-panel.add label{margin:0}
+.tile,.panel,.pricecard{background:linear-gradient(145deg,rgba(37,43,50,.94),rgba(14,17,21,.96));border-color:#4b5661}
+.generation-preview{background:linear-gradient(145deg,#252b32,#11151a);border-color:#67727d}
+.generation-choice{border-color:#68737e}.generation-choice.active,.step.on{border-color:#c4cdd6;color:#edf1f5;background:#aeb8c318}
+footer{border-color:#424a53}
+@media(max-width:760px){.simple-home{padding:45px 0 40px;text-align:left}.home-panel .search{flex-direction:column}.home-panel .btn{width:100%}.home-panel.add{align-items:flex-start;flex-direction:column}.home-panel.add .btn{width:100%}}
+
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
 <header><div class="shell top">
  <div class="brand">
-  <svg class="mark" viewBox="0 0 100 100" aria-label="K9 Archives paw emblem"><g fill="none" stroke="#d3b36c" stroke-width="4"><path d="M27 43c-9-7-17-2-16 8 1 8 8 12 16 10M73 43c9-7 17-2 16 8-1 8-8 12-16 10"/><path d="M34 35c-8-2-12-10-9-18 3-8 11-8 15-1 4 7 2 16-6 19ZM66 35c8-2 12-10 9-18-3-8-11-8-15-1-4 7-2 16 6 19Z"/><path d="M50 42c-12 0-25 15-25 29 0 10 9 15 25 15s25-5 25-15c0-14-13-29-25-29Z"/></g><path d="M50 52v24M42 59l8-7 8 7" fill="none" stroke="#8e6d35" stroke-width="2" opacity=".8"/></svg>
-  <div><div class="brandname">K9 ARCHIVES</div><div class="brandtag">THE HOME OF K9 LEGACIES</div></div>
+  <div aria-hidden="true" style="width:43px;height:43px;display:grid;place-items:center;border:1px solid #9ba7b3;border-radius:8px;color:#e0e5eb;font:700 17px 'Space Grotesk',sans-serif;letter-spacing:-.08em;background:linear-gradient(145deg,#343b44,#11151a)">K9</div>
+  <div><div class="brandname">K9 ARCHIVES</div><div class="brandtag">HISTORY MADE VISIBLE · CONTROL THE FUTURE</div></div>
  </div>
- <nav id="nav"><button class="active" data-view="home">Home</button><button data-view="archives">Find a Dog</button><button data-view="add">Add Pedigree</button><button data-view="mydogs">My Records</button><button data-view="account">Account</button></nav>
- <button class="btn secondary" onclick="show('cart')">Cart <span id="cartcount">0</span></button>
+ <nav id="nav"><button class="active" data-view="home">Home</button><button data-view="archives">Dog Search</button><button data-view="add">Add a Dog</button><button data-view="mydogs">My Records</button><button data-view="account">Account</button></nav>
  <button class="quiet mobilemenu" onclick="toggleNav()">☰</button>
 </div></header>
 <main class="shell">
 <section id="home" class="view active">
  <div class="simple-home">
-  <div class="eyebrow">K9 ARCHIVES</div>
-  <h1>Every record has a place.</h1>
-  <p>Find a dog. Preserve its pedigree. Keep its record organized.</p>
-  <div class="search home-search"><input id="homeSearch" placeholder="Enter a dog name, breed, kennel, or registration"><button class="btn" onclick="searchArchive()">Find a Dog</button></div>
-  <div class="home-actions">
-   <button class="btn" onclick="show('add')">＋ Add a Pedigree</button>
-   <button class="btn secondary" onclick="show('mydogs')">My Records</button>
+  <div class="eyebrow">K9 ARCHIVES / GLOBAL PEDIGREE RESEARCH</div>
+  <h1>HISTORY MADE VISIBLE.</h1>
+  <div class="tagline">CONTROL THE FUTURE.</div>
+  <p>Discover breeds. Search dogs. Trace bloodlines. Preserve canine history.</p>
+  <div class="home-dashboard">
+   <div class="home-panel">
+    <label for="breedHome">01 / BREED SEARCH</label>
+    <div class="search"><input id="breedHome" list="recognizedBreeds" placeholder="Search for a breed..."><datalist id="recognizedBreeds"><option>American Pit Bull Terrier</option><option>Staffordshire Bull Terrier</option><option>French Bulldog</option><option>American Bully</option><option>German Shepherd Dog</option><option>Rottweiler</option><option>Golden Retriever</option><option>Chow Chow</option><option>Boxer</option><option>Doberman Pinscher</option><option>American Staffordshire Terrier</option><option>Border Collie</option><option>Belgian Malinois</option><option>Great Dane</option><option>Standard Poodle</option><option>Mixed Breed / Crossbreed</option></datalist><button class="btn" onclick="searchBreed()">Find Breed</button></div>
+    <div class="hint">Search the breed directory and find dogs associated with a breed.</div>
+   </div>
+   <div class="home-panel primary">
+    <label for="homeSearch">02 / DOG SEARCH — K9 ARCHIVES</label>
+    <div class="search home-search"><input id="homeSearch" placeholder="Enter registered dog name, kennel or ID..."><button class="btn" onclick="searchArchive()">Search Dogs</button></div>
+    <div class="hint">Search records already held in K9 Archives.</div>
+   </div>
+   <div class="home-panel google">
+    <label for="worldHomeSearch">03 / WORLDWIDE SEARCH — GOOGLE</label>
+    <div class="search"><input id="worldHomeSearch" placeholder="Find a dog across pedigree websites..."><button class="btn secondary" onclick="searchWorldwideHome()">Search Google</button></div>
+    <div class="hint">Discover external pedigrees and public dog records. External sources are not automatically verified.</div>
+   </div>
+   <div class="home-panel add">
+    <div><label>04 / ADD YOUR DOG</label><p>Import by URL, screenshot, voice or manual entry.</p></div>
+    <button class="btn secondary" onclick="show('add')">＋ Add a Dog</button>
+   </div>
   </div>
-  <div class="home-mark" aria-hidden="true">
-   <svg viewBox="0 0 120 120"><g fill="currentColor"><ellipse cx="28" cy="36" rx="12" ry="17" transform="rotate(-24 28 36)"/><ellipse cx="53" cy="23" rx="12" ry="17" transform="rotate(-7 53 23)"/><ellipse cx="78" cy="27" rx="12" ry="17" transform="rotate(13 78 27)"/><ellipse cx="98" cy="47" rx="11" ry="16" transform="rotate(28 98 47)"/><path d="M60 49c-17 0-39 20-39 39 0 14 13 22 39 22s39-8 39-22c0-19-22-39-39-39Z"/></g></svg>
-  </div>
-  <div class="home-footnote">SEARCH · RECORD · PRESERVE</div>
- </div>
-</section>
+  <div class="home-footnote">DISCOVER · RESEARCH · PRESERVE</div>
+ </div></section>
 <section id="archives" class="view"><div class="eyebrow">THE RECORD COLLECTION</div><h1>Explore the Archives</h1><p class="muted">Search the growing collection of canine records.</p><div class="search" style="max-width:850px"><input id="archiveSearch" placeholder="Dog name, breed, kennel or registration"><button class="btn" onclick="searchArchive(true)">Search K9 Archives</button><button class="btn secondary" onclick="searchWorldwide(true)">Search Google Worldwide</button></div><div id="searchResults" class="empty" style="margin-top:20px">Search K9 Archives for records saved in this browser, or use Google Worldwide to look across public websites. External results are not verified K9 Archives records.</div><div id="worldResults" class="panel" style="display:none;margin-top:16px"></div></section>
 <section id="add" class="view"><div class="eyebrow">CREATE A CANINE RECORD</div><h1>Add a Pedigree</h1><p class="muted">Start with the dog. Add the ancestry you know. You can save a draft and return later.</p>
 <div class="panel" style="margin:18px 0;border-color:#68552f"><div class="eyebrow">EXTERNAL PEDIGREE IMPORT</div><h3 style="margin:5px 0">Bring a pedigree into K9 Archives</h3><p class="muted small">Find a dog on Google or another public source. Open the actual pedigree page, copy its web address, return here, and enter the dog's known details. K9 Archives saves the source link and submits your entry for review. It does not automatically copy an entire outside pedigree yet.</p>
@@ -114,23 +166,18 @@ footer{border-top:1px solid #292b30;padding:25px 0;color:#81858c;font-size:12px}
  <div class="notice">Next production step: connect a saved dog to a full generation-by-generation pedigree builder, source-document upload, duplicate checks and review history.</div>
 </section>
 <section id="mydogs" class="view"><div class="eyebrow">YOUR ACCOUNT WORKSPACE</div><h1>My Dogs & Pedigrees</h1><p class="muted">Your saved drafts and purchased pedigree slots stay together here.</p><div class="grid" style="margin:20px 0"><div class="tile"><div class="tag">UNUSED SLOTS</div><div class="price" id="slots5">0</div><p>5-generation slots</p></div><div class="tile"><div class="tag">UNUSED SLOTS</div><div class="price" id="slots10">0</div><p>10-generation slots</p></div><div class="tile"><div class="tag">SAVED DRAFTS</div><div class="price" id="draftCount">0</div><p>Dog records in progress</p></div></div><div class="panel"><div class="row"><h3 style="margin:0">My dog records</h3><button class="btn secondary" onclick="show('add')">＋ Add a dog</button></div><div id="dogList" class="empty" style="margin-top:16px">No dog records saved yet.</div></div></section>
-<section id="cart" class="view"><div class="eyebrow">SECURE CHECKOUT FLOW</div><h1>Your Cart</h1><p class="muted">Purchase pedigree slots now and use them when you're ready to build your records.</p><div class="panel" style="max-width:760px"><div id="cartItems"></div><div class="row" style="padding-top:16px;border-top:1px solid #34363b"><strong>Total</strong><strong class="price" id="cartTotal">$0.00</strong></div><div class="notice">Payment options at launch: major credit and debit cards through a secure payment processor. Card details should be entered only in the processor's hosted checkout—not stored by K9 Archives.</div><button class="btn" style="width:100%" onclick="checkout()">Continue to secure checkout</button><p class="muted small">Demo only: checkout is not connected to a payment processor. No charge will be made.</p></div></section>
+
 <section id="account" class="view"><div class="eyebrow">MEMBER ACCESS</div><h1>Account</h1><div class="panel" style="max-width:650px;margin-bottom:18px"><h3>Shared database connection</h3><p class="muted small">Connect Supabase to share approved pedigrees across devices. Enter only the Project URL and public publishable/anon key. Never put a service-role key here.</p><div class="field"><label>Supabase Project URL</label><input id="supabaseUrl" placeholder="https://your-project.supabase.co"></div><div class="field" style="margin-top:12px"><label>Supabase public key</label><input id="supabaseAnon" placeholder="Public publishable / anon key"></div><button class="btn secondary" style="margin-top:14px" onclick="saveDatabaseConfig()">Save and test connection</button><p id="dbStatus" class="muted small">Not connected.</p></div><div class="panel" style="max-width:650px"><h3>Member sign-in</h3><p class="muted">Account registration, secure sign-in and password recovery will be connected before public launch.</p><div class="field"><label>Email address</label><input placeholder="you@example.com" type="email" disabled></div><div class="field" style="margin-top:12px"><label>Password</label><input placeholder="Password" type="password" disabled></div><button class="btn" style="margin-top:16px" disabled>Sign in (coming soon)</button></div></section>
 </main>
 <footer><div class="shell row"><span>© 2026 K9 Archives · The Home of K9 Legacies</span><span>CANINE PEDIGREE DATABASE</span></div></footer>
 <script>
-const state={cart:[],dogs:[],slots5:0,slots10:0};
+const state={dogs:[],slots5:0,slots10:0};
 function load(){try{Object.assign(state,JSON.parse(localStorage.getItem('k9demo')||'{}'))}catch(e){}render()}
 function persist(){localStorage.setItem('k9demo',JSON.stringify(state));render()}
-function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));if(id==='cart')renderCart();if(id==='mydogs')renderDogs();window.scrollTo({top:0,behavior:'smooth'})}
+function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));if(id==='mydogs')renderDogs();window.scrollTo({top:0,behavior:'smooth'})}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.view));
 function showHomeFromCart(){show('home')}
  function toggleNav(){const n=document.getElementById('nav');n.style.display=n.style.display==='flex'?'none':'flex';n.style.position='absolute';n.style.right='16px';n.style.top='65px';n.style.background='#111318';n.style.padding='10px';n.style.border='1px solid #333';n.style.borderRadius='10px';n.style.flexDirection='column'}
-function addSlot(depth){const price=depth===5?1:2;let x=state.cart.find(i=>i.depth===depth);if(x)x.qty++;else state.cart.push({depth,price,qty:1});persist();document.getElementById('cartcount').textContent=cartQty();show('cart')}
-function cartQty(){return state.cart.reduce((a,b)=>a+b.qty,0)}
-function renderCart(){let el=document.getElementById('cartItems');document.getElementById('cartcount').textContent=cartQty();if(!state.cart.length){el.innerHTML='<div class="empty">Your cart is empty.<br><button class="btn secondary" style="margin-top:14px" onclick="showHomeFromCart()">Browse pedigree options</button></div>';document.getElementById('cartTotal').textContent='$0.00';return}el.innerHTML=state.cart.map((i,n)=>`<div class="cartline"><div><strong>${i.depth}-generation pedigree slot</strong><div class="muted small">$${i.price.toFixed(2)} each</div></div><input class="qty" type="number" min="1" max="99" value="${i.qty}" onchange="setQty(${n},this.value)"><strong>$${(i.qty*i.price).toFixed(2)}</strong><button class="quiet" onclick="removeItem(${n})">Remove</button></div>`).join('');document.getElementById('cartTotal').textContent='$'+state.cart.reduce((a,b)=>a+b.qty*b.price,0).toFixed(2)}
-function setQty(n,v){state.cart[n].qty=Math.max(1,Math.min(99,parseInt(v)||1));persist();renderCart()}function removeItem(n){state.cart.splice(n,1);persist();renderCart()}
-function checkout(){alert('This is a visual prototype. Secure card checkout is not connected yet. Before accepting real payments, K9 Archives needs a live backend, member accounts, order records and a payment processor such as Stripe or Square.');}
 async function saveDog(){let name=document.getElementById('dogName').value.trim(),breed=document.getElementById('dogBreed').value.trim();if(!name||!breed){alert('Please enter the dog’s name and breed.');return}const notes=document.getElementById('dogNotes').value;const record={name,breed,sex:document.getElementById('dogSex').value||null,date_of_birth:document.getElementById('dogDob').value||null,kennel:document.getElementById('dogKennel').value||null,registration:document.getElementById('dogReg').value||null,sire_name:document.getElementById('dogSire').value||null,dam_name:document.getElementById('dogDam').value||null,source_url:(notes.match(/https?:\/\/[^\s]+/)||[])[0]||null,source_notes:notes||null,source_type:'external',review_status:'pending_review',pedigree_data:window.k9ImportedPedigree||null};const cfg=getDbConfig();if(cfg.url&&cfg.key){try{const res=await fetch(cfg.url+'/rest/v1/dogs',{method:'POST',headers:{apikey:cfg.key,Authorization:'Bearer '+cfg.key,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify(record)});if(!res.ok)throw new Error();alert('Submitted to the shared K9 Archives database for review. It will not appear publicly until approved.');return}catch(e){alert('Shared database submission failed. Saving a local draft instead; check the Supabase setup.')}}state.dogs.push({name,breed,sex:record.sex,dob:record.date_of_birth,kennel:record.kennel,reg:record.registration,sire:record.sire_name,dam:record.dam_name,notes,status:'Local demo draft'});persist();alert('Draft saved on this device only. Connect Supabase in Account to submit to the shared database.');show('mydogs')}
 function renderDogs(){document.getElementById('slots5').textContent=state.slots5;document.getElementById('slots10').textContent=state.slots10;document.getElementById('draftCount').textContent=state.dogs.length;let el=document.getElementById('dogList');el.innerHTML=state.dogs.length?state.dogs.map((d,i)=>`<div class="dogrow"><div class="row"><div><strong>${esc(d.name)}</strong><div class="muted small">${esc(d.breed)} · ${esc(d.sex||'Sex not entered')}</div><div class="muted small">Sire: ${esc(d.sire||'Not entered')} · Dam: ${esc(d.dam||'Not entered')}</div></div><span class="status">● Draft</span></div></div>`).join(''):'<div class="empty">No dog records saved yet.</div>'}
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -140,7 +187,9 @@ window.k9ImportedPedigree=null;
 function prepareExternalImport(){const name=document.getElementById('importName').value.trim(),source=document.getElementById('importUrl').value.trim();if(!name||!source){alert('Enter the dog name and original pedigree URL.');return}try{const u=new URL(source);if(!['http:','https:'].includes(u.protocol))throw Error()}catch(e){alert('Enter a valid http or https URL.');return}document.getElementById('dogName').value=name;document.getElementById('dogBreed').value=document.getElementById('importBreed').value.trim();document.getElementById('dogSire').value=document.getElementById('importSire').value.trim();document.getElementById('dogDam').value=document.getElementById('importDam').value.trim();document.getElementById('dogNotes').value='External source: '+source+'\\n\\n'+document.getElementById('importNotes').value.trim();document.getElementById('dogNotes').scrollIntoView({behavior:'smooth',block:'center'});alert('Details transferred. Review the record below, then save it for review.')}
 async function importPedigreeByUrl(){const source=document.getElementById('importUrl').value.trim(),status=document.getElementById('importStatus'),preview=document.getElementById('importPreview');if(!source){status.textContent='Paste the public pedigree page URL first.';return}try{const u=new URL(source);if(!['http:','https:'].includes(u.protocol)||u.username||u.password)throw Error();}catch(e){status.textContent='Enter a valid public webpage URL.';return}status.textContent='Reading the public pedigree page…';preview.style.display='none';window.k9ImportedPedigree=null;try{const res=await fetch('/api/import-pedigree',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:source})});const data=await res.json();if(!res.ok)throw Error(data.error||'The page could not be read.');if(!data.dog||!data.dog.name)throw Error('A dog name could not be identified. Use manual entry.');window.k9ImportedPedigree=data;document.getElementById('importName').value=data.dog.name||'';document.getElementById('importBreed').value=data.dog.breed||'';document.getElementById('importSire').value=data.dog.sire||'';document.getElementById('importDam').value=data.dog.dam||'';const a=(data.ancestors||[]).slice(0,80);preview.style.display='block';preview.innerHTML='<div class="eyebrow">IMPORT PREVIEW</div><h3 style="margin:5px 0">'+esc(data.dog.name)+'</h3><div class="muted small">'+esc(data.dog.breed||'Breed not identified')+' · '+a.length+' ancestor entries detected</div><div class="notice">'+esc(data.message||'Verify all extracted information.')+'</div><p><strong>Sire:</strong> '+esc(data.dog.sire||'Not detected')+'<br><strong>Dam:</strong> '+esc(data.dog.dam||'Not detected')+'</p><div style="max-height:260px;overflow:auto">'+(a.length?a.map(x=>'<div class="dogrow"><strong>'+esc(x.name)+'</strong><div class="muted small">'+esc(x.role)+(x.generation?' · Generation '+x.generation:'')+'</div></div>').join(''):'<p class="muted small">No additional ancestors were confidently identified. Some sites require a dedicated parser.</p>')+'</div><button class="btn" style="margin-top:14px" onclick="applyImportedPedigree()">Use this pedigree in my record</button>';status.textContent='Page read. Review the preview; nothing is saved until you submit the dog record.'}catch(e){status.textContent=e.message||'Could not read this page. The source may block automated access; try manual entry.'}}
 function applyImportedPedigree(){const d=window.k9ImportedPedigree&&window.k9ImportedPedigree.dog||{};if(d.name)document.getElementById('dogName').value=d.name;if(d.breed)document.getElementById('dogBreed').value=d.breed;if(d.sire)document.getElementById('dogSire').value=d.sire;if(d.dam)document.getElementById('dogDam').value=d.dam;const source=document.getElementById('importUrl').value.trim();document.getElementById('dogNotes').value='Imported from public source: '+source+'\\n\\n'+document.getElementById('importNotes').value.trim();document.getElementById('dogNotes').scrollIntoView({behavior:'smooth',block:'center'});alert('Details transferred. Review the record, then save it for review.')}
-async function searchArchive(fromArchive=false){
+async function searchBreed(){const q=document.getElementById('breedHome').value.trim();if(!q){alert('Enter a breed to search.');return}document.getElementById('homeSearch').value=q;searchArchive()}
+function searchWorldwideHome(){const q=document.getElementById('worldHomeSearch').value.trim();if(!q){alert('Enter a dog name or identifying detail first.');return}document.getElementById('homeSearch').value=q;searchWorldwide()}
+function searchArchive(fromArchive=false){
  let q=(fromArchive?document.getElementById('archiveSearch').value:document.getElementById('homeSearch').value).trim();
  show('archives');document.getElementById('archiveSearch').value=q;
  const box=document.getElementById('searchResults'), world=document.getElementById('worldResults');
