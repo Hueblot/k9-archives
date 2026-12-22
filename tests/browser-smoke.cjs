@@ -106,6 +106,26 @@ const assert = require('node:assert/strict');
     await page.locator('#dogReg').fill('K9-TEST-001');
     await page.locator('#dogSire').fill('Test Sire');
     await page.locator('#dogDam').fill('Test Dam');
+    for (const id of ['photoDog','photoSire','photoDam','photoSireSire','photoSireDam','photoDamSire','photoDamDam']) {
+      assert.equal(await page.locator('#' + id).getAttribute('type'), 'file', 'Family photo input should be available: ' + id);
+    }
+    assert.deepEqual(await page.locator('#requestedGenerations option').evaluateAll(options => options.map(o => o.value)), ['3','5','8','10'], 'Only the supported pedigree depths should be offered.');
+    await page.evaluate(() => {
+      state.dogs = [{ id: 'smoke-record', name: 'Pedigree Smoke Test', breed: 'French Terrier', sex: 'Male', sire_name: 'Smoke Sire', dam_name: 'Smoke Dam', kennel: 'Test Kennel', registration: 'K9-SMOKE-01', date_of_birth: '2024-01-15', review_status: 'pending_review', pedigree_data: { version: 2, pedigree: { sire: 'Smoke Sire', dam: 'Smoke Dam' }, ancestors: { sire_sire: 'Grand Sire' }, requested_generations: 5, photos: {} } }];
+      renderDogs();
+    });
+    await page.locator('#dogList').getByRole('button', { name: 'Open record' }).click();
+    assert.equal(await page.locator('#pedigreeDetailPanel').isVisible(), true, 'Opening a dog should display its record details.');
+    assert.equal(await page.locator('#detailDogTitle').textContent(), 'Pedigree Smoke Test');
+    assert.equal(await page.locator('#detailName_sire_sire').inputValue(), 'Grand Sire');
+    assert.equal(await page.locator('#detailGeneration').inputValue(), '5');
+    assert.equal(await page.locator('#detailGeneration option').count(), 4);
+    await page.locator('#pedigreeDetailPanel').getByRole('button', { name: 'Back to library' }).first().click();
+    await page.locator('#pedigreesTab').click();
+    await page.locator('#pedigreeList .workspace-record').click();
+    assert.equal(await page.locator('#detailDogTitle').textContent(), 'Pedigree Smoke Test', 'Pedigree library cards must open the selected dog.');
+    await page.locator('#pedigreeDetailPanel').getByRole('button', { name: 'Back to library' }).first().click();
+
     assert.equal(await page.locator('#dogSire').inputValue(), 'Test Sire');
     assert.equal(await page.locator('#dogDam').inputValue(), 'Test Dam');
     await page.locator('#voiceEntryMode').click();
