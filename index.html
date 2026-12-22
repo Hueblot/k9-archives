@@ -292,16 +292,16 @@ footer{background:rgba(7,9,12,.35)}
 <div class="steps"><span class="step on">1 · Dog details</span><span class="step">2 · Parents & ancestry</span><span class="step">3 · Review & save</span></div><div class="eyebrow">CREATE A CANINE RECORD</div><h1>Add a Pedigree</h1><p class="muted">Start with the dog. Add the ancestry you know. You can save a draft and return later.</p><div class="steps"><span class="step on">1 · Dog details</span><span class="step">2 · Parents & ancestry</span><span class="step">3 · Review & save</span></div>
  <div class="notice">Paid pedigree services will use direct payment rather than a shopping cart. Payment processing and access control will be connected before public launch. A submitted record is not automatically verified.</div>
  <div class="panel"><h3 style="margin-top:0">Dog being recorded</h3><div class="formgrid">
-  <div class="field"><label>Dog's registered or recorded name *</label><div class="voice-field"><input id="dogName" placeholder="Enter dog's name" autocomplete="off" spellcheck="false"><button class="btn dark voice-button" type="button" onclick="dictateInto('dogName')">🎙 Speak</button></div></div>
+  <div class="field"><label>Dog's registered or recorded name *</label><div class="voice-field"><input id="dogName" placeholder="Enter dog's name" autocomplete="off" spellcheck="false" onblur="checkPedigreeName('dogName')"><button class="btn dark voice-button" type="button" onclick="dictateInto('dogName')">🎙 Speak</button></div></div>
   <div class="field"><label>Breed *</label><input id="dogBreed" list="breeds" placeholder="Choose or enter a breed"><datalist id="breeds"><option>American Pit Bull Terrier</option><option>Staffordshire Bull Terrier</option><option>French Terrier</option><option>French Bulldog</option><option>American Bully</option><option>Mixed Breed / Crossbreed</option><option>Other / Developing Breed Project</option></datalist></div>
   <div class="field"><label>Sex</label><select id="dogSex"><option value="">Select</option><option>Male</option><option>Female</option><option>Unknown</option></select></div>
   <div class="field"><label>Date of birth (optional)</label><input id="dogDob" type="date"></div>
   <div class="field"><label>Kennel / breeder (optional)</label><input id="dogKennel" placeholder="Kennel or breeder name"></div>
   <div class="field"><label>Registration / ID (optional)</label><input id="dogReg" placeholder="Registration number or other ID"></div>
-  <div class="field full"><label>Known sire (father)</label><div class="voice-field"><input id="dogSire" placeholder="Sire's name, if known" autocomplete="off" spellcheck="false"><button class="btn dark voice-button" type="button" onclick="dictateInto('dogSire')">🎙 Speak</button></div></div>
-  <div class="field full"><label>Known dam (mother)</label><div class="voice-field"><input id="dogDam" placeholder="Dam's name, if known" autocomplete="off" spellcheck="false"><button class="btn dark voice-button" type="button" onclick="dictateInto('dogDam')">🎙 Speak</button></div></div>
+  <div class="field full"><label>Known sire (father)</label><div class="voice-field"><input id="dogSire" placeholder="Sire's name, if known" autocomplete="off" spellcheck="false" onblur="checkPedigreeName('dogSire')"><button class="btn dark voice-button" type="button" onclick="dictateInto('dogSire')">🎙 Speak</button></div></div>
+  <div class="field full"><label>Known dam (mother)</label><div class="voice-field"><input id="dogDam" placeholder="Dam's name, if known" autocomplete="off" spellcheck="false" onblur="checkPedigreeName('dogDam')"><button class="btn dark voice-button" type="button" onclick="dictateInto('dogDam')">🎙 Speak</button></div></div>
   <div class="field full"><label>Source notes (optional)</label><textarea id="dogNotes" rows="3" placeholder="Where did this information come from? Add document details or context."></textarea></div>
- </div><div class="row" style="margin-top:20px;flex-wrap:wrap"><span class="muted small">* Required to save a draft in this demo.</span><button class="btn" onclick="saveDog()">Save Draft Record</button></div></div>
+ </div><div id="nameRecognitionPanel" class="notice full" aria-live="polite" style="margin-top:14px">NAME RECOGNITION · Enter a dog name, sire, or dam and leave the field to compare it with approved K9 Archives records. Suggestions are not proof of identity.</div><div class="row" style="margin-top:20px;flex-wrap:wrap"><span class="muted small">* Required to save a draft in this demo.</span><button class="btn" onclick="saveDog()">Save Draft Record</button></div></div>
  <div class="notice">Next production step: connect a saved dog to a full generation-by-generation pedigree builder, source-document upload, duplicate checks and review history.</div>
 </section>
 <section id="mydogs" class="view">
@@ -349,6 +349,28 @@ const state={dogs:[],slots5:0,slots10:0};
 function render(){renderDogs()}
 function load(){try{const saved=JSON.parse(localStorage.getItem('k9demo')||'{}');state.slots5=Number(saved.slots5)||0;state.slots10=Number(saved.slots10)||0}catch(e){}state.dogs=[];render()}
 function persist(){localStorage.setItem('k9demo',JSON.stringify(state));render()}
+
+const k9NameChecks={};
+function normalizeK9Name(value){return String(value||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')}
+function k9NameSimilarity(a,b){a=normalizeK9Name(a);b=normalizeK9Name(b);if(!a||!b)return 0;if(a===b)return 1;const prev=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let diagonal=prev[0];prev[0]=i;for(let j=1;j<=b.length;j++){const old=prev[j];prev[j]=Math.min(prev[j]+1,prev[j-1]+1,diagonal+(a[i-1]===b[j-1]?0:1));diagonal=old}}return 1-prev[b.length]/Math.max(a.length,b.length)}
+async function checkPedigreeName(fieldId){
+ const input=document.getElementById(fieldId),panel=document.getElementById('nameRecognitionPanel');if(!input||!panel)return;
+ const value=input.value.trim();if(value.length<3)return;
+ const token=value.split(/\s+/).find(x=>x.length>=3)||value;
+ const cfg=getDbConfig();if(!cfg.url||!cfg.key){panel.textContent='NAME RECOGNITION · Database connection is not configured. Name matching is unavailable; this does not affect manual entry.';return}
+ const checkKey=fieldId+':'+value;if(k9NameChecks[checkKey])return;
+ panel.textContent='NAME RECOGNITION · Comparing “'+value+'” with approved K9 Archives records…';
+ try{
+  const params=new URLSearchParams({select:'id,name,breed,kennel,registration,sire_name,dam_name',review_status:'eq.approved',name:'ilike.*'+token.replace(/[,*()]/g,'')+'*',limit:'40'});
+  const res=await fetch(cfg.url+'/rest/v1/dogs?'+params.toString(),{headers:{apikey:cfg.key,Authorization:'Bearer '+cfg.key}});
+  if(!res.ok)throw Error('Archive lookup unavailable (HTTP '+res.status+').');
+  const rows=await res.json();const matches=rows.map(d=>({...d,score:k9NameSimilarity(value,d.name)})).filter(d=>d.score>=0.72).sort((a,b)=>b.score-a.score).slice(0,5);
+  if(!matches.length){panel.textContent='NAME RECOGNITION · No close name match was found among the approved records returned by this search. This is not proof that the dog is new or that the entered name is correct.';return}
+  const exact=matches.some(d=>normalizeK9Name(value)===normalizeK9Name(d.name));
+  panel.innerHTML='<strong>NAME RECOGNITION · '+(exact?'Exact normalized name match':'Possible name matches')+'</strong><div class="muted small" style="margin:5px 0 8px">Suggestions only. Compare breed, registration, kennel and parents; a matching name alone does not verify identity.</div>'+matches.map(d=>'<div style="padding:7px 0;border-top:1px solid rgba(160,170,180,.2)"><strong>'+esc(d.name)+'</strong> <span class="muted small">'+Math.round(d.score*100)+'% name similarity</span><div class="muted small">'+esc(d.breed||'Breed not listed')+' · '+esc(d.kennel||'Kennel not listed')+' · ID: '+esc(d.registration||'Not listed')+'</div><div class="muted small">Sire: '+esc(d.sire_name||'Not listed')+' · Dam: '+esc(d.dam_name||'Not listed')+'</div></div>').join('');
+ }catch(e){panel.textContent='NAME RECOGNITION · '+(e.message||'Could not compare this name. You can continue and submit it for review.')}
+}
+
 let isK9Admin=false;
 function show(id){if(id==='admin'&&!isK9Admin){id='account';authStatus('Administrator access is not available for this account.')}document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));if(id==='mydogs')renderDogs();if(id==='certificate')prefillCertificate();if(id==='admin'){const cfg=getDbConfig(),u=document.getElementById('supabaseUrl'),k=document.getElementById('supabaseAnon');if(u)u.value=cfg.url||'';if(k)k.value=cfg.key||'';loadAdminDashboard()}if(window.innerWidth<=760){document.getElementById('nav').style.display='none';const menu=document.querySelector('.mobilemenu');if(menu)menu.setAttribute('aria-expanded','false')}window.scrollTo({top:0,behavior:'smooth'})}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.view));
