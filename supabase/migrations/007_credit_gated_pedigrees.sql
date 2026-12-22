@@ -64,8 +64,8 @@ as $$
 declare
   v_balance integer;
 begin
-  if auth.uid() is null
-     or (coalesce(auth.role(), '') <> 'service_role' and not public.is_k9_admin()) then
+  if coalesce(auth.role(), '') <> 'service_role'
+     and (auth.uid() is null or not public.is_k9_admin()) then
     raise exception 'K9_ADMIN_REQUIRED';
   end if;
   if p_owner_id is null or p_amount is null or p_amount <= 0 then
