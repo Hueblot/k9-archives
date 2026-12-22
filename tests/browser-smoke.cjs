@@ -39,6 +39,8 @@ const assert = require('node:assert/strict');
     assert.equal(await page.locator('#account #supabaseUrl, #account #supabaseAnon').count(), 0, 'Member Account must not expose database connection fields.');
     assert.equal(await page.locator('#account').getByRole('button', { name: 'Sign in' }).count(), 1);
     assert.equal(await page.locator('#account').getByRole('button', { name: 'Create account' }).count(), 1);
+    assert.equal(await page.locator('#account').getByRole('button', { name: 'Sign out' }).count(), 0, 'Sign out belongs in the signed-in member workspace, not Account.');
+    assert.equal(await page.locator('#memberSignOut').count(), 1, 'Signed-in members retain a sign-out control in their workspace.');
     assert.doesNotMatch(await page.locator('#account').innerText(), /shared database connection|supabase project url|publishable \/ anon key/i, 'Account page is reserved for member authentication.');
 
     // Every tap on the same focused field must start a fresh voice session.
