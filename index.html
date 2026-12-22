@@ -586,6 +586,7 @@ async function openDogRecord(index){
  html+='</div><div id="extendedAncestorFields" style="margin-top:18px"><div class="eyebrow">ADDITIONAL ANCESTORS</div><p class="muted small">Expand a generation to enter the remaining ancestors in that branch. These fields follow the selected pedigree depth.</p></div><div class="field" style="margin-top:14px"><label for="detailGeneration">PEDIGREE DEPTH</label><select id="detailGeneration" onchange="buildExtendedAncestorSections('+index+')"><option value="3">3 generations</option><option value="5">5 generations</option><option value="8">8 generations</option><option value="10">10 generations</option></select></div><div class="row" style="justify-content:flex-start;margin-top:16px;flex-wrap:wrap"><button class="btn" type="button" onclick="saveDogDetail('+index+')">Save pedigree details</button><button class="btn secondary" type="button" onclick="closeDogRecord()">Back to library</button></div>';
  document.getElementById('detailDogContent').innerHTML=html;
  document.getElementById('detailGeneration').value=String([3,5,8,10].includes(depth)?depth:3);
+ buildExtendedAncestorSections(index);
  const session=await ensureAuthSession(),cfg=getDbConfig();
  if(session&&cfg.url&&cfg.key){for(const key of Object.keys(labels)){const url=await signedK9Photo(photos[key],session,cfg);if(url){const img=document.getElementById('detailImg_'+key);img.src=url;img.style.display='block'}}}
  document.getElementById('pedigreeDetailPanel').scrollIntoView({behavior:'smooth',block:'start'});
