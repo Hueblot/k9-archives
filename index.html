@@ -480,7 +480,7 @@ async function checkPedigreeName(fieldId){
 }
 
 let isK9Admin=false;
-function show(id){if(id==='admin'&&!isK9Admin){id='account';authStatus('Administrator access is not available for this account.')}document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));if(id==='mydogs')renderDogs();if(id==='add')buildPedigreeEntryTree();if(id==='certificate')prefillCertificate();if(id==='admin')loadAdminDashboard();if(window.innerWidth<=760){document.getElementById('nav').style.display='none';const menu=document.querySelector('.mobilemenu');if(menu)menu.setAttribute('aria-expanded','false')}window.scrollTo({top:0,behavior:'smooth'})}
+function show(id){if(id==='admin'&&!isK9Admin){id='account';authStatus('Administrator access is not available for this account.')}document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));if(id==='mydogs')renderDogs();if(id==='add')buildPedigreeEntryTree();if(id==='admin')loadAdminDashboard();if(window.innerWidth<=760){document.getElementById('nav').style.display='none';const menu=document.querySelector('.mobilemenu');if(menu)menu.setAttribute('aria-expanded','false')}window.scrollTo({top:0,behavior:'smooth'})}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.view));
  function toggleNav(){const n=document.getElementById('nav'),b=document.querySelector('.mobilemenu'),open=n.style.display==='flex';n.style.display=open?'none':'flex';n.style.position='absolute';n.style.right='16px';n.style.top='65px';n.style.background='#11151a';n.style.padding='10px';n.style.border='1px solid #596572';n.style.borderRadius='10px';n.style.flexDirection='column';if(b)b.setAttribute('aria-expanded',String(!open))}
 let k9Recognition=null;
@@ -650,7 +650,7 @@ async function saveDog(){
   alert('Pedigree saved to your private K9 Archives account and submitted for review.'+(ancestorIndexResult.created.length?' '+ancestorIndexResult.created.length+' ancestor record(s) were also added to the archive.':'')+(ancestorIndexResult.ambiguous.length?' Some ancestor names matched multiple existing records and were not linked: '+ancestorIndexResult.ambiguous.join(', ')+'.':'')+(ancestorIndexResult.error?' Ancestor indexing needs attention: '+ancestorIndexResult.error:'')+(photoErrors.length?' Some photos could not be attached: '+photoErrors.join(' · '):''));
  }catch(e){alert('SAVE FAILED — the record was not confirmed as saved.\n\n'+(e.message||'Unknown network error'))}
 }
-function prefillCertificate(){const pairs=[['printDogName','dogName'],['printBreed','dogBreed'],['printSex','dogSex'],['printDob','dogDob'],['printSire','dogSire'],['printDam','dogDam'],['printKennel','dogKennel'],['printReg','dogReg']];pairs.forEach(([p,d])=>{const a=document.getElementById(p),b=document.getElementById(d);if(a&&b&&!a.value)a.value=b.value});buildCertificate()}
+// Print Studio no longer pre-fills a browser-rendered certificate; paid generation is server-side only.
 let k9EntryExtraValues={};
 let k9EntryExtraBreedValues={};
 let k9EntryExtraCrossValues={};
@@ -693,7 +693,7 @@ function selectPedigreeDepth(depth){
  updatePedigreeDepthCost(allowed);
  buildPedigreeEntryTree();
 }
-function buildCertificate(){const map={certName:'printDogName',certBreed:'printBreed',certSex:'printSex',certDob:'printDob',certSire:'printSire',certDam:'printDam',certKennel:'printKennel',certReg:'printReg'};Object.entries(map).forEach(([out,src])=>document.getElementById(out).textContent=document.getElementById(src).value.trim()||'Not provided');document.getElementById('certSireLine').textContent='Sire: '+(document.getElementById('printSire').value.trim()||'Not provided');document.getElementById('certDamLine').textContent='Dam: '+(document.getElementById('printDam').value.trim()||'Not provided')}
+// Legacy certificate rendering removed: Print Studio is intentionally locked until paid server-side generation is available.
 let workspaceTab='dogs';
 function switchWorkspaceTab(tab){
  workspaceTab=tab==='pedigrees'?'pedigrees':'dogs';
@@ -837,7 +837,7 @@ async function signIn(){const email=document.getElementById('authEmail').value.t
 async function signUp(){const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;if(!email||password.length<8){authStatus('Enter a valid email and a password of at least 8 characters.');return}authStatus('Creating account…');try{const s=await authRequest('signup',{email,password});if(s.access_token){setAuthSession(s);updateSignOutControl();await loadMyDogs();await checkAdminAccess();authStatus('Account created and signed in.');show(isK9Admin?'admin':'mydogs')}else authStatus('Account request submitted. Check your email for confirmation, then return and sign in.')}catch(e){authStatus(e.message)}}
 async function signOut(){const s=getAuthSession(),cfg=getDbConfig();try{if(s&&s.access_token&&cfg.url&&cfg.key)await fetch(cfg.url+'/auth/v1/logout',{method:'POST',headers:{apikey:cfg.key,Authorization:'Bearer '+s.access_token}})}catch(e){}setAuthSession(null);updateSignOutControl();isK9Admin=false;const n=document.getElementById('adminNav');if(n)n.hidden=true;state.dogs=[];renderDogs();authStatus('Signed out. Your private records are no longer displayed on this device.');show('account')}
 async function loadMyDogs(){const s=await ensureAuthSession(),cfg=getDbConfig();if(!s||!s.access_token||!s.user){state.dogs=[];renderDogs();return}if(!cfg.url||!cfg.key)throw Error('K9 Archives is temporarily unavailable. Please try again later.');const url=cfg.url+'/rest/v1/dogs?select=id,owner_id,name,breed,sex,date_of_birth,kennel,registration,sire_name,dam_name,source_url,source_notes,review_status,pedigree_data,created_at&owner_id=eq.'+encodeURIComponent(s.user.id)+'&order=created_at.desc';const r=await fetch(url,{headers:{apikey:cfg.key,Authorization:'Bearer '+s.access_token}});const body=await r.text();if(!r.ok)throw Error('Could not load private records (HTTP '+r.status+'): '+body.slice(0,500));state.dogs=JSON.parse(body||'[]');renderDogs()}
-function openDogCertificateByIndex(index){const d=state.dogs[index];if(!d)return;const pairs={printDogName:d.name,printBreed:d.breed,printSex:d.sex,printDob:d.date_of_birth,printSire:d.sire_name,printDam:d.dam_name,printKennel:d.kennel,printReg:d.registration};Object.entries(pairs).forEach(([k,v])=>document.getElementById(k).value=v||'');buildCertificate();show('certificate')}
+function openDogCertificateByIndex(index){if(!state.dogs[index])return;show('certificate')}
 const K9_PUBLIC_DB={url:'https://fbijmancwvkkvkewtrcc.supabase.co',key:'sb_publishable_5G-RVtvASXMncsxHYnZAFA_BYX5_qfi'};
 function getDbConfig(){return K9_PUBLIC_DB}
 
