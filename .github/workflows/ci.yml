@@ -2,7 +2,7 @@ name: K9 Archives health checks
 
 on:
   push:
-    branches: [main, maintenance/full-health-check, rebuild/k9-archives-foundation, rebuild/k9-archives-non-pedigree]
+    branches: [main]
   pull_request:
     branches: [main]
 
