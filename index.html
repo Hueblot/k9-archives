@@ -476,7 +476,7 @@ async function deleteAdminRecord(id){
 }
 
 async function saveDatabaseConfig(){
- const rawUrl=document.getElementById('supabaseUrl').value.trim(),url=rawUrl.replace(/\\/+$/,''),key=document.getElementById('supabaseAnon').value.trim(),status=document.getElementById('dbStatus');
+ const rawUrl=document.getElementById('supabaseUrl').value.trim(),url=rawUrl.replace(/\/+$/,''),key=document.getElementById('supabaseAnon').value.trim(),status=document.getElementById('dbStatus');
  let parsed;try{parsed=new URL(url)}catch(e){status.textContent='Enter a valid Supabase Project URL.';return}
  if(parsed.protocol!=='https:'||!parsed.hostname.endsWith('.supabase.co')||!key){status.textContent='Enter the HTTPS Supabase Project URL and public publishable/anon key.';return}
  localStorage.setItem('k9dbconfig',JSON.stringify({url,key}));
