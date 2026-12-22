@@ -38,7 +38,7 @@ const assert = require('node:assert/strict');
     assert.ok(await page.locator('#account').evaluate(el => el.classList.contains('active')));
 
     // Re-tapping a focused field starts a new voice capture and replaces the old value.
-    await page.addInitScript(() => {
+    await page.evaluate(() => {
       window.__speechTranscript = '';
       window.SpeechRecognition = class {
         start() {
