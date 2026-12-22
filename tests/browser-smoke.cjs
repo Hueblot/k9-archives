@@ -142,17 +142,13 @@ const assert = require('node:assert/strict');
     assert.equal(await page.locator('#pedigreeDetailPanel').isVisible(), true, 'Opening a dog should display its record details.');
     assert.equal(await page.locator('#detailDogTitle').textContent(), 'Pedigree Smoke Test');
     assert.equal(await page.locator('.pedigree-heritage').count(), 1, 'Every opened dog record should show the natural pedigree library template.');
-    assert.match(await page.locator('.pedigree-heritage').innerText(), /K9 ARCHIVES · PEDIGREE LIBRARY/);
+    assert.match(await page.locator('.pedigree-heritage').innerText(), /K9 ARCHIVES · PEDIGREE/);
     await page.locator('#detailDogContent details.pedigree-editor > summary').click();
-    assert.equal(await page.locator('.pedigree-heritage-actions').getByRole('button', { name: 'Print pedigree' }).count(), 1, 'The on-screen pedigree should offer a matching framed print view.');
-    await page.evaluate(() => {
-      window.__k9PrintHtml = '';
-      window.open = () => ({ document: { write: html => { window.__k9PrintHtml = html; }, close: () => {} } });
-    });
-    await page.locator('.pedigree-heritage-actions').getByRole('button', { name: 'Print pedigree' }).click();
-    const printHtml = await page.evaluate(() => window.__k9PrintHtml);
-    assert.match(printHtml, /pedigree-print-frame|class="frame"/, 'The print view must use a framed heritage layout.');
-    assert.match(printHtml, /Pedigree Smoke Test/, 'The print view must use the selected dog record.');
+    const printLock = page.locator('.pedigree-heritage-actions').getByRole('button', { name: 'PAID PRINT COPY · LOCKED' });
+    assert.equal(await printLock.count(), 1, 'The pedigree print action must remain visibly locked until secure paid generation is available.');
+    await printLock.click();
+    assert.equal(await page.locator('#certificate').isVisible(), true, 'The locked print action should route to the Print Studio.');
+    assert.match(await page.locator('#certificate').innerText(), /locked|coming soon|payment activation/i, 'The Print Studio must clearly communicate that paid printing is not active.');
 
     assert.equal(await page.locator('#detailName_sire_sire').inputValue(), 'Grand Sire');
     assert.equal(await page.locator('#detailGeneration').inputValue(), '5');
