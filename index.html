@@ -440,6 +440,10 @@ input:focus,select:focus,textarea:focus{border-color:rgba(183,243,74,.62);box-sh
  <div class="access-drawer"><div class="eyebrow">PEDIGREE CREATION PRICING</div><div class="access-balances"><div><span>1–5 GENERATIONS</span><strong>1 Credit</strong><small>Standard</small></div><div><span>6–10 GENERATIONS</span><strong>2 Credits</strong><small>Extended</small></div></div><p class="muted small">Build and preserve your pedigree online. Pricing is planned; checkout is not yet connected.</p></div>
 </section>
 
+<section id="pedigreeanalysis" class="view">
+ <div class="analysis-topline"><button class="btn secondary" type="button" onclick="returnFromPedigreeAnalysis()">← BACK TO PEDIGREE</button><span class="analysis-kicker">K9 ARCHIVES · PEDIGREE INTELLIGENCE</span></div>
+ <div id="pedigreeAnalysisContent"></div>
+</section>
  <section id="certificate" class="view">
  <div class="eyebrow">K9 ARCHIVES · PRINT STUDIO</div>
  <h1>Proprietary Pedigree Print Studio</h1>
@@ -744,8 +748,39 @@ function renderPedigreeLibraryTemplate(d,pd){
   for(let i=0;i<names.length;i++)html+=pedigreeNode(names[i],roles[i],gen===1);
   html+='</div>'+(gen<depth?'<div class="pedigree-column-link" aria-hidden="true">›</div>':'');
  }
- html+='</div><div class="pedigree-heritage-foot">'+depth+' generations · A living record of lineage</div></div><div class="pedigree-heritage-actions"><button class="btn secondary" type="button" onclick="show(&quot;certificate&quot;)">PAID PRINT COPY · LOCKED</button></div>';
+ html+='</div><div class="pedigree-heritage-foot">'+depth+' generations · A living record of lineage</div></div><div class="pedigree-heritage-actions"><button class="btn" type="button" onclick="openPedigreeAnalysisById(\''+esc(d.id)+'\')">ANALYZE PEDIGREE</button><button class="btn secondary" type="button" onclick="show(&quot;certificate&quot;)">PAID PRINT COPY · LOCKED</button></div>';
  return html;
+}
+function openPedigreeAnalysisById(id){
+ const index=state.dogs.findIndex(d=>String(d.id)===String(id));
+ if(index<0){alert('This saved dog record could not be found.');return}
+ window.k9AnalysisReturnView='mydogs';
+ show('pedigreeanalysis');
+ renderPedigreeIntelligence(index);
+}
+function returnFromPedigreeAnalysis(){show('mydogs');const index=state.dogs.findIndex(d=>String(d.id)===String(window.k9AnalysisDogId));if(index>=0)openDogRecord(index)}
+function renderPedigreeIntelligence(index){
+ const d=state.dogs[index];if(!d)return;
+ window.k9AnalysisDogId=d.id;
+ const pd=d.pedigree_data&&typeof d.pedigree_data==='object'?d.pedigree_data:{},a=pd.ancestors||{},p=pd.pedigree||{};
+ const depth=Math.max(3,Math.min(10,Number(pd.requested_generations)||3));
+ const nodes=[];
+ if(depth>=2){nodes.push({path:'sire',name:d.sire_name||p.sire||''},{path:'dam',name:d.dam_name||p.dam||''})}
+ const queue=['sire','dam'];
+ while(queue.length){const path=queue.shift(),level=path.split('_').length+1;if(level>=depth)continue;for(const side of ['sire','dam']){const child=path+'_'+side;nodes.push({path:child,name:a[child]||''});queue.push(child)}}
+ const known=nodes.filter(n=>String(n.name||'').trim()),missing=nodes.length-known.length;
+ const norm=v=>String(v||'').trim().toLocaleLowerCase();
+ const grouped=new Map();for(const n of known){const key=norm(n.name);if(!grouped.has(key))grouped.set(key,{name:String(n.name).trim(),paths:[]});grouped.get(key).paths.push(n.path)}
+ const repeated=[...grouped.values()].filter(x=>x.paths.length>1).sort((x,y)=>y.paths.length-x.paths.length||x.name.localeCompare(y.name));
+ const shared=[...grouped.values()].filter(x=>x.paths.some(path=>path==='sire'||path.startsWith('sire_'))&&x.paths.some(path=>path==='dam'||path.startsWith('dam_'))).sort((x,y)=>y.paths.length-x.paths.length);
+ const sireKnown=known.filter(n=>n.path==='sire'||n.path.startsWith('sire_')).length,damKnown=known.filter(n=>n.path==='dam'||n.path.startsWith('dam_')).length;
+ const pct=nodes.length?Math.round(known.length/nodes.length*100):0;
+ const fmtPath=path=>path.split('_').map((part,i)=>i===0?part[0].toUpperCase()+part.slice(1):part).join(' · ');
+ const repeatedHtml=repeated.length?repeated.map(x=>'<div class="analysis-row"><strong>'+esc(x.name)+'</strong><small>'+x.paths.length+' entries · '+x.paths.map(fmtPath).map(esc).join(' / ')+'</small></div>').join(''):'<div class="analysis-empty">No repeated ancestor names are recorded in the available pedigree. This means no repetition was detected from the names entered; it does not establish genetic uniqueness.</div>';
+ const sharedHtml=shared.length?shared.map(x=>'<div class="analysis-row"><strong>'+esc(x.name)+'</strong><small>'+x.paths.map(fmtPath).map(esc).join(' / ')+'</small></div>').join(''):'<div class="analysis-empty">No matching ancestor name currently appears on both the paternal and maternal sides.</div>';
+ const missingHtml=missing?'<div class="analysis-empty">'+missing+' ancestor position'+(missing===1?' is':'s are')+' still blank. Fill in known names and save the pedigree to improve the analysis.</div>':'<div class="analysis-empty">All '+nodes.length+' ancestor positions through generation '+depth+' contain names. Identity and source verification may still be needed.</div>';
+ const host=document.getElementById('pedigreeAnalysisContent');if(!host)return;
+ host.innerHTML='<div class="analysis-hero"><div class="analysis-label">K9 ARCHIVES / LINEAGE INTELLIGENCE</div><h1>'+esc(d.name||'Unnamed Dog')+'</h1><p>A structured review of the saved family record. The analysis distinguishes recorded names and repeated lineage patterns from genetic conclusions that require verified identity or DNA evidence.</p><div class="analysis-hero-meta"><span class="analysis-chip">'+esc(d.breed||'Breed not recorded')+'</span><span class="analysis-chip">'+depth+' generations mapped</span><span class="analysis-chip">Saved pedigree record</span></div></div><div class="analysis-stat-grid"><div class="analysis-stat"><span>ANCESTOR COMPLETENESS</span><strong>'+pct+'%</strong><small>'+known.length+' of '+nodes.length+' positions named</small></div><div class="analysis-stat"><span>REPEATED ANCESTORS</span><strong>'+repeated.length+'</strong><small>Names appearing more than once</small></div><div class="analysis-stat"><span>CROSS-BRANCH MATCHES</span><strong>'+shared.length+'</strong><small>Names recorded on both sides</small></div><div class="analysis-stat"><span>UNRECORDED POSITIONS</span><strong>'+missing+'</strong><small>Blank ancestor entries</small></div></div><div class="analysis-grid"><section class="analysis-panel"><h2>Common Ancestor Candidates</h2><p>Matching ancestor names found on both the sire and dam branches of this saved pedigree.</p><div class="analysis-list">'+sharedHtml+'</div></section><section class="analysis-panel"><h2>Pedigree Completeness</h2><p>Recorded ancestor-name coverage at the selected depth.</p><div class="analysis-branchbar"><span style="width:'+pct+'%"></span></div><div class="analysis-legend"><span>'+pct+'% named</span><span>'+(100-pct)+'% blank</span></div><div style="height:12px"></div><div class="analysis-row"><strong>Paternal branch</strong><small>'+sireKnown+' named positions</small></div><div class="analysis-row" style="margin-top:7px"><strong>Maternal branch</strong><small>'+damKnown+' named positions</small></div><div style="height:10px"></div>'+missingHtml+'</section><section class="analysis-panel"><h2>Repeated Bloodline Entries</h2><p>Names appearing in multiple ancestor positions, ordered by frequency.</p><div class="analysis-list">'+repeatedHtml+'</div></section><section class="analysis-panel"><h2>Genetic Interpretation</h2><p>What this record can—and cannot—support.</p><div class="analysis-row"><strong>Coefficient of inbreeding</strong><small>Not calculated</small></div><div class="analysis-caveat">A reliable pedigree-based COI requires correctly identified ancestors and a complete, correctly linked pedigree. Name matches alone are not proof that two entries are the same dog. This report therefore does not invent a genetic percentage or claim DNA-level certainty.</div><div class="analysis-caveat">This analysis is based on the currently saved pedigree. Update and save the pedigree details before running a fresh review.</div></section></div><div class="analysis-footer">K9 ARCHIVES · PEDIGREE INTELLIGENCE · RECORD-BASED ANALYSIS</div>';
 }
 function printDogPedigree(){
  show('certificate');
@@ -1022,4 +1057,34 @@ const cfgOnStart=getDbConfig();if(cfgOnStart.url&&cfgOnStart.key)initAccount();e
 .k9-entry-photo-name{color:#42596a!important}
 .k9-entry-photo-preview{border-color:#8298a7!important;box-shadow:0 4px 10px rgba(35,53,67,.18)}
 @media(max-width:680px){.k9-tree-column{padding:8px!important}.k9-tree-square{min-height:72px!important;padding:8px!important}}
+/* K9 Pedigree Intelligence — premium analysis workspace */
+.analysis-topline{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:24px}
+.analysis-kicker,.analysis-label{font-size:10px;letter-spacing:.19em;font-weight:800;color:#aebbc6}
+.analysis-hero{position:relative;overflow:hidden;padding:30px;border:1px solid #56616c;border-radius:18px;background:radial-gradient(ellipse at 90% 0%,rgba(172,210,116,.13),transparent 38%),linear-gradient(135deg,#20262c,#101418 68%,#171d20);box-shadow:inset 0 1px rgba(255,255,255,.08),0 18px 45px rgba(0,0,0,.28)}
+.analysis-hero:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 45%,rgba(255,255,255,.035) 50%,transparent 56%)}
+.analysis-hero h1{font-size:clamp(28px,5vw,42px);letter-spacing:-.045em;margin:10px 0 8px;color:#f1f4f6}
+.analysis-hero p{max-width:760px;color:#b5bec6;margin:0;line-height:1.65}
+.analysis-hero-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.analysis-chip{border:1px solid #4a555e;background:rgba(7,11,14,.38);border-radius:30px;padding:7px 11px;color:#d4dce2;font-size:11px}
+.analysis-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.analysis-stat{padding:18px;border:1px solid #3b454d;border-radius:13px;background:linear-gradient(145deg,#1d2329,#111519);box-shadow:inset 0 1px rgba(255,255,255,.035)}
+.analysis-stat span{display:block;font-size:9px;letter-spacing:.14em;color:#9eabb5;font-weight:800}
+.analysis-stat strong{display:block;font-size:29px;letter-spacing:-.04em;color:#eff3f5;margin:8px 0 3px}
+.analysis-stat small{font-size:11px;color:#a6b0b8}
+.analysis-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;margin-top:14px}
+.analysis-panel{border:1px solid #3c464e;border-radius:14px;background:linear-gradient(145deg,#1a2025,#101418);padding:20px;box-shadow:inset 0 1px rgba(255,255,255,.035),0 12px 30px rgba(0,0,0,.14)}
+.analysis-panel h2{font-size:16px;letter-spacing:.01em;margin:0 0 5px;color:#e9eef1}
+.analysis-panel>p{font-size:12px;color:#aab4bc;line-height:1.6;margin:0 0 14px}
+.analysis-list{display:grid;gap:8px}
+.analysis-row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:11px 12px;border:1px solid #303a42;border-radius:9px;background:rgba(255,255,255,.025)}
+.analysis-row strong{font-size:12px;color:#e4e9ec;overflow-wrap:anywhere}
+.analysis-row small{font-size:10px;color:#aab5bd;text-align:right}
+.analysis-empty{padding:16px;border:1px dashed #48545d;border-radius:10px;color:#aeb8c0;font-size:12px;line-height:1.6}
+.analysis-branchbar{display:flex;height:10px;overflow:hidden;border-radius:20px;background:#293139;margin:12px 0 8px}
+.analysis-branchbar span{display:block;background:linear-gradient(90deg,#9fc76b,#d4e7a7)}
+.analysis-branchbar span+span{background:linear-gradient(90deg,#8b9eac,#c0ccd4)}
+.analysis-legend{display:flex;justify-content:space-between;gap:12px;color:#aab4bc;font-size:10px}
+.analysis-caveat{border-left:3px solid #a8c77b;padding:12px 14px;background:rgba(150,190,99,.07);color:#c4cdd2;font-size:11px;line-height:1.65;border-radius:0 8px 8px 0;margin-top:14px}
+.analysis-footer{color:#83909a;font-size:10px;letter-spacing:.08em;margin:18px 2px}
+@media(max-width:760px){.analysis-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.analysis-grid{grid-template-columns:1fr}.analysis-hero{padding:22px 18px}.analysis-stat{padding:14px}.analysis-stat strong{font-size:25px}}
 </style>
