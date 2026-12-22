@@ -1031,7 +1031,7 @@ async function deleteOwnPedigree(id){
  if(!d.pedigree_data||typeof d.pedigree_data!=='object')return;
  if(!confirm('Delete the saved pedigree for '+(d.name||'this dog')+'? The dog record will remain in your account, but its pedigree and sire/dam entries will be removed. This cannot be undone.'))return;
  try{
-  const r=await fetch(cfg.url+'/rest/v1/dogs?id=eq.'+encodeURIComponent(id)+'&owner_id=eq.'+encodeURIComponent(session.user.id),{method:'PATCH',headers:{apikey:cfg.key,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({pedigree_data:null,sire_name:null,dam_name:null})});
+  const r=await fetch(cfg.url+'/rest/v1/rpc/delete_k9_pedigree',{method:'POST',headers:{apikey:cfg.key,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({p_dog_id:id})});
   if(!r.ok)throw Error('Could not delete this pedigree (HTTP '+r.status+'): '+(await r.text()).slice(0,400));
   const cleaned=await removePedigreePhotos(d.pedigree_data,session,cfg);
   const detail=document.getElementById('pedigreeDetailPanel');if(detail)detail.hidden=true;
@@ -1046,7 +1046,7 @@ async function deleteAnyPedigree(id){
   const get=await fetch(cfg.url+'/rest/v1/dogs?id=eq.'+encodeURIComponent(id)+'&select=id,pedigree_data',{headers:{apikey:cfg.key,Authorization:'Bearer '+session.access_token}});
   if(!get.ok)throw Error('Could not load pedigree before deletion (HTTP '+get.status+').');
   const rows=await get.json(),pd=rows[0]?.pedigree_data;if(!rows.length||!pd||typeof pd!=='object'){await loadAdminDashboard();return}
-  const r=await fetch(cfg.url+'/rest/v1/dogs?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{apikey:cfg.key,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({pedigree_data:null,sire_name:null,dam_name:null})});
+  const r=await fetch(cfg.url+'/rest/v1/rpc/delete_k9_pedigree',{method:'POST',headers:{apikey:cfg.key,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({p_dog_id:id})});
   if(!r.ok)throw Error('Could not delete pedigree (HTTP '+r.status+'): '+(await r.text()).slice(0,400));
   const paths=Object.values(pd.photos||{}).filter(path=>typeof path==='string');
   if(paths.length){try{await fetch(cfg.url+'/storage/v1/object/k9-pedigree-photos',{method:'DELETE',headers:{apikey:cfg.key,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({prefixes:paths})})}catch(e){}}
