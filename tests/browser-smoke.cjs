@@ -64,8 +64,34 @@ const assert = require('node:assert/strict');
     }
     assert.equal(await voiceField.inputValue(), "Jones's HUEBLOT", 'The spelled correction must replace the misheard word.');
     assert.match(await page.locator('#voiceStatus').textContent(), /Tap this field again whenever you need another correction/);
+
+    // K9 Archives possessive convention is applied to voice transcription.
+    for (const [transcript, expected] of [
+      ["Jones's Hublot", "Jones' Hublot"],
+      ["Joneses Hublot", "Jones' Hublot"],
+      ["Thomases Hublot", "Thomas' Hublot"],
+      ["Ashley's Hublot", "Ashley's Hublot"],
+      ["Tomlin's Hublot", "Tomlin's Hublot"]
+    ]) {
+      await page.evaluate(value => { window.__speechTranscript = value; }, transcript);
+      await voiceField.click();
+      await page.waitForFunction(() => document.querySelector('#dogName').value.length > 0);
+      await page.waitForTimeout(30);
+      assert.equal(await voiceField.inputValue(), expected, 'Voice possessive normalization: ' + transcript);
+    }
+
     await page.locator('#manualEntryMode').click();
     assert.equal(await page.locator('#manualEntryMode').getAttribute('aria-pressed'), 'true');
+    // Manual entry applies the same clean surname possessive convention on blur.
+    await page.locator('#dogName').fill("Jones's Hublot");
+    await page.locator('#dogName').evaluate(el => el.blur());
+    assert.equal(await page.locator('#dogName').inputValue(), "Jones' Hublot");
+    await page.locator('#dogName').fill('Thomases Hublot');
+    await page.locator('#dogName').evaluate(el => el.blur());
+    assert.equal(await page.locator('#dogName').inputValue(), "Thomas' Hublot");
+    await page.locator('#dogName').fill("Ashley's Hublot");
+    await page.locator('#dogName').evaluate(el => el.blur());
+    assert.equal(await page.locator('#dogName').inputValue(), "Ashley's Hublot");
     await page.locator('#dogName').fill('K9 Health Check Test');
     await page.locator('#dogBreed').fill('French Terrier');
     await page.locator('#dogSex').selectOption('Male');
