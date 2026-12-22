@@ -541,11 +541,59 @@ function renderDogs(){
  const filtered=dogs.filter(matches);
  const dogList=document.getElementById('dogList');
  document.getElementById('dogsResultCount').textContent=filtered.length+' '+(filtered.length===1?'record':'records');
- dogList.innerHTML=filtered.length?filtered.map(d=>'<div class="workspace-record"><div class="record-main"><strong>'+esc(d.name)+'</strong><div class="muted small">'+esc(d.breed)+' · '+esc(d.sex||'Sex not entered')+'</div><div class="muted small">Sire: '+esc(d.sire_name||'Not entered')+' · Dam: '+esc(d.dam_name||'Not entered')+'</div></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end"><span class="record-tag">'+(d.pedigree_data?'PEDIGREE ATTACHED':'RECORD')+'</span><button class="btn secondary" style="padding:7px 10px;font-size:11px" onclick="openDogCertificateByIndex('+state.dogs.indexOf(d)+')">Open</button></div></div>').join(''):'<div class="empty">'+(query?'No dog records match that search.':'No dog records saved yet. Sign in and add a dog to begin your archive.')+'</div>';
+ dogList.innerHTML=filtered.length?filtered.map(d=>'<div class="workspace-record"><div class="record-main"><strong>'+esc(d.name)+'</strong><div class="muted small">'+esc(d.breed)+' · '+esc(d.sex||'Sex not entered')+'</div><div class="muted small">Sire: '+esc(d.sire_name||'Not entered')+' · Dam: '+esc(d.dam_name||'Not entered')+'</div></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end"><span class="record-tag">'+(d.pedigree_data?'PEDIGREE ATTACHED':'RECORD')+'</span><button class="btn secondary" style="padding:7px 10px;font-size:11px" onclick="openDogRecord('+state.dogs.indexOf(d)+')">Open record</button></div></div>').join(''):'<div class="empty">'+(query?'No dog records match that search.':'No dog records saved yet. Sign in and add a dog to begin your archive.')+'</div>';
  const pedigreeMatches=withPedigrees.filter(matches);
  document.getElementById('pedigreeResultCount').textContent=pedigreeMatches.length+' '+(pedigreeMatches.length===1?'pedigree':'pedigrees');
- document.getElementById('pedigreeList').innerHTML=pedigreeMatches.length?pedigreeMatches.map(d=>'<div class="workspace-record"><div class="record-main"><strong>'+esc(d.name)+'</strong><div class="muted small">'+esc(d.breed)+' · Family tree attached</div></div><span class="record-tag">LINEAGE SAVED</span></div>').join(''):'<div class="empty">'+(query?'No pedigrees match that search.':'No pedigrees attached to your dog records yet. Add a dog and import a pedigree to build your library.')+'</div>';
+ document.getElementById('pedigreeList').innerHTML=pedigreeMatches.length?pedigreeMatches.map(d=>'<div class="workspace-record" onclick="openDogRecord('+state.dogs.indexOf(d)+')" style="cursor:pointer"><div class="record-main"><strong>'+esc(d.name)+'</strong><div class="muted small">'+esc(d.breed)+' · Family tree attached</div></div><span class="record-tag">VIEW PEDIGREE</span></div>').join(''):'<div class="empty">'+(query?'No pedigrees match that search.':'No pedigrees attached to your dog records yet. Add a dog and import a pedigree to build your library.')+'</div>';
 }
+function closeDogRecord(){
+ const p=document.getElementById('pedigreeDetailPanel');if(p)p.hidden=true;
+ document.getElementById('dogsPanel').hidden=workspaceTab!=='dogs';
+ document.getElementById('pedigreesPanel').hidden=workspaceTab!=='pedigrees';
+}
+async function openDogRecord(index){
+ const d=state.dogs[index];if(!d)return;
+ document.getElementById('pedigreeDetailPanel').hidden=false;
+ document.getElementById('dogsPanel').hidden=true;
+ document.getElementById('pedigreesPanel').hidden=true;
+ document.getElementById('detailDogTitle').textContent=d.name||'Unnamed dog';
+ document.getElementById('detailDogSubtitle').textContent=(d.breed||'Breed not recorded')+' · '+(d.sex||'Sex not recorded')+' · '+(d.review_status||'status unknown');
+ const pd=d.pedigree_data&&typeof d.pedigree_data==='object'?d.pedigree_data:{};
+ const ancestors=pd.ancestors||{},photos=pd.photos||{},depth=Number(pd.requested_generations)||3;
+ const labels={dog:'Dog',sire:'Sire',dam:'Dam',sire_sire:"Sire's sire",sire_dam:"Sire's dam",dam_sire:"Dam's sire",dam_dam:"Dam's dam"};
+ const names={dog:d.name,sire:d.sire_name||pd.pedigree?.sire,dam:d.dam_name||pd.pedigree?.dam,sire_sire:ancestors.sire_sire,sire_dam:ancestors.sire_dam,dam_sire:ancestors.dam_sire,dam_dam:ancestors.dam_dam};
+ let html='<div class="notice">Requested pedigree: <strong>'+depth+' generations</strong>. Add known ancestor names and photographs here. Unknown ancestors can remain blank until researched.</div><div class="formgrid">';
+ for(const key of Object.keys(labels)){
+  html+='<div class="field"><label>'+labels[key].toUpperCase()+'</label><input id="detailName_'+key+'" value="'+esc(names[key]||'')+'" '+(key==='dog'?'readonly':'')+' placeholder="Enter '+labels[key].toLowerCase()+' name"><label style="margin-top:8px">PHOTO</label><input id="detailPhoto_'+key+'" type="file" accept="image/jpeg,image/png,image/webp"><img id="detailImg_'+key+'" alt="'+labels[key]+' photograph" style="display:none;max-width:100%;max-height:170px;object-fit:cover;border-radius:8px;margin-top:8px"></div>';
+ }
+ html+='</div><div class="field" style="margin-top:14px"><label for="detailGeneration">PEDIGREE DEPTH</label><select id="detailGeneration"><option value="3">3 generations</option><option value="5">5 generations</option><option value="8">8 generations</option><option value="10">10 generations</option></select></div><div class="row" style="justify-content:flex-start;margin-top:16px;flex-wrap:wrap"><button class="btn" type="button" onclick="saveDogDetail('+index+')">Save pedigree details</button><button class="btn secondary" type="button" onclick="closeDogRecord()">Back to library</button></div>';
+ document.getElementById('detailDogContent').innerHTML=html;
+ document.getElementById('detailGeneration').value=String([3,5,8,10].includes(depth)?depth:3);
+ const session=await ensureAuthSession(),cfg=getDbConfig();
+ if(session&&cfg.url&&cfg.key){for(const key of Object.keys(labels)){const url=await signedK9Photo(photos[key],session,cfg);if(url){const img=document.getElementById('detailImg_'+key);img.src=url;img.style.display='block'}}}
+ document.getElementById('pedigreeDetailPanel').scrollIntoView({behavior:'smooth',block:'start'});
+}
+async function saveDogDetail(index){
+ const d=state.dogs[index];if(!d)return;
+ const session=await ensureAuthSession(),cfg=getDbConfig();if(!session||!session.access_token){alert('Sign in again to edit this pedigree.');return}
+ const pd=d.pedigree_data&&typeof d.pedigree_data==='object'?{...d.pedigree_data}:{version:2,pedigree:{},ancestors:{},photos:{}};
+ pd.pedigree=pd.pedigree||{};pd.ancestors=pd.ancestors||{};pd.photos=pd.photos||{};
+ const keys=['dog','sire','dam','sire_sire','sire_dam','dam_sire','dam_dam'],values={};
+ for(const key of keys)values[key]=document.getElementById('detailName_'+key).value.trim()||null;
+ pd.pedigree.sire=values.sire;pd.pedigree.dam=values.dam;
+ pd.ancestors.sire_sire=values.sire_sire;pd.ancestors.sire_dam=values.sire_dam;pd.ancestors.dam_sire=values.dam_sire;pd.ancestors.dam_dam=values.dam_dam;
+ pd.requested_generations=Number(document.getElementById('detailGeneration').value)||3;
+ const photoFields={dog:'detailPhoto_dog',sire:'detailPhoto_sire',dam:'detailPhoto_dam',sire_sire:'detailPhoto_sire_sire',sire_dam:'detailPhoto_sire_dam',dam_sire:'detailPhoto_dam_sire',dam_dam:'detailPhoto_dam_dam'};
+ try{
+  for(const key of keys){const file=document.getElementById(photoFields[key]).files[0];if(file)pd.photos[key]=await uploadK9Photo(file,session.user.id,d.id,key,session,cfg)}
+  const payload={pedigree_data:pd,sire_name:values.sire,dam_name:values.dam};
+  const r=await fetch(cfg.url+'/rest/v1/dogs?id=eq.'+encodeURIComponent(d.id),{method:'PATCH',headers:{apikey:cfg.key,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(payload)});
+  if(!r.ok)throw Error('Could not save pedigree details (HTTP '+r.status+'): '+(await r.text()).slice(0,400));
+  await loadMyDogs();const updatedIndex=state.dogs.findIndex(x=>String(x.id)===String(d.id));if(updatedIndex>=0)await openDogRecord(updatedIndex);
+  alert('Pedigree details saved.');
+ }catch(e){alert(e.message||'Could not save pedigree details.')}
+}
+
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function safeExternalUrl(value){try{const u=new URL(String(value||''));return ['http:','https:'].includes(u.protocol)?u.href:''}catch(e){return ''}}
 function getAuthSession(){try{return JSON.parse(localStorage.getItem('k9authsession')||'null')}catch(e){return null}}
