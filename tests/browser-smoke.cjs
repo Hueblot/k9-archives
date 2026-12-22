@@ -55,7 +55,7 @@ const assert = require('node:assert/strict');
     // Add a Dog defaults to voice; corrections never require switching to manual.
     await page.locator('nav [data-view="add"]').click();
     assert.equal(await page.locator('#voiceEntryMode').getAttribute('aria-pressed'), 'true');
-    const voiceField = page.locator('#dogName');
+    const voiceField = page.locator('#k9Tree_dog');
     for (const [transcript, expected] of [
       ["Jones's Hublot", "Jones' Hublot"],
       ["Jones's Hublot H U E B L O T", "Jones' HUEBLOT"],
@@ -65,7 +65,7 @@ const assert = require('node:assert/strict');
       await page.evaluate(value => { window.__speechTranscript = value; }, transcript);
       await voiceField.click();
       await page.waitForFunction(expected => {
-        const input = document.querySelector('#dogName');
+        const input = document.querySelector('#k9Tree_dog');
         const status = document.querySelector('#voiceStatus');
         return input.value === expected && status.textContent.includes('Updated field to');
       }, expected);
@@ -83,7 +83,7 @@ const assert = require('node:assert/strict');
     ]) {
       await page.evaluate(value => { window.__speechTranscript = value; }, transcript);
       await voiceField.click();
-      await page.waitForFunction(() => document.querySelector('#dogName').value.length > 0);
+      await page.waitForFunction(() => document.querySelector('#k9Tree_dog').value.length > 0);
       await page.waitForTimeout(30);
       assert.equal(await voiceField.inputValue(), expected, 'Voice possessive normalization: ' + transcript);
     }
@@ -91,16 +91,16 @@ const assert = require('node:assert/strict');
     await page.locator('#manualEntryMode').click();
     assert.equal(await page.locator('#manualEntryMode').getAttribute('aria-pressed'), 'true');
     // Manual entry applies the same clean surname possessive convention on blur.
-    await page.locator('#dogName').fill("Jones's Hublot");
+    await page.locator('#k9Tree_dog').fill("Jones's Hublot");
     await page.locator('#dogName').evaluate(el => el.blur());
     assert.equal(await page.locator('#dogName').inputValue(), "Jones' Hublot");
-    await page.locator('#dogName').fill('Thomases Hublot');
+    await page.locator('#k9Tree_dog').fill('Thomases Hublot');
     await page.locator('#dogName').evaluate(el => el.blur());
     assert.equal(await page.locator('#dogName').inputValue(), "Thomas' Hublot");
-    await page.locator('#dogName').fill("Ashley's Hublot");
+    await page.locator('#k9Tree_dog').fill("Ashley's Hublot");
     await page.locator('#dogName').evaluate(el => el.blur());
     assert.equal(await page.locator('#dogName').inputValue(), "Ashley's Hublot");
-    await page.locator('#dogName').fill('K9 Health Check Test');
+    await page.locator('#k9Tree_dog').fill('K9 Health Check Test');
     await page.locator('#dogBreed').fill('French Terrier');
     await page.locator('#dogSex').selectOption('Male');
     await page.locator('#dogDob').fill('2024-01-15');
@@ -110,18 +110,18 @@ const assert = require('node:assert/strict');
     await page.locator('#dogDam').fill('Test Dam');
     assert.equal(await page.locator('#add input[type="file"]').count(), 0, 'Add a Dog must remain a simple text/voice form without photo uploads.');
     assert.equal(await page.locator('#add input[type="url"]').count(), 0, 'Add a Dog must not offer URL imports.');
-    assert.deepEqual(await page.locator('#requestedGenerations option').evaluateAll(options => options.map(o => o.value)), ['3','5','8'], 'Only the supported pedigree depths should be offered.');
-    assert.equal(await page.locator('.generation-card').count(), 7, 'The page should show four credit packages and three pedigree depths.');
-    const packagePanel = page.locator('.credit-packages');
+    assert.deepEqual(await page.locator('#requestedGenerations option').evaluateAll(options => options.map(o => o.value)), ['3','4','5','6','7','8','9','10'], 'All pedigree depths from three through ten should be offered.');
+    assert.equal(await page.locator('.credit-package').count(), 3, 'The Credit Center should show only the three approved purchase packages.');
+    const packagePanel = page.locator('.credit-package-grid');
     assert.match(await packagePanel.innerText(), /1 Credit[\\s\\S]*\\$1\\.00/);
     assert.match(await packagePanel.innerText(), /5 Credits[\\s\\S]*\\$4\\.00/);
-    assert.match(await packagePanel.innerText(), /10 Credits[\\s\\S]*\\$8\\.00/);
-    assert.match(await packagePanel.innerText(), /20 Credits[\\s\\S]*\\$16\\.00/);
-    assert.match(await packagePanel.innerText(), /Save \\$4/);
-    assert.match(await page.locator('.generation-builder').innerText(), /3 Generations[\\s\\S]*1 Credit[\\s\\S]*5 Generations[\\s\\S]*2 Credits[\\s\\S]*8 Generations[\\s\\S]*3 Credits/);
-    await page.locator('.generation-card[data-depth="8"]').click();
+    assert.match(await packagePanel.innerText(), /15 Credits[\\s\\S]*\\$10\\.00/);
+    assert.doesNotMatch(await packagePanel.innerText(), /10 Credits|20 Credits/);
+    assert.match(await packagePanel.innerText(), /Save \\$5/);
+    assert.match(await page.locator('.credit-depth-grid').innerText(), /01–05 GENERATIONS[\\s\\S]*1[\\s\\S]*Credit[\\s\\S]*06–10 GENERATIONS[\\s\\S]*2[\\s\\S]*Credits/);
+    await page.locator('#requestedGenerations').selectOption('8');
     assert.equal(await page.locator('#requestedGenerations').inputValue(), '8');
-    assert.ok(await page.locator('.generation-card[data-depth="8"]').evaluate(el => el.classList.contains('active')));
+    assert.equal(await page.locator('#selectedDepthCost').textContent(), '2 Credits');
     await page.evaluate(() => {
       state.dogs = [{ id: 'smoke-record', name: 'Pedigree Smoke Test', breed: 'French Terrier', sex: 'Male', sire_name: 'Smoke Sire', dam_name: 'Smoke Dam', kennel: 'Test Kennel', registration: 'K9-SMOKE-01', date_of_birth: '2024-01-15', review_status: 'pending_review', pedigree_data: { version: 2, pedigree: { sire: 'Smoke Sire', dam: 'Smoke Dam' }, ancestors: { sire_sire: 'Grand Sire' }, requested_generations: 5, photos: {} } }];
       renderDogs();
@@ -145,7 +145,7 @@ const assert = require('node:assert/strict');
 
     assert.equal(await page.locator('#detailName_sire_sire').inputValue(), 'Grand Sire');
     assert.equal(await page.locator('#detailGeneration').inputValue(), '5');
-    assert.equal(await page.locator('#detailGeneration option').count(), 3);
+    assert.equal(await page.locator('#detailGeneration option').count(), 8);
     assert.equal(await page.locator('#extendedAncestorFields details').count(), 2, 'A five-generation pedigree should expose generations four and five.');
     assert.equal(await page.locator('#extendedAncestorFields details').first().locator('summary').textContent(), 'Generation 4 · 8 ancestors');
     assert.ok(await page.locator('#detailVoiceStatus').isVisible(), 'The pedigree editor must show its own voice-entry status.');
@@ -197,7 +197,7 @@ const assert = require('node:assert/strict');
     assert.ok(await page.locator('#account').evaluate(el => el.classList.contains('active')));
 
     assert.deepEqual(pageErrors, [], 'The app must not throw uncaught browser JavaScript errors.');
-    console.log('Browser smoke tests passed: page load, breed search, navigation, voice/manual toggles, Add a Dog fields, and unauthenticated save handling.');
+    console.log('Browser smoke tests passed: navigation, voice/manual pedigree entry, 3–10 generation depth, approved credit packages, pedigree editing, and unauthenticated save handling.');
   } finally {
     await browser.close();
   }
