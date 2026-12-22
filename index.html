@@ -139,7 +139,7 @@ footer{border-color:#424a53}
     <div class="hint">Discover external pedigrees and public dog records. External sources are not automatically verified.</div>
    </div>
    <div class="home-panel add">
-    <div><label>04 / ADD YOUR DOG</label><p>Import by URL, screenshot, voice or manual entry.</p></div>
+    <div><label>04 / ADD YOUR DOG</label><p>Start a dog record and bring pedigree information into the archive.</p></div>
     <button class="btn secondary" onclick="show('add')">＋ Add a Dog</button>
    </div>
   </div>
@@ -151,7 +151,7 @@ footer{border-color:#424a53}
 <div class="formgrid"><div class="field"><label>Dog name from outside source</label><input id="importName" placeholder="Registered name"></div><div class="field"><label>Breed</label><input id="importBreed" placeholder="Breed"></div><div class="field"><label>Sire</label><input id="importSire" placeholder="Sire name"></div><div class="field"><label>Dam</label><input id="importDam" placeholder="Dam name"></div><div class="field full"><label>Original pedigree page URL</label><input id="importUrl" type="url" placeholder="https://..."></div><div class="field full"><label>Pedigree details / source notes</label><textarea id="importNotes" rows="3" placeholder="Optional notes or details you are permitted to use."></textarea></div></div>
 <div class="row" style="margin-top:14px;flex-wrap:wrap"><button class="btn" onclick="importPedigreeByUrl()">Read pedigree from URL</button><button class="btn secondary" onclick="prepareExternalImport()">Use manual details instead</button></div><div id="importStatus" class="muted small" style="margin-top:10px" aria-live="polite"></div><div id="importPreview" class="panel" style="display:none;margin-top:14px"></div></div>
 <div class="steps"><span class="step on">1 · Dog details</span><span class="step">2 · Parents & ancestry</span><span class="step">3 · Review & save</span></div><div class="eyebrow">CREATE A CANINE RECORD</div><h1>Add a Pedigree</h1><p class="muted">Start with the dog. Add the ancestry you know. You can save a draft and return later.</p><div class="steps"><span class="step on">1 · Dog details</span><span class="step">2 · Parents & ancestry</span><span class="step">3 · Review & save</span></div>
- <div class="notice">A pedigree slot is required to publish a new pedigree. You can begin a draft first, or add a slot to your cart. A submitted record is not automatically verified.</div>
+ <div class="notice">Paid pedigree services will use direct payment rather than a shopping cart. Payment processing and access control will be connected before public launch. A submitted record is not automatically verified.</div>
  <div class="panel"><h3 style="margin-top:0">Dog being recorded</h3><div class="formgrid">
   <div class="field"><label>Dog's registered or recorded name *</label><input id="dogName" placeholder="Enter dog's name"></div>
   <div class="field"><label>Breed *</label><input id="dogBreed" list="breeds" placeholder="Choose or enter a breed"><datalist id="breeds"><option>American Pit Bull Terrier</option><option>Staffordshire Bull Terrier</option><option>French Terrier</option><option>French Bulldog</option><option>American Bully</option><option>Mixed Breed / Crossbreed</option><option>Other / Developing Breed Project</option></datalist></div>
