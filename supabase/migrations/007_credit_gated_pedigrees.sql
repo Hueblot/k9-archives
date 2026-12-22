@@ -105,6 +105,8 @@ declare
   v_generations integer;
   v_cost integer;
   v_balance integer;
+  v_paid integer := 0;
+  v_charge integer := 0;
   v_dog_id uuid;
   v_existing_dog public.dogs%rowtype;
   v_saved public.dogs%rowtype;
@@ -185,19 +187,31 @@ begin
   if not found then raise exception 'K9_DOG_NOT_FOUND_OR_NOT_OWNED'; end if;
 
   if v_existing_dog.pedigree_data is null then
+    v_charge := v_cost;
+  else
+    -- Existing pedigrees created before this ledger was introduced remain
+    -- grandfathered. For credit-tracked pedigrees, only charge a tier increase.
+    select coalesce(sum(-l.amount), 0)::integer into v_paid
+    from public.k9_credit_ledger l
+    where l.owner_id = v_owner and l.dog_id = p_dog_id
+      and l.transaction_type = 'pedigree_creation' and l.amount < 0;
+    if v_paid > 0 then v_charge := greatest(0, v_cost - v_paid); end if;
+  end if;
+
+  if v_charge > 0 then
     select b.balance into v_balance
     from public.k9_credit_balances b
     where b.owner_id = v_owner
     for update;
     if not found then v_balance := 0; end if;
-    if v_balance < v_cost then
+    if v_balance < v_charge then
       raise exception using
         message = 'K9_INSUFFICIENT_CREDITS',
-        detail = jsonb_build_object('required', v_cost, 'available', v_balance)::text,
+        detail = jsonb_build_object('required', v_charge, 'available', v_balance)::text,
         errcode = 'P0001';
     end if;
     update public.k9_credit_balances
-      set balance = balance - v_cost, updated_at = now()
+      set balance = balance - v_charge, updated_at = now()
       where owner_id = v_owner
       returning balance into v_balance;
     v_charged := true;
@@ -213,7 +227,7 @@ begin
   if v_charged then
     insert into public.k9_credit_ledger(
       owner_id, amount, balance_after, transaction_type, request_id, dog_id, generations
-    ) values (v_owner, -v_cost, v_balance, 'pedigree_creation', p_request_id, p_dog_id, v_generations);
+    ) values (v_owner, -v_charge, v_balance, 'pedigree_creation', p_request_id, p_dog_id, v_generations);
   end if;
   return to_jsonb(v_saved);
 end;
@@ -232,16 +246,27 @@ language plpgsql
 security definer
 set search_path = ''
 as $$
+declare
+  v_current_depth integer;
+  v_new_depth integer;
 begin
   if auth.uid() is null then raise exception 'K9_SIGN_IN_REQUIRED'; end if;
   if p_pedigree_data is null or jsonb_typeof(p_pedigree_data) <> 'object' then
     raise exception 'K9_PEDIGREE_DATA_REQUIRED';
   end if;
-  update public.dogs
-  set pedigree_data = p_pedigree_data
-  where id = p_dog_id and owner_id = auth.uid()
-    and pedigree_data is not null;
+  select coalesce((d.pedigree_data->>'requested_generations')::integer, 3)
+    into v_current_depth
+  from public.dogs d
+  where d.id = p_dog_id and d.owner_id = auth.uid()
+    and d.pedigree_data is not null
+  for update;
   if not found then raise exception 'K9_SAVED_PEDIGREE_NOT_FOUND'; end if;
+  v_new_depth := coalesce((p_pedigree_data->>'requested_generations')::integer, 3);
+  if v_new_depth <> v_current_depth then
+    raise exception 'K9_GENERATION_CHANGE_REQUIRES_CREDIT_SAVE';
+  end if;
+  update public.dogs set pedigree_data = p_pedigree_data
+  where id = p_dog_id and owner_id = auth.uid();
   return true;
 end;
 $$;
@@ -272,7 +297,122 @@ begin
   if not found then raise exception 'K9_ROOT_PEDIGREE_NOT_FOUND'; end if;
 
   v_path := nullif(p_record->'pedigree_data'->>'pedigree_node_path', '');
-  if v_path is null then raise exception 'K9_ANCESTOR_PATH_REQUIRED'; end if;
+  if v_path is null or v_path !~ '^(sire|dam)(_sire|_dam){0,8}
+
+  select * into v_existing from public.dogs d
+  where d.owner_id = v_owner and d.source_type = 'pedigree_ancestor'
+    and d.pedigree_data->>'source_record_id' = p_root_dog_id::text
+    and d.pedigree_data->>'pedigree_node_path' = v_path
+  limit 1;
+  if found then return to_jsonb(v_existing); end if;
+
+  insert into public.dogs(
+    owner_id, name, breed, sex, date_of_birth, kennel, registration,
+    sire_name, dam_name, source_url, source_notes, source_type,
+    review_status, pedigree_data
+  ) values (
+    v_owner,
+    nullif(btrim(p_record->>'name'), ''),
+    nullif(btrim(p_record->>'breed'), ''),
+    nullif(btrim(p_record->>'sex'), ''),
+    nullif(p_record->>'date_of_birth', '')::date,
+    nullif(btrim(p_record->>'kennel'), ''),
+    nullif(btrim(p_record->>'registration'), ''),
+    nullif(btrim(p_record->>'sire_name'), ''),
+    nullif(btrim(p_record->>'dam_name'), ''),
+    nullif(btrim(p_record->>'source_url'), ''),
+    nullif(btrim(p_record->>'source_notes'), ''),
+    'pedigree_ancestor',
+    'pending_review',
+    p_record->'pedigree_data'
+  ) returning * into v_saved;
+  return to_jsonb(v_saved);
+end;
+$$;
+revoke all on function public.save_k9_pedigree_ancestor(uuid, jsonb) from public, anon;
+grant execute on function public.save_k9_pedigree_ancestor(uuid, jsonb) to authenticated;
+
+-- Close direct REST write paths that could bypass credit consumption. The
+-- security-definer RPCs above are the only member paths for pedigree_data.
+drop policy if exists "Public can submit pending dogs" on public.dogs;
+create policy "Public can submit pending dogs without pedigrees"
+  on public.dogs for insert to anon, authenticated
+  with check (
+    review_status = 'pending_review'
+    and pedigree_data is null
+    and (
+      (auth.uid() is null and owner_id is null)
+      or (auth.uid() is not null and owner_id = (select auth.uid()))
+    )
+  );
+
+drop policy if exists "Members can update own dogs" on public.dogs;
+create policy "Members update own records without writing pedigrees"
+  on public.dogs for update to authenticated
+  using (owner_id = (select auth.uid()))
+  with check (owner_id = (select auth.uid()));
+
+drop policy if exists "K9 admins manage all dog records" on public.dogs;
+drop policy if exists "K9 admins view all dog records" on public.dogs;
+create policy "K9 admins view all dog records"
+  on public.dogs for select to authenticated
+  using ((select public.is_k9_admin()));
+
+drop policy if exists "K9 admins update dog records without writing pedigrees" on public.dogs;
+create policy "K9 admins update dog records without writing pedigrees"
+  on public.dogs for update to authenticated
+  using ((select public.is_k9_admin()))
+  with check ((select public.is_k9_admin()));
+
+drop policy if exists "K9 admins delete all dog records" on public.dogs;
+create policy "K9 admins delete all dog records"
+  on public.dogs for delete to authenticated
+  using ((select public.is_k9_admin()));
+
+
+-- Pedigree JSON is intentionally excluded from direct REST column privileges.
+-- The security-definer functions above are the only member write path for it.
+revoke insert, update on public.dogs from anon, authenticated;
+grant insert (
+  owner_id, name, breed, sex, date_of_birth, kennel, registration,
+  sire_name, dam_name, source_url, source_notes, source_type, review_status
+) on public.dogs to anon, authenticated;
+grant update (
+  name, breed, sex, date_of_birth, kennel, registration,
+  sire_name, dam_name, source_url, source_notes, source_type, review_status
+) on public.dogs to authenticated;
+
+-- Pedigree deletion is intentionally separate from dog deletion and does not
+-- refund the credit already spent to create the pedigree.
+create or replace function public.delete_k9_pedigree(p_dog_id uuid)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if auth.uid() is null then raise exception 'K9_SIGN_IN_REQUIRED'; end if;
+  update public.dogs
+  set pedigree_data = null, sire_name = null, dam_name = null
+  where id = p_dog_id
+    and (owner_id = auth.uid() or public.is_k9_admin());
+  if not found then raise exception 'K9_DOG_NOT_FOUND_OR_NOT_AUTHORIZED'; end if;
+  return true;
+end;
+$$;
+revoke all on function public.delete_k9_pedigree(uuid) from public, anon;
+grant execute on function public.delete_k9_pedigree(uuid) to authenticated;
+
+     or p_record->'pedigree_data'->>'source_record_id' <> p_root_dog_id::text then
+    raise exception 'K9_ANCESTOR_PATH_REQUIRED';
+  end if;
+  if array_length(string_to_array(v_path, '_'), 1) + 1 >
+     coalesce((v_root.pedigree_data->>'requested_generations')::integer, 3) then
+    raise exception 'K9_ANCESTOR_PATH_EXCEEDS_PAID_DEPTH';
+  end if;
+  if nullif(btrim(p_record->>'name'), '') is null then
+    raise exception 'K9_ANCESTOR_NAME_REQUIRED';
+  end if;
 
   select * into v_existing from public.dogs d
   where d.owner_id = v_owner and d.source_type = 'pedigree_ancestor'
