@@ -1,10 +1,10 @@
 # K9 Archives — database setup
 
 1. Create a project at https://supabase.com/dashboard.
-2. In Supabase SQL Editor, run supabase/migrations/001_create_dogs.sql.
+2. In Supabase SQL Editor, run supabase/migrations/001_create_dogs.sql. It creates the shared dogs table, row-level security policies, search index, and the `pedigree_data` JSONB field used by the importer. The migration is safe to re-run for the existing table.
 3. In Project Settings → API, copy the Project URL and publishable/anon public key.
 4. In K9 Archives → Account → Database connection, enter those two public values. Never use a service_role key in the website or share it in chat.
 
-External pedigree imports preserve the source URL and are submitted as pending_review. Public visitors can read approved records only. Public visitors cannot approve, edit, or delete records. A trusted administrator must approve pending records in the Supabase dashboard.
+External pedigree imports use the `/api/import-pedigree` serverless route for best-effort extraction from readable public HTML pages. Extraction is not guaranteed: some sites block automated requests or use visual pedigree layouts that require a dedicated reader. Every submitted record is marked `pending_review`; public visitors can read approved records only and cannot approve, edit, or delete records. A trusted administrator must approve pending records in the Supabase dashboard.
 
-Automated extraction from third-party websites is not enabled by this first foundation. It requires a source's permission/API and separate integrations. Member sign-in, administrator review screens, duplicate/ancestor linking, and provider-backed Google results remain subsequent stages.
+Member sign-in, administrator review screens, duplicate/ancestor linking, direct provider-backed Google results, payment processing, and paid access control are not implemented in this version. The current Google buttons open Google Search in a new tab; they do not use the `worldwide-search` Supabase Edge Function.
