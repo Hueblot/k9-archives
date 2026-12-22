@@ -1016,7 +1016,11 @@ const cfgOnStart=getDbConfig();if(cfgOnStart.url&&cfgOnStart.key)initAccount();e
 .k9-entry-tree-head strong{color:#243542!important;text-shadow:none!important}
 .k9-entry-tree-head small{color:#425665!important}
 .k9-entry-tree .record-tag{background:#344958!important;border:1px solid #718696!important;color:#f5f8fa!important}
-.k9-tree-columns{align-items:stretch;gap:12px!important;padding:14px 5px 16px!important}
+.k9-tree-columns{align-items:stretch;gap:12px!important;padding:14px 5px 16px!important;scroll-snap-type:x proximity;scroll-padding-inline:8px;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.k9-tree-column{scroll-snap-align:start;scroll-snap-stop:normal}
+.k9-entry-tree-head{position:relative}
+.k9-entry-tree-head:after{content:"SWIPE TO VIEW EACH GENERATION  →";display:block;flex:0 0 100%;padding:8px 10px;border:1px solid rgba(65,86,101,.24);border-radius:7px;background:rgba(255,255,255,.32);color:#425665;font-size:9px;font-weight:800;letter-spacing:.13em}
+.k9-entry-tree:after{content:"";display:block;position:sticky;right:0;bottom:0;width:18px;height:1px;margin-left:auto;background:transparent}
 .k9-tree-column{
  background:linear-gradient(180deg,rgba(255,255,255,.43),rgba(235,242,247,.24))!important;
  border:1px solid rgba(93,116,133,.35)!important;border-radius:13px!important;
@@ -1056,7 +1060,19 @@ const cfgOnStart=getDbConfig();if(cfgOnStart.url&&cfgOnStart.key)initAccount();e
 .k9-entry-photo-button{background:#344958!important;border-color:#718b9c!important;color:#fff!important}
 .k9-entry-photo-name{color:#42596a!important}
 .k9-entry-photo-preview{border-color:#8298a7!important;box-shadow:0 4px 10px rgba(35,53,67,.18)}
-@media(max-width:680px){.k9-tree-column{padding:8px!important}.k9-tree-square{min-height:72px!important;padding:8px!important}}
+@media(max-width:680px){
+ .k9-entry-tree{padding:12px!important}
+ .k9-entry-tree-head{gap:8px!important;margin-bottom:10px!important}
+ .k9-entry-tree-head:after{font-size:8px;padding:9px 10px}
+ .k9-tree-columns{gap:9px!important;padding:10px 3px 14px!important;scrollbar-width:thin;scrollbar-color:#718797 rgba(52,73,88,.14)}
+ .k9-tree-column{width:148px!important;min-width:148px!important;padding:8px!important;min-height:0!important;gap:8px!important}
+ .k9-tree-column:first-child{justify-content:center!important}
+ .k9-tree-square{min-height:72px!important;padding:8px!important}
+ .k9-tree-square.root{min-height:104px!important}
+ .k9-tree-square input{font-size:12px!important;padding:8px 7px!important}
+ .k9-tree-generation{font-size:9px!important;letter-spacing:.11em!important}
+ .k9-tree-link{flex-basis:10px!important;font-size:22px!important}
+}
 /* K9 Pedigree Intelligence — premium analysis workspace */
 .analysis-topline{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:24px}
 .analysis-kicker,.analysis-label{font-size:10px;letter-spacing:.19em;font-weight:800;color:#aebbc6}
