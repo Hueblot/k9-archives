@@ -61,7 +61,7 @@ const assert = require('node:assert/strict');
       await page.waitForFunction(() => document.querySelector('#dogName').value.length > 0);
       await page.waitForTimeout(30);
     }
-    assert.equal(await voiceField.inputValue(), "Jones's HUEBLOT", 'The spelled correction must replace the misheard word.');
+    assert.equal(await voiceField.inputValue(), "Jones' HUEBLOT", 'The spelled correction must replace the misheard word and apply the K9 possessive convention.');
     assert.match(await page.locator('#voiceStatus').textContent(), /Tap this field again whenever you need another correction/);
 
     // K9 Archives possessive convention is applied to voice transcription.
