@@ -464,22 +464,55 @@ function dictateInto(id){
   setTimeout(release,500);
  }else startNew();
 }
+async function uploadK9Photo(file,uid,dogId,key,session,cfg){
+ if(!file)return null;
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error('Use a JPG, PNG, or WebP image for '+key+'.');
+ if(file.size>5*1024*1024)throw Error('Each photo must be 5 MB or smaller.');
+ const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
+ const path=uid+'/'+dogId+'/'+key+'.'+ext;
+ const r=await fetch(cfg.url+'/storage/v1/object/k9-pedigree-photos/'+path,{method:'POST',headers:{apikey:cfg.key,Authorization:'Bearer '+session.access_token,'Content-Type':file.type,'x-upsert':'true'},body:file});
+ if(!r.ok)throw Error('Photo upload failed for '+key+' (HTTP '+r.status+'): '+(await r.text()).slice(0,300));
+ return path;
+}
+async function signedK9Photo(path,session,cfg){
+ if(!path)return '';
+ const r=await fetch(cfg.url+'/storage/v1/object/sign/k9-pedigree-photos/'+path.split('/').map(encodeURIComponent).join('/'),{method:'POST',headers:{apikey:cfg.key,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({expiresIn:3600})});
+ if(!r.ok)return '';
+ const d=await r.json();const url=d.signedURL||d.signedUrl||'';
+ return url.startsWith('http')?url:(cfg.url+'/storage/v1'+url);
+}
 async function saveDog(){
  ['dogName','dogKennel','dogSire','dogDam'].forEach(normalizeDogNameField);
  const name=document.getElementById('dogName').value.trim(),breed=document.getElementById('dogBreed').value.trim();
  if(!name||!breed){alert('Please enter the dog’s name and breed.');return}
  const sire=document.getElementById('dogSire').value.trim()||null,dam=document.getElementById('dogDam').value.trim()||null;
  const cfg=getDbConfig(),session=await ensureAuthSession();
- if(!cfg.url||!cfg.key){alert('The shared K9 Archives database is not connected. Please contact the administrator.');return}
+ if(!cfg.url||!cfg.key){alert('The shared K9 Archives service is temporarily unavailable.');return}
  if(!session||!session.access_token||!session.user){alert('Sign in to your K9 Archives account before saving a private dog record.');show('account');return}
+ const ancestors={sire_sire:document.getElementById('ancestorSireSire').value.trim()||null,sire_dam:document.getElementById('ancestorSireDam').value.trim()||null,dam_sire:document.getElementById('ancestorDamSire').value.trim()||null,dam_dam:document.getElementById('ancestorDamDam').value.trim()||null};
+ const generation=Number(document.getElementById('requestedGenerations').value)||3;
  const pedigree={sire,dam};
- const record={owner_id:session.user.id,name,breed,sex:document.getElementById('dogSex').value||null,date_of_birth:document.getElementById('dogDob').value||null,kennel:document.getElementById('dogKennel').value.trim()||null,registration:document.getElementById('dogReg').value.trim()||null,sire_name:sire,dam_name:dam,source_url:null,source_notes:null,source_type:pedigreeEntryMode,review_status:'pending_review',pedigree_data:{version:1,pedigree,ancestors:{},entry_method:pedigreeEntryMode,naming_convention:'K9 Archives standard: surnames ending in S use a trailing apostrophe only; names not ending in S use apostrophe-S.'}};
+ const pedigreeData={version:2,pedigree,ancestors,requested_generations:generation,photos:{},entry_method:pedigreeEntryMode,naming_convention:'K9 Archives standard: surnames ending in S use a trailing apostrophe only; names not ending in S use apostrophe-S.'};
+ const record={owner_id:session.user.id,name,breed,sex:document.getElementById('dogSex').value||null,date_of_birth:document.getElementById('dogDob').value||null,kennel:document.getElementById('dogKennel').value.trim()||null,registration:document.getElementById('dogReg').value.trim()||null,sire_name:sire,dam_name:dam,source_url:null,source_notes:null,source_type:pedigreeEntryMode,review_status:'pending_review',pedigree_data:pedigreeData};
  try{
   const res=await fetch(cfg.url+'/rest/v1/dogs',{method:'POST',headers:{apikey:cfg.key,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify(record)});
   const body=await res.text();if(!res.ok)throw new Error('Supabase HTTP '+res.status+(body?': '+body.slice(0,900):''));
-  ['dogName','dogBreed','dogSex','dogDob','dogKennel','dogReg','dogSire','dogDam'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});
-  await loadMyDogs();show('mydogs');alert('Your dog record was saved to your private K9 Archives account and submitted for review.');
- }catch(e){alert('SAVE FAILED — the record was not confirmed as saved.\\n\\n'+(e.message||'Unknown network error'))}
+  const saved=JSON.parse(body||'[]')[0];if(!saved||!saved.id)throw Error('The server did not return the saved record ID.');
+  const photoFields={dog:'photoDog',sire:'photoSire',dam:'photoDam',sire_sire:'photoSireSire',sire_dam:'photoSireDam',dam_sire:'photoDamSire',dam_dam:'photoDamDam'};
+  let photoError='';
+  try{
+   for(const [key,id] of Object.entries(photoFields)){const file=document.getElementById(id).files[0];if(file)pedigreeData.photos[key]=await uploadK9Photo(file,session.user.id,saved.id,key,session,cfg)}
+   if(Object.keys(pedigreeData.photos).length){
+    const patch=await fetch(cfg.url+'/rest/v1/dogs?id=eq.'+encodeURIComponent(saved.id),{method:'PATCH',headers:{apikey:cfg.key,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({pedigree_data:pedigreeData})});
+    if(!patch.ok)throw Error('Photo links could not be saved (HTTP '+patch.status+'): '+(await patch.text()).slice(0,300));
+   }
+  }catch(e){photoError=e.message||'Photo upload failed.'}
+  ['dogName','dogBreed','dogSex','dogDob','dogKennel','dogReg','dogSire','dogDam','ancestorSireSire','ancestorSireDam','ancestorDamSire','ancestorDamDam'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});
+  Object.values(photoFields).forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});
+  document.getElementById('requestedGenerations').value='3';
+  await loadMyDogs();show('mydogs');
+  alert(photoError?'Dog record saved, but a photo could not be attached: '+photoError:'Dog record and selected family photos saved to your private K9 Archives account and submitted for review.');
+ }catch(e){alert('SAVE FAILED — the record was not confirmed as saved.\n\n'+(e.message||'Unknown network error'))}
 }
 function prefillCertificate(){const pairs=[['printDogName','dogName'],['printBreed','dogBreed'],['printSex','dogSex'],['printDob','dogDob'],['printSire','dogSire'],['printDam','dogDam'],['printKennel','dogKennel'],['printReg','dogReg']];pairs.forEach(([p,d])=>{const a=document.getElementById(p),b=document.getElementById(d);if(a&&b&&!a.value)a.value=b.value});buildCertificate()}
 function buildCertificate(){const map={certName:'printDogName',certBreed:'printBreed',certSex:'printSex',certDob:'printDob',certSire:'printSire',certDam:'printDam',certKennel:'printKennel',certReg:'printReg'};Object.entries(map).forEach(([out,src])=>document.getElementById(out).textContent=document.getElementById(src).value.trim()||'Not provided');document.getElementById('certSireLine').textContent='Sire: '+(document.getElementById('printSire').value.trim()||'Not provided');document.getElementById('certDamLine').textContent='Dam: '+(document.getElementById('printDam').value.trim()||'Not provided')}
