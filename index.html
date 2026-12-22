@@ -875,3 +875,32 @@ load();
 const cfgOnStart=getDbConfig();if(cfgOnStart.url&&cfgOnStart.key)initAccount();else{const nav=document.getElementById('adminNav');if(nav)nav.hidden=true;}
 </script>
 </body></html>
+<style>
+
+/* Pedigree builder — brighter, polished steel presentation */
+.k9-entry-tree{
+ background:
+  radial-gradient(ellipse at 12% 0%,rgba(211,224,236,.22),transparent 42%),
+  radial-gradient(ellipse at 92% 100%,rgba(183,243,74,.075),transparent 38%),
+  linear-gradient(135deg,#596a79 0%,#465766 52%,#394957 100%);
+ border:1px solid #8b9baa;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(10,18,25,.18),0 16px 34px rgba(0,0,0,.24);
+}
+.k9-entry-tree-head strong{color:#f4f7fa;text-shadow:0 1px 2px rgba(0,0,0,.18)}
+.k9-entry-tree-head small{color:#e0e7ed}
+.k9-entry-tree .record-tag{background:rgba(18,27,34,.38);border:1px solid rgba(226,235,242,.28);color:#f1f5f8}
+.k9-tree-columns{padding:8px 5px 13px}
+.k9-tree-column{background:rgba(230,238,244,.075);border:1px solid rgba(230,238,244,.16);border-radius:11px;padding:9px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.k9-tree-generation{color:#e5edf3;font-size:10px;text-shadow:0 1px 2px rgba(0,0,0,.2)}
+.k9-tree-square{border:1px solid #a0b0bd;background:linear-gradient(145deg,#718392,#5c6e7d);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 3px 9px rgba(8,15,22,.18)}
+.k9-tree-square label{color:#f0f4f7}
+.k9-tree-square input{background:#26333e;border:1px solid #8193a1;color:#fff}
+.k9-tree-square input::placeholder{color:#b2bec8}
+.k9-tree-square input:focus{outline:none;border-color:#c8f27d;box-shadow:0 0 0 2px rgba(183,243,74,.16)}
+.k9-tree-square.root{border:1px solid #c7ef83;background:linear-gradient(145deg,#596e49,#3b4b35);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 5px 15px rgba(8,15,22,.22)}
+.k9-tree-square.root label{color:#e5f7c8}
+.k9-tree-link{color:#e4edf3;text-shadow:0 1px 4px rgba(0,0,0,.25);font-size:22px}
+.k9-tree-note{color:#e2eaf0}
+@media(max-width:680px){.k9-entry-tree{padding:13px}.k9-tree-column{padding:7px}}
+
+</style>
