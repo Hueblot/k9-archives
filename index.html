@@ -576,11 +576,12 @@ function buildPedigreeEntryTree(){
   if(gen>=3)paths=nodes.slice();
   html+='<div class="k9-tree-column"><div class="k9-tree-generation">GENERATION '+gen+'</div>';
   for(const path of nodes){
-   const knownId=ids[path],value=knownId?(document.getElementById(knownId)?.value||''):(k9EntryExtraValues[path]||''),label=labels[path]||path.split('_').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' · '),id=knownId||'k9Extra_'+path;
-   html+='<div class="k9-tree-square '+(gen===1?'root':'')+'"><label for="'+id+'">'+label+'</label><input id="'+id+'" '+(knownId?'':'data-new-ancestor-path="'+path+'"')+' value="'+esc(value)+'" placeholder="Tap to enter name" autocomplete="off" onclick="maybeDictateField(\''+id+'\')" onkeydown="stopVoiceForManualTyping()" onblur="this.value=normalizeK9Possessives(this.value);if(this.dataset.newAncestorPath)k9EntryExtraValues[this.dataset.newAncestorPath]=this.value"></div>';
+   const knownId=ids[path],value=knownId?(document.getElementById(knownId)?.value||''):(k9EntryExtraValues[path]||''),label=labels[path]||path.split('_').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' · '),id='k9Tree_'+path;
+   html+='<div class="k9-tree-square '+(gen===1?'root':'')+'"><label for="'+id+'">'+label+'</label><input id="'+id+'" '+(knownId?'data-sync-target="'+knownId+'"':'data-new-ancestor-path="'+path+'"')+' value="'+esc(value)+'" placeholder="Tap to enter name" autocomplete="off" onclick="maybeDictateField(\\''+id+'\\')" oninput="if(this.dataset.syncTarget)document.getElementById(this.dataset.syncTarget).value=this.value" onkeydown="stopVoiceForManualTyping()" onblur="this.value=normalizeK9Possessives(this.value);if(this.dataset.syncTarget)document.getElementById(this.dataset.syncTarget).value=this.value;if(this.dataset.newAncestorPath)k9EntryExtraValues[this.dataset.newAncestorPath]=this.value"></div>';
   }
   html+='</div>'+(gen<depth?'<div class="k9-tree-link" aria-hidden="true">›</div>':'');
  }
+ Object.values(ids).forEach(id=>{const field=document.getElementById(id);if(field&&!host.contains(field)&&field.closest('.field'))field.closest('.field').style.display='none'});
  host.innerHTML=html+'</div><div class="k9-tree-note">Sire and dam branches remain separate as the pedigree expands. Scroll horizontally to move through generations.</div>';
  const select=document.getElementById('requestedGenerations');if(select)select.onchange=()=>selectPedigreeDepth(Number(select.value));
 }
