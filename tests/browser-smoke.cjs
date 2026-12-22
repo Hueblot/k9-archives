@@ -165,6 +165,7 @@ const assert = require('node:assert/strict');
     assert.equal(await page.locator('#extendedAncestorFields details').first().locator('summary').textContent(), 'Generation 4 · 8 ancestors');
     assert.ok(await page.locator('#detailVoiceStatus').isVisible(), 'The expanded pedigree editor must show its own voice-entry status.');
     assert.match(await page.locator('#detailDogContent').innerText(), /Tap any parent, grandparent, or deeper ancestor name field to speak/i);
+    await page.locator('#extendedAncestorFields details').first().locator('summary').click();
     for (const [selector, transcript] of [
       ['#detailName_sire', 'Voice Entered Sire'],
       ['#detailName_dam', 'Voice Entered Dam'],
@@ -177,6 +178,7 @@ const assert = require('node:assert/strict');
     }
     assert.match(await page.locator('#detailVoiceStatus').textContent(), /Updated field to/);
     await page.locator('#detailGeneration').selectOption('8');
+    await page.locator('#extendedAncestorFields details').last().locator('summary').click();
     const generationEightPath = '#ancestorPath_sire_sire_sire_sire_sire_sire_sire';
     assert.equal(await page.locator(generationEightPath).count(), 1, 'Eight-generation ancestor positions must be available for voice entry.');
     await page.evaluate(value => { window.__speechTranscript = value; }, 'Voice Entered Generation Eight Ancestor');
