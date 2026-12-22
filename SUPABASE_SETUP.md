@@ -1,10 +1,10 @@
 # K9 Archives — database setup
 
 1. Create a project at https://supabase.com/dashboard.
-2. In Supabase SQL Editor, run supabase/migrations/001_create_dogs.sql. It creates the shared dogs table, row-level security policies, search index, and the `pedigree_data` JSONB field used by the importer. The migration is safe to re-run for the existing table.
+2. In Supabase SQL Editor, run `supabase/migrations/001_create_dogs.sql`, then `supabase/migrations/002_member_owned_dogs.sql`. The first migration creates the dogs table, search index, and `pedigree_data` JSONB field. The second adds member ownership and row-level security so signed-in members can read their own records while the public can read approved records. Both are safe to re-run.
 3. In Project Settings → API, copy the Project URL and publishable/anon public key.
 4. In K9 Archives → Account → Database connection, enter those two public values. Never use a service_role key in the website or share it in chat.
 
 External pedigree imports use the `/api/import-pedigree` serverless route for best-effort extraction from readable public HTML pages. Extraction is not guaranteed: some sites block automated requests or use visual pedigree layouts that require a dedicated reader. Every submitted record is marked `pending_review`; public visitors can read approved records only and cannot approve, edit, or delete records. A trusted administrator must approve pending records in the Supabase dashboard.
 
-Member sign-in, administrator review screens, duplicate/ancestor linking, direct provider-backed Google results, payment processing, and paid access control are not implemented in this version. The current Google buttons open Google Search in a new tab; they do not use the `worldwide-search` Supabase Edge Function.
+Member email/password sign-up and sign-in are implemented in the rebuild branch and require the Supabase Auth settings to be enabled. The member workspace reads records owned by the signed-in user. Email confirmation behavior follows the Supabase project's Auth settings. Administrator review screens, duplicate/ancestor linking, direct provider-backed Google results, payment processing, and paid access control are not implemented in this version. Five- and ten-generation balances remain display-only until a verified purchase/credit ledger is implemented. The current Google buttons open Google Search in a new tab; they do not use the `worldwide-search` Supabase Edge Function.
