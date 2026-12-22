@@ -70,10 +70,10 @@ const assert = require('node:assert/strict');
         return input.value === expected && status.textContent.includes('Updated field to');
       }, expected);
     }
-    assert.equal(await voiceField.inputValue(), "Jones' HUEBLOT", 'The spelled correction must replace the misheard word and apply the K9 possessive convention.');
+    assert.equal(await voiceField.inputValue(), "Jones' HUEBLOT", 'The spelled correction must replace the misheard word and apply the standard English possessive punctuation.');
     assert.match(await page.locator('#voiceStatus').textContent(), /Tap this field again whenever you need another correction/);
 
-    // K9 Archives possessive convention is applied to voice transcription.
+    // standard English possessive punctuation is applied to voice transcription.
     for (const [transcript, expected] of [
       ["Jones's Hublot", "Jones' Hublot"],
       ["Joneses Hublot", "Jones' Hublot"],
@@ -98,6 +98,9 @@ const assert = require('node:assert/strict');
     await page.locator('#k9Tree_dog').fill('Thomases Hublot');
     await page.locator('#k9Tree_dog').evaluate(el => el.blur());
     assert.equal(await page.locator('#dogName').inputValue(), "Thomas' Hublot");
+    await page.locator('#k9Tree_dog').fill('Jameses Hublot');
+    await page.locator('#k9Tree_dog').evaluate(el => el.blur());
+    assert.equal(await page.locator('#dogName').inputValue(), "James' Hublot");
     await page.locator('#k9Tree_dog').fill("Ashley's Hublot");
     await page.locator('#k9Tree_dog').evaluate(el => el.blur());
     assert.equal(await page.locator('#dogName').inputValue(), "Ashley's Hublot");
