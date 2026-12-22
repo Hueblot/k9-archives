@@ -133,6 +133,26 @@ const assert = require('node:assert/strict');
     assert.equal(await page.locator('#detailGeneration option').count(), 3);
     assert.equal(await page.locator('#extendedAncestorFields details').count(), 2, 'A five-generation pedigree should expose generations four and five.');
     assert.equal(await page.locator('#extendedAncestorFields details').first().locator('summary').textContent(), 'Generation 4 · 8 ancestors');
+    assert.ok(await page.locator('#detailVoiceStatus').isVisible(), 'The pedigree editor must show its own voice-entry status.');
+    assert.match(await page.locator('#detailDogContent').innerText(), /Tap any parent, grandparent, or deeper ancestor name field to speak/i);
+    for (const [selector, transcript] of [
+      ['#detailName_sire', 'Voice Entered Sire'],
+      ['#detailName_dam', 'Voice Entered Dam'],
+      ['#detailName_sire_sire', 'Voice Entered Grand Sire'],
+      ['#ancestorPath_sire_sire_sire', 'Voice Entered Generation Four Ancestor']
+    ]) {
+      await page.evaluate(value => { window.__speechTranscript = value; }, transcript);
+      await page.locator(selector).click();
+      await page.waitForFunction(({selector, transcript}) => document.querySelector(selector)?.value === transcript, {selector, transcript});
+    }
+    assert.match(await page.locator('#detailVoiceStatus').textContent(), /Updated field to/);
+    await page.locator('#detailGeneration').selectOption('8');
+    const generationEightPath = '#ancestorPath_sire_sire_sire_sire_sire_sire_sire';
+    assert.equal(await page.locator(generationEightPath).count(), 1, 'Eight-generation ancestor positions must be available for voice entry.');
+    await page.evaluate(value => { window.__speechTranscript = value; }, 'Voice Entered Generation Eight Ancestor');
+    await page.locator(generationEightPath).click();
+    await page.waitForFunction(({selector, transcript}) => document.querySelector(selector)?.value === transcript, {selector: generationEightPath, transcript: 'Voice Entered Generation Eight Ancestor'});
+    assert.equal(await page.locator('#detailPhoto_dog').getAttribute('type'), 'file');
     assert.equal(await page.locator('#detailPhoto_dog').getAttribute('type'), 'file');
     await page.locator('#pedigreeDetailPanel').getByRole('button', { name: 'Back to library' }).first().click();
     await page.locator('#pedigreesTab').click();
