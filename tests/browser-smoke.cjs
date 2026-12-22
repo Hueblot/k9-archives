@@ -55,8 +55,6 @@ const assert = require('node:assert/strict');
     // Add a Dog defaults to voice; manual fallback and field editing work.
     await page.locator('nav [data-view="add"]').click();
     assert.equal(await page.locator('#voiceEntryMode').getAttribute('aria-pressed'), 'true');
-    await page.locator('#manualEntryMode').click();
-    assert.equal(await page.locator('#manualEntryMode').getAttribute('aria-pressed'), 'true');
     await page.evaluate(() => { window.__speechTranscript = "Jones's Hublot"; });
     await page.locator('#dogName').click();
     await page.waitForFunction(() => document.querySelector('#dogName').value === "Jones's Hublot");
@@ -64,6 +62,8 @@ const assert = require('node:assert/strict');
     await page.locator('#dogName').click();
     await page.waitForFunction(() => document.querySelector('#dogName').value === "Jones's HUEBLOT");
     assert.match(await page.locator('#voiceStatus').textContent(), /Tap this field again to replace it/);
+    await page.locator('#manualEntryMode').click();
+    assert.equal(await page.locator('#manualEntryMode').getAttribute('aria-pressed'), 'true');
     await page.locator('#dogName').fill('K9 Health Check Test');
     await page.locator('#dogBreed').fill('French Terrier');
     await page.locator('#dogSex').selectOption('Male');
