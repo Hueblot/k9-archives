@@ -372,8 +372,8 @@ function voiceSupport(){return window.SpeechRecognition||window.webkitSpeechReco
 function normalizeSpokenSpelling(transcript){
  let value=String(transcript||'').trim().replace(/[.,;:]+$/,'');
  // Normalize clearly dictated letter sequences, whether spoken with pauses or hyphens.
- value=value.replace(/\\b([A-Za-z](?:\\s*[- ]\\s*[A-Za-z]){2,})\\b/g,match=>match.replace(/[\\s-]/g,'').toUpperCase());
- const tokens=value.split(/\\s+/),letters=[];
+ value=value.replace(/\b([A-Za-z](?:\s*[- ]\s*[A-Za-z]){2,})\b/g,match=>match.replace(/[\s-]/g,'').toUpperCase());
+ const tokens=value.split(/\s+/),letters=[];
  for(let i=tokens.length-1;i>=0&&/^[A-Za-z]$/.test(tokens[i]);i--)letters.unshift(tokens[i].toUpperCase());
  if(letters.length>=3){
   // "Hublot H U E B L O T" means the spelled version corrects the spoken word.
