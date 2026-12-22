@@ -84,7 +84,7 @@ const assert = require('node:assert/strict');
     ]) {
       await page.evaluate(value => { window.__speechTranscript = value; }, transcript);
       await voiceField.click();
-      await page.waitForFunction(() => document.querySelector('#k9Tree_dog').value.length > 0);
+      await page.waitForFunction(expectedValue => document.querySelector('#k9Tree_dog').value === expectedValue, expected);
       await page.waitForTimeout(30);
       assert.equal(await voiceField.inputValue(), expected, 'Voice possessive normalization: ' + transcript);
     }
