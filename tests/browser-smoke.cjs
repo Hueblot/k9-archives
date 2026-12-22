@@ -116,6 +116,18 @@ const assert = require('node:assert/strict');
     await page.locator('#dogList').getByRole('button', { name: 'Open record' }).click();
     assert.equal(await page.locator('#pedigreeDetailPanel').isVisible(), true, 'Opening a dog should display its record details.');
     assert.equal(await page.locator('#detailDogTitle').textContent(), 'Pedigree Smoke Test');
+    assert.equal(await page.locator('.pedigree-heritage').count(), 1, 'Every opened dog record should show the natural pedigree library template.');
+    assert.match(await page.locator('.pedigree-heritage').innerText(), /K9 ARCHIVES · PEDIGREE LIBRARY/);
+    assert.equal(await page.locator('.pedigree-heritage-actions').getByRole('button', { name: 'Print pedigree' }).count(), 1, 'The on-screen pedigree should offer a matching framed print view.');
+    await page.evaluate(() => {
+      window.__k9PrintHtml = '';
+      window.open = () => ({ document: { write: html => { window.__k9PrintHtml = html; }, close: () => {} } });
+    });
+    await page.locator('.pedigree-heritage-actions').getByRole('button', { name: 'Print pedigree' }).click();
+    const printHtml = await page.evaluate(() => window.__k9PrintHtml);
+    assert.match(printHtml, /pedigree-print-frame|class="frame"/, 'The print view must use a framed heritage layout.');
+    assert.match(printHtml, /Pedigree Smoke Test/, 'The print view must use the selected dog record.');
+
     assert.equal(await page.locator('#detailName_sire_sire').inputValue(), 'Grand Sire');
     assert.equal(await page.locator('#detailGeneration').inputValue(), '5');
     assert.equal(await page.locator('#detailGeneration option').count(), 3);
