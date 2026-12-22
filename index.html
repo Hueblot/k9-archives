@@ -459,17 +459,26 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.
  function toggleNav(){const n=document.getElementById('nav'),b=document.querySelector('.mobilemenu'),open=n.style.display==='flex';n.style.display=open?'none':'flex';n.style.position='absolute';n.style.right='16px';n.style.top='65px';n.style.background='#11151a';n.style.padding='10px';n.style.border='1px solid #596572';n.style.borderRadius='10px';n.style.flexDirection='column';if(b)b.setAttribute('aria-expanded',String(!open))}
 let k9Recognition=null;
 let k9RecognitionSession=0;
+let k9RecognitionTargetId=null;
 let pedigreeEntryMode='voice';
+function voiceStatusFor(target){const detail=target&&target.closest('#pedigreeDetailPanel');return detail?detail.querySelector('#detailVoiceStatus'):document.getElementById('voiceStatus')}
 function setPedigreeEntryMode(mode){
  pedigreeEntryMode=mode==='manual'?'manual':'voice';
+ if(pedigreeEntryMode==='manual')stopVoiceForManualTyping();
  const manual=document.getElementById('manualEntryMode'),voice=document.getElementById('voiceEntryMode'),help=document.getElementById('entryModeHelp'),status=document.getElementById('voiceStatus');
  if(manual){manual.classList.toggle('secondary',pedigreeEntryMode!=='manual');manual.setAttribute('aria-pressed',String(pedigreeEntryMode==='manual'))}
  if(voice){voice.classList.toggle('secondary',pedigreeEntryMode!=='voice');voice.setAttribute('aria-pressed',String(pedigreeEntryMode==='voice'))}
- if(help)help.textContent=pedigreeEntryMode==='voice'?'Voice-assisted entry is selected. Tap any text field to speak. Tap that same field again to replace the entry with a correction; you can also type manually before saving.':'Manual entry is selected. Type directly into the same fields. Switch back to voice at any time.';
- if(status)status.textContent=pedigreeEntryMode==='voice'?'Voice entry is ready. Tap a text field to speak. Tap it again to replace the entry with a correction.':'Manual entry selected. Type directly into the fields.';
+ if(help)help.textContent=pedigreeEntryMode==='voice'?'Voice entry is ready. Tap a name field once to start listening. Listening ends automatically; tap again only when you want another entry. You can always type instead.':'Manual entry is selected. Type directly into the same fields. Switch back to voice at any time.';
+ if(status)status.textContent=pedigreeEntryMode==='voice'?'Microphone is idle. Tap a name field when ready.':'Manual entry selected. Microphone is off.';
 }
 function maybeDictateField(id){if(pedigreeEntryMode==='voice')dictateInto(id)}
-function stopVoiceForManualTyping(){if(!k9Recognition)return;k9RecognitionSession++;const active=k9Recognition;k9Recognition=null;try{if(typeof active.abort==='function')active.abort();else active.stop()}catch(e){}const status=document.getElementById('voiceStatus');if(status)status.textContent='Typing mode for this field. Tap the field again whenever you want voice input.'}
+function stopVoiceForManualTyping(){
+ if(!k9Recognition)return;
+ const active=k9Recognition;++k9RecognitionSession;k9Recognition=null;k9RecognitionTargetId=null;
+ active.onresult=null;active.onerror=null;active.onend=null;
+ try{active.abort()}catch(e){}
+ const status=voiceStatusFor(document.activeElement);if(status)status.textContent='Microphone paused. You are typing; tap a name field when you want voice input.';
+}
 function voiceSupport(){return window.SpeechRecognition||window.webkitSpeechRecognition||null}
 function normalizeEnglishPossessives(value){
  let text=String(value||'');
@@ -478,73 +487,54 @@ function normalizeEnglishPossessives(value){
  text=text.replace(/\b([A-Z][A-Za-z'-]*s)es(?=\s+[A-Z])/g,"$1'");
  return text;
 }
-function normalizeDogNameField(id){
- const field=document.getElementById(id);
- if(field)field.value=normalizeEnglishPossessives(field.value);
-}
+function normalizeDogNameField(id){const field=document.getElementById(id);if(field)field.value=normalizeEnglishPossessives(field.value)}
 function normalizeSpokenSpelling(transcript){
- let value=String(transcript||'').trim().replace(/[.,;:]+$/,'');
- value=normalizeEnglishPossessives(value);
- // Convert hyphenated spelling without swallowing the final letter of a possessive surname.
+ let value=String(transcript||'').trim().replace(/[.,;:]+$/,'');value=normalizeEnglishPossessives(value);
  value=value.replace(/\b([A-Za-z](?:-[A-Za-z]){2,})\b/g,match=>match.replace(/-/g,'').toUpperCase());
  const tokens=value.split(/\s+/),letters=[];
  for(let i=tokens.length-1;i>=0&&/^[A-Za-z]$/.test(tokens[i]);i--)letters.unshift(tokens[i].toUpperCase());
  if(letters.length>=3){
-  // "Hublot H U E B L O T" means the spelled version corrects the spoken word.
-  if(tokens.length-letters.length>0&&/^[A-Za-z][A-Za-z'’]*$/.test(tokens[tokens.length-letters.length-1])){
-   tokens.splice(tokens.length-letters.length-1,letters.length+1,letters.join(''));
-  }else tokens.splice(tokens.length-letters.length,letters.length,letters.join(''));
+  if(tokens.length-letters.length>0&&/^[A-Za-z][A-Za-z'’]*$/.test(tokens[tokens.length-letters.length-1]))tokens.splice(tokens.length-letters.length-1,letters.length+1,letters.join(''));
+  else tokens.splice(tokens.length-letters.length,letters.length,letters.join(''));
   value=tokens.join(' ');
- }else if(tokens.length>=2&&/^[A-Z]{3,}$/.test(tokens[tokens.length-1])&&/^[A-Z]?[a-z][A-Za-z'’]*$/.test(tokens[tokens.length-2])&&!/[’']$/.test(tokens[tokens.length-2])){
-  // Replace a misheard word only; never remove a preceding possessive surname.
-  tokens.splice(tokens.length-2,2,tokens[tokens.length-1]);
-  value=tokens.join(' ');
- }
+ }else if(tokens.length>=2&&/^[A-Z]{3,}$/.test(tokens[tokens.length-1])&&/^[A-Z]?[a-z][A-Za-z'’]*$/.test(tokens[tokens.length-2])&&!/[’']$/.test(tokens[tokens.length-2])){tokens.splice(tokens.length-2,2,tokens[tokens.length-1]);value=tokens.join(' ')}
  return value.trim();
 }
 function dictateInto(id){
- const SR=voiceSupport(),target=document.getElementById(id),detailPanel=target&&target.closest('#pedigreeDetailPanel'),status=detailPanel?detailPanel.querySelector('#detailVoiceStatus'):document.getElementById('voiceStatus');
+ const SR=voiceSupport(),target=document.getElementById(id),status=voiceStatusFor(target);
  if(!target||!status)return;
- if(!SR){status.textContent='Speech recognition is not available in this browser. Use your phone keyboard microphone, or switch to Manual Entry.';return}
- const session=++k9RecognitionSession;
- const previous=k9Recognition;
- k9Recognition=null;
- let started=false;
+ if(!SR){status.textContent='Speech recognition is not supported in this browser. Use your keyboard microphone or switch to Manual Entry.';return}
+ if(k9Recognition&&k9RecognitionTargetId===id){status.textContent='Already listening to this field. Finish speaking, or type to cancel voice input.';return}
+ const session=++k9RecognitionSession,previous=k9Recognition;let started=false,released=false;
  const startNew=()=>{
-  if(started||session!==k9RecognitionSession)return;
-  started=true;
-  const rec=new SR();k9Recognition=rec;rec.lang='en-US';rec.continuous=false;rec.interimResults=true;rec.maxAlternatives=5;
-  status.textContent='Listening…';let finalText='';
+  if(started||session!==k9RecognitionSession)return;started=true;
+  let rec;try{rec=new SR()}catch(e){status.textContent='Could not prepare the microphone. Check browser support and try again.';return}
+  k9Recognition=rec;k9RecognitionTargetId=id;rec.lang='en-US';rec.continuous=false;rec.interimResults=true;rec.maxAlternatives=3;
+  status.textContent='Listening for this field…';let finalText='',errorText='';
   rec.onresult=e=>{
-   if(session!==k9RecognitionSession)return;
+   if(session!==k9RecognitionSession||k9Recognition!==rec)return;
    let interim='';
-   for(let i=e.resultIndex;i<e.results.length;i++){
-    const item=e.results[i];
-    if(item.isFinal){finalText+=item[0].transcript;if(item[0].confidence&&item[0].confidence<.72)status.textContent='Low-confidence recognition. Check the spelling carefully.'}
-    else interim+=item[0].transcript;
-   }
+   for(let i=e.resultIndex;i<e.results.length;i++){const item=e.results[i];if(item.isFinal){finalText+=item[0].transcript;if(item[0].confidence&&item[0].confidence<.72)errorText='Recognition confidence is low. Check the spelling.'}else interim+=item[0].transcript}
    if(interim)status.textContent='Hearing: '+interim;
   };
-  rec.onerror=e=>{if(session===k9RecognitionSession)status.textContent='Voice input stopped ('+e.error+'). Tap the field again to retry, or type the correction.'};
-  rec.onend=()=>{
-   if(session!==k9RecognitionSession)return;
-   if(finalText.trim()){
-    const value=normalizeSpokenSpelling(finalText);target.value=value;
-    target.dispatchEvent(new Event('input',{bubbles:true}));target.dispatchEvent(new Event('change',{bubbles:true}));
-    status.textContent='Updated field to “'+value+'”. Tap this field again whenever you need another correction.';
-   }else if(status.textContent==='Listening…'||status.textContent.startsWith('Hearing:'))status.textContent='No clear words were captured. Tap the field again to try another correction.';
-   if(k9Recognition===rec)k9Recognition=null;
+  rec.onerror=e=>{
+   if(session!==k9RecognitionSession||k9Recognition!==rec)return;
+   const messages={'not-allowed':'Microphone permission was denied. Allow access in browser settings or type the name.','service-not-allowed':'Speech recognition service is unavailable. Type the name instead.','no-speech':'No speech was detected. Tap the field to try again.','audio-capture':'No microphone was detected. Check your device microphone.','network':'Speech recognition connection failed. Check your connection.'};
+   errorText=messages[e.error]||('Voice input stopped ('+e.error+'). Retry or type instead.');
   };
-  try{rec.start()}catch(e){if(session===k9RecognitionSession){status.textContent='Could not start voice input. Check microphone permission, then tap the field again.';if(k9Recognition===rec)k9Recognition=null}}
+  rec.onend=()=>{
+   if(session!==k9RecognitionSession||k9Recognition!==rec)return;
+   if(finalText.trim()){const value=normalizeSpokenSpelling(finalText);target.value=value;target.dispatchEvent(new Event('input',{bubbles:true}));target.dispatchEvent(new Event('change',{bubbles:true}));status.textContent=(errorText||'Voice entry captured.')+' Review the text before saving.'}
+   else status.textContent=errorText||'Microphone is idle. No clear speech was captured; tap the field to try again.';
+   k9Recognition=null;k9RecognitionTargetId=null;
+  };
+  try{rec.start()}catch(e){if(session===k9RecognitionSession){k9Recognition=null;k9RecognitionTargetId=null;status.textContent='Could not start listening. Check microphone permission and try again.'}}
  };
  if(previous){
-  let released=false;
-  const release=()=>{if(released)return;released=true;startNew()};
+  const release=()=>{if(released)return;released=true;if(session===k9RecognitionSession)startNew()};
   previous.onend=release;
-  try{if(typeof previous.abort==='function')previous.abort();else previous.stop()}catch(e){release()}
-  // Some mobile browsers fail to dispatch onend after abort/stop; do not leave
-  // the correction tap stranded waiting forever.
-  setTimeout(release,500);
+  try{previous.stop()}catch(e){try{previous.abort()}catch(ignore){}release()}
+  setTimeout(release,1200);
  }else startNew();
 }
 async function uploadK9Photo(file,uid,dogId,key,session,cfg){
