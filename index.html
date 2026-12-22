@@ -153,6 +153,18 @@ footer{border-color:#424a53}
 @media(max-width:760px){.certificate-sheet{padding:23px 18px}.certificate-grid{grid-template-columns:1fr 1fr}.certificate-grid>div:nth-child(4n){border-right:1px solid #d3d9de}.certificate-grid>div:nth-child(2n){border-right:0}.certificate-grid>div:nth-last-child(-n+4){border-bottom:1px solid #d3d9de}.certificate-grid>div:nth-last-child(-n+2){border-bottom:0}.pedigree-tree{grid-auto-columns:minmax(118px,1fr);overflow-x:auto}.hybrid-bottom{grid-template-columns:1fr 1fr}.hybrid-bottom .certificate-foot{grid-column:1/-1;grid-row:2;text-align:center}.hybrid-verify{text-align:right}}
 @media print{@page{size:landscape;margin:.25in}.certificate-sheet{width:100%;padding:20px 24px;min-height:0;box-shadow:none;break-inside:avoid}.certificate-sheet:after{font-size:150px}.certificate-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.certificate-grid>div{min-height:42px}.pedigree-tree{grid-auto-columns:minmax(0,1fr);overflow:visible}.pedigree-node{font-size:7px;min-height:25px;padding:3px 2px}.certificate-head{padding:8px 0 5px}.certificate-head h2{font-size:23px}.certificate-lineage{margin-top:9px}.hybrid-bottom{margin-top:8px;padding-top:7px}}
 
+
+/* Traditional aligned pedigree chart: one dog, two parents, four grandparents, then 8/16 ancestors */
+.pedigree-tree{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(155px,1fr);gap:10px;align-items:stretch;overflow-x:auto;padding:12px 0;min-width:0}
+.pedigree-generation{display:grid;grid-template-rows:26px minmax(0,1fr);gap:7px;min-width:0}
+.pedigree-generation>strong{font:700 9px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#59636e;text-align:center;align-self:center}
+.pedigree-generation-nodes{display:grid;min-height:500px;gap:5px;grid-auto-flow:row}
+.pedigree-generation-nodes .pedigree-node{min-height:0;height:100%;padding:5px 7px;font-size:10px;line-height:1.25}
+.sample-pedigree{min-width:800px;min-height:470px;grid-auto-columns:minmax(145px,1fr);background:#f7f7f4;border:1px solid #7b8792;border-radius:8px;padding:12px;color:#18212a}
+.sample-pedigree .pedigree-generation-nodes{min-height:390px}
+@media print{.pedigree-tree{overflow:visible;grid-auto-columns:minmax(0,1fr);gap:5px}.pedigree-generation-nodes{min-height:390px}.pedigree-generation-nodes .pedigree-node{font-size:7px;padding:3px}.certificate-sheet.template-extended .pedigree-generation-nodes{min-height:560px}}
+@media(max-width:700px){.pedigree-tree{grid-auto-columns:minmax(145px,1fr)}.pedigree-generation-nodes{min-height:420px}}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -254,8 +266,36 @@ function startPedigreeDictation(){const SR=window.SpeechRecognition||window.webk
 function appendCaptureNotes(){const n=document.getElementById('pedigreeCaptureNotes').value.trim();if(!n){alert('Enter or dictate pedigree notes first.');return}const box=document.getElementById('dogNotes');box.value+=(box.value?'\\n\\n':'')+n;box.scrollIntoView({behavior:'smooth',block:'center'});alert('Notes added. Review them before saving.')}
 function prefillCertificate(){const pairs=[['printDogName','dogName'],['printBreed','dogBreed'],['printSex','dogSex'],['printDob','dogDob'],['printSire','dogSire'],['printDam','dogDam'],['printKennel','dogKennel'],['printReg','dogReg']];pairs.forEach(([p,d])=>{const a=document.getElementById(p),b=document.getElementById(d);if(a&&b&&!a.value)a.value=b.value});buildCertificate()}
 function setCertificateTemplate(name){const sheet=document.getElementById('certificatePreview');sheet.className='certificate-sheet template-'+(['classic','professional','premium','extended'].includes(name)?name:'professional');buildCertificate()}
-function buildCertificate(){const map={certName:'printDogName',certBreed:'printBreed',certSex:'printSex',certDob:'printDob',certSire:'printSire',certDam:'printDam',certKennel:'printKennel',certReg:'printReg'};Object.entries(map).forEach(([out,src])=>document.getElementById(out).textContent=document.getElementById(src).value.trim()||'Not provided');document.getElementById('certNameHero').textContent=document.getElementById('printDogName').value.trim()||'YOUR DOG’S NAME';const raw=window.k9ImportedPedigree||{};const pedigree=raw.pedigree||{};const ancestors=Array.isArray(raw.ancestors)?raw.ancestors:[];const max=document.getElementById('printTemplate').value==='extended'?8:5;const paths=[''];const labels=['Primary dog','Sire','Dam'];let html='';for(let gen=0;gen<max;gen++){const count=Math.pow(2,gen);let nodes='';for(let i=0;i<count;i++){const path=gen===0?'':(i.toString(2).padStart(gen,'0').replace(/0/g,'s').replace(/1/g,'d'));let name='';if(gen===0)name=document.getElementById('printDogName').value.trim();else if(gen===1)name=document.getElementById(i===0?'printSire':'printDam').value.trim();else{name=pedigree[path]||pedigree[path.replace(/s/g,'sire_').replace(/d/g,'dam_')]||'';const match=ancestors.find(a=>a.slot===path||a.slot===path.replace(/s/g,'sire_').replace(/d/g,'dam_'));if(!name&&match)name=match.name;}nodes+='<div class="pedigree-node'+(name?'':' missing')+'">'+esc(name||'Not recorded')+'</div>'}html+='<div class="pedigree-generation"><strong>Generation '+(gen+1)+'</strong>'+nodes+'</div>'}document.getElementById('certificateTree').innerHTML=html;document.getElementById('certificatePreview').className='certificate-sheet template-'+document.getElementById('printTemplate').value}
-function renderDogs(){document.getElementById('slots5').textContent=state.slots5;document.getElementById('slots10').textContent=state.slots10;document.getElementById('draftCount').textContent=state.dogs.length;let el=document.getElementById('dogList');el.innerHTML=state.dogs.length?state.dogs.map((d,i)=>`<div class="dogrow"><div class="row"><div><strong>${esc(d.name)}</strong><div class="muted small">${esc(d.breed)} · ${esc(d.sex||'Sex not entered')}</div><div class="muted small">Sire: ${esc(d.sire||'Not entered')} · Dam: ${esc(d.dam||'Not entered')}</div></div><span class="status">● Draft</span></div></div>`).join(''):'<div class="empty">No dog records saved yet.</div>'}
+function buildCertificate(){
+ const map={certName:'printDogName',certBreed:'printBreed',certSex:'printSex',certDob:'printDob',certSire:'printSire',certDam:'printDam',certKennel:'printKennel',certReg:'printReg'};
+ Object.entries(map).forEach(([out,src])=>document.getElementById(out).textContent=document.getElementById(src).value.trim()||'Not provided');
+ document.getElementById('certNameHero').textContent=document.getElementById('printDogName').value.trim()||'YOUR DOG’S NAME';
+ const raw=window.k9ImportedPedigree||{},pedigree=raw.pedigree||{},ancestors=Array.isArray(raw.ancestors)?raw.ancestors:[];
+ const max=document.getElementById('printTemplate').value==='extended'?8:5;
+ const rows=Math.pow(2,max-1),labels=['Dog','Parents','Grandparents','Great-grandparents','4th generation','5th generation','6th generation','7th generation'];
+ let html='';
+ for(let gen=0;gen<max;gen++){
+  const count=Math.pow(2,gen),span=Math.pow(2,max-gen-1);
+  let nodes='';
+  for(let i=0;i<count;i++){
+   const path=gen===0?'':i.toString(2).padStart(gen,'0').replace(/0/g,'s').replace(/1/g,'d');
+   let name='';
+   if(gen===0)name=document.getElementById('printDogName').value.trim();
+   else if(gen===1)name=document.getElementById(i===0?'printSire':'printDam').value.trim();
+   else{
+    name=pedigree[path]||pedigree[path.replace(/s/g,'sire_').replace(/d/g,'dam_')]||'';
+    const match=ancestors.find(a=>a.slot===path||a.slot===path.replace(/s/g,'sire_').replace(/d/g,'dam_'));
+    if(!name&&match)name=match.name;
+   }
+   nodes+='<div class="pedigree-node'+(name?'':' missing')+'" style="grid-row:span '+span+'">'+esc(name||'Not recorded')+'</div>';
+  }
+  html+='<div class="pedigree-generation"><strong>'+(labels[gen]||('Generation '+(gen+1)))+'</strong><div class="pedigree-generation-nodes" style="grid-template-rows:repeat('+rows+',minmax(30px,1fr))">'+nodes+'</div></div>';
+ }
+ const tree=document.getElementById('certificateTree');
+ tree.style.setProperty('--pedigree-rows',rows);
+ tree.innerHTML=html;
+ document.getElementById('certificatePreview').className='certificate-sheet template-'+document.getElementById('printTemplate').value;
+}function renderDogs(){document.getElementById('slots5').textContent=state.slots5;document.getElementById('slots10').textContent=state.slots10;document.getElementById('draftCount').textContent=state.dogs.length;let el=document.getElementById('dogList');el.innerHTML=state.dogs.length?state.dogs.map((d,i)=>`<div class="dogrow"><div class="row"><div><strong>${esc(d.name)}</strong><div class="muted small">${esc(d.breed)} · ${esc(d.sex||'Sex not entered')}</div><div class="muted small">Sire: ${esc(d.sire||'Not entered')} · Dam: ${esc(d.dam||'Not entered')}</div></div><span class="status">● Draft</span></div></div>`).join(''):'<div class="empty">No dog records saved yet.</div>'}
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function getDbConfig(){try{return JSON.parse(localStorage.getItem('k9dbconfig')||'{}')}catch(e){return {}}}
 async function saveDatabaseConfig(){
@@ -336,7 +376,22 @@ function startGoogleImport(){const q=document.getElementById('archiveSearch').va
 
 let selectedGeneration=3;
 function selectGeneration(n){selectedGeneration=n;document.querySelectorAll('.generation-choice').forEach(b=>b.classList.toggle('active',Number(b.dataset.generation)===n))}
-function previewGeneration(){const box=document.getElementById('generationPreview');const labels=['Primary dog','Parents','Grandparents','Great-grandparents','4th generation','5th generation'];let html='<div class="eyebrow">SAMPLE '+selectedGeneration+'-GENERATION VIEW</div><p class="muted small">Illustrative layout only. Your own pedigree names appear when you open a saved record.</p><div class="preview-columns">';for(let g=0;g<selectedGeneration;g++){const count=Math.pow(2,g);html+='<div class="preview-generation"><label>'+labels[g]+'</label>';for(let i=0;i<count;i++)html+='<div class="preview-node">'+(g===0?'Primary dog':g===1?(i===0?'Sire':'Dam'):'Ancestor '+(i+1))+'</div>';html+='</div>'}html+='</div>';box.innerHTML=html;box.hidden=false;box.scrollIntoView({behavior:'smooth',block:'nearest'})}
+function previewGeneration(){
+ const box=document.getElementById('generationPreview'),rows=Math.pow(2,selectedGeneration-1);
+ const labels=['Dog','Parents','Grandparents','Great-grandparents','4th generation','5th generation','6th generation','7th generation'];
+ let html='<div class="eyebrow">SAMPLE '+selectedGeneration+'-GENERATION PEDIGREE</div><p class="muted small">Traditional pedigree view: the dog, sire and dam, then each generation of ancestors in aligned columns.</p><div class="pedigree-tree sample-pedigree" style="--pedigree-rows:'+rows+'">';
+ for(let gen=0;gen<selectedGeneration;gen++){
+  const count=Math.pow(2,gen),span=Math.pow(2,selectedGeneration-gen-1);
+  html+='<div class="pedigree-generation"><strong>'+labels[gen]+'</strong><div class="pedigree-generation-nodes" style="grid-template-rows:repeat('+rows+',minmax(30px,1fr))">';
+  for(let i=0;i<count;i++){
+   const name=gen===0?'Dog of Record':gen===1?(i===0?'Sire':'Dam'):gen===2?['Paternal grandsire','Paternal granddam','Maternal grandsire','Maternal granddam'][i]:'Ancestor '+(i+1);
+   html+='<div class="pedigree-node" style="grid-row:span '+span+'">'+name+'</div>';
+  }
+  html+='</div></div>';
+ }
+ html+='</div>';
+ box.innerHTML=html;box.hidden=false;box.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
 selectGeneration(3);
 
 load();
