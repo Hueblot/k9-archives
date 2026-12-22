@@ -371,10 +371,18 @@ function maybeDictateField(id){if(pedigreeEntryMode==='voice')dictateInto(id)}
 function voiceSupport(){return window.SpeechRecognition||window.webkitSpeechRecognition||null}
 function normalizeSpokenSpelling(transcript){
  let value=String(transcript||'').trim().replace(/[.,;:]+$/,'');
- value=value.replace(/\b([A-Za-z])(?:-([A-Za-z])){2,}\b/g,match=>match.replace(/-/g,'').toUpperCase());
- const tokens=value.split(/\s+/),letters=[];
+ // Normalize clearly dictated letter sequences, whether spoken with pauses or hyphens.
+ value=value.replace(/\\b([A-Za-z](?:\\s*[- ]\\s*[A-Za-z]){2,})\\b/g,match=>match.replace(/[\\s-]/g,'').toUpperCase());
+ const tokens=value.split(/\\s+/),letters=[];
  for(let i=tokens.length-1;i>=0&&/^[A-Za-z]$/.test(tokens[i]);i--)letters.unshift(tokens[i].toUpperCase());
- if(letters.length>=3){tokens.splice(tokens.length-letters.length,letters.length,letters.join(''));value=tokens.join(' ')}
+ if(letters.length>=3){
+  // When the speaker says the word and immediately spells its correction
+  // (e.g. "Jones's Hublot H U E B L O T"), use the spelling as authoritative.
+  if(tokens.length-letters.length>0&&/^[A-Za-z][A-Za-z'’]*$/.test(tokens[tokens.length-letters.length-1])){
+   tokens.splice(tokens.length-letters.length-1,letters.length+1,letters.join(''));
+  }else tokens.splice(tokens.length-letters.length,letters.length,letters.join(''));
+  value=tokens.join(' ');
+ }
  return value.trim();
 }
 function dictateInto(id){
@@ -382,13 +390,45 @@ function dictateInto(id){
  if(!target||!status)return;
  if(!SR){status.textContent='Speech recognition is not available in this browser. Use your phone keyboard microphone, or switch to Manual Entry.';return}
  const session=++k9RecognitionSession;
- if(k9Recognition){try{k9Recognition.stop()}catch(e){}k9Recognition=null}
- const rec=new SR();k9Recognition=rec;rec.lang='en-US';rec.continuous=false;rec.interimResults=true;rec.maxAlternatives=5;
- status.textContent='Listening…';let finalText='';
- rec.onresult=e=>{if(session!==k9RecognitionSession)return;let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const item=e.results[i];if(item.isFinal){finalText+=item[0].transcript;if(item[0].confidence&&item[0].confidence<.72)status.textContent='Low-confidence recognition. Check the spelling carefully.'}else interim+=item[0].transcript}if(interim)status.textContent='Hearing: '+interim};
- rec.onerror=e=>{if(session===k9RecognitionSession)status.textContent='Voice input stopped ('+e.error+'). Tap the field to try again, or type the correction.'};
- rec.onend=()=>{if(session!==k9RecognitionSession)return;if(finalText.trim()){const value=normalizeSpokenSpelling(finalText);target.value=value;target.dispatchEvent(new Event('input',{bubbles:true}));target.dispatchEvent(new Event('change',{bubbles:true}));status.textContent='Updated field to “'+value+'”. Tap this field again to replace it with another correction, or type manually.'}else if(status.textContent==='Listening…'||status.textContent.startsWith('Hearing:'))status.textContent='No clear words were captured. Tap the field to try again.';if(k9Recognition===rec)k9Recognition=null};
- try{rec.start()}catch(e){if(session===k9RecognitionSession){status.textContent='Could not start voice input. Check microphone permission.';k9Recognition=null}}
+ const previous=k9Recognition;
+ k9Recognition=null;
+ let started=false;
+ const startNew=()=>{
+  if(started||session!==k9RecognitionSession)return;
+  started=true;
+  const rec=new SR();k9Recognition=rec;rec.lang='en-US';rec.continuous=false;rec.interimResults=true;rec.maxAlternatives=5;
+  status.textContent='Listening…';let finalText='';
+  rec.onresult=e=>{
+   if(session!==k9RecognitionSession)return;
+   let interim='';
+   for(let i=e.resultIndex;i<e.results.length;i++){
+    const item=e.results[i];
+    if(item.isFinal){finalText+=item[0].transcript;if(item[0].confidence&&item[0].confidence<.72)status.textContent='Low-confidence recognition. Check the spelling carefully.'}
+    else interim+=item[0].transcript;
+   }
+   if(interim)status.textContent='Hearing: '+interim;
+  };
+  rec.onerror=e=>{if(session===k9RecognitionSession)status.textContent='Voice input stopped ('+e.error+'). Tap the field again to retry, or type the correction.'};
+  rec.onend=()=>{
+   if(session!==k9RecognitionSession)return;
+   if(finalText.trim()){
+    const value=normalizeSpokenSpelling(finalText);target.value=value;
+    target.dispatchEvent(new Event('input',{bubbles:true}));target.dispatchEvent(new Event('change',{bubbles:true}));
+    status.textContent='Updated field to “'+value+'”. Tap this field again whenever you need another correction.';
+   }else if(status.textContent==='Listening…'||status.textContent.startsWith('Hearing:'))status.textContent='No clear words were captured. Tap the field again to try another correction.';
+   if(k9Recognition===rec)k9Recognition=null;
+  };
+  try{rec.start()}catch(e){if(session===k9RecognitionSession){status.textContent='Could not start voice input. Check microphone permission, then tap the field again.';if(k9Recognition===rec)k9Recognition=null}}
+ };
+ if(previous){
+  let released=false;
+  const release=()=>{if(released)return;released=true;startNew()};
+  previous.onend=release;
+  try{if(typeof previous.abort==='function')previous.abort();else previous.stop()}catch(e){release()}
+  // Some mobile browsers fail to dispatch onend after abort/stop; do not leave
+  // the correction tap stranded waiting forever.
+  setTimeout(release,500);
+ }else startNew();
 }
 async function saveDog(){
  const name=document.getElementById('dogName').value.trim(),breed=document.getElementById('dogBreed').value.trim();
