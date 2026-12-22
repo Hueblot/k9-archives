@@ -540,25 +540,7 @@ function searchWorldwide(fromArchive=false,mode='web'){
  panel.innerHTML='<div class="eyebrow">K9 ARCHIVES · WORLDWIDE RESEARCH</div><h3 style="margin:6px 0">Research: '+safeQ+'</h3><p class="muted small">Search public sources for additional information. External search results are research references only; K9 Archives does not automatically import or verify outside records.</p><div class="field" style="max-width:460px"><label for="worldBreedFilter">OPTIONAL BREED FILTER</label><input id="worldBreedFilter" placeholder="Add breed to narrow the search"></div><div class="row" style="justify-content:flex-start;flex-wrap:wrap;margin-top:12px"><button class="btn" type="button" onclick="openWorldSearch(&quot;web&quot;)">Search exact dog name</button><button class="btn secondary" type="button" onclick="openWorldSearch(&quot;pedigree&quot;)">Find pedigree records</button><button class="btn dark" type="button" onclick="openWorldSearch(&quot;kennel&quot;)">Find kennel / breeder</button><button class="btn dark" type="button" onclick="openWorldSearch(&quot;images&quot;)">Search images</button></div>';
 }
 
-let selectedGeneration=3;
-function selectGeneration(n){selectedGeneration=n;document.querySelectorAll('.generation-choice').forEach(b=>b.classList.toggle('active',Number(b.dataset.generation)===n))}
-function previewGeneration(){
- const box=document.getElementById('generationPreview'),rows=Math.pow(2,selectedGeneration-1);
- const labels=['Dog','Parents','Grandparents','Great-grandparents','4th generation','5th generation','6th generation','7th generation'];
- let html='<div class="eyebrow">SAMPLE '+selectedGeneration+'-GENERATION PEDIGREE</div><p class="muted small">Traditional pedigree view: the dog, sire and dam, then each generation of ancestors in aligned columns.</p><div class="pedigree-tree sample-pedigree" style="--pedigree-rows:'+rows+'">';
- for(let gen=0;gen<selectedGeneration;gen++){
-  const count=Math.pow(2,gen),span=Math.pow(2,selectedGeneration-gen-1);
-  html+='<div class="pedigree-generation"><strong>'+labels[gen]+'</strong><div class="pedigree-generation-nodes" style="grid-template-rows:repeat('+rows+',minmax(30px,1fr))">';
-  for(let i=0;i<count;i++){
-   const name=gen===0?'Dog of Record':gen===1?(i===0?'Sire':'Dam'):gen===2?['Paternal grandsire','Paternal granddam','Maternal grandsire','Maternal granddam'][i]:'Ancestor '+(i+1);
-   html+='<div class="pedigree-node" style="grid-row:span '+span+'">'+name+'</div>';
-  }
-  html+='</div></div>';
- }
- html+='</div>';
- box.innerHTML=html;box.hidden=false;box.scrollIntoView({behavior:'smooth',block:'nearest'});
-}
-selectGeneration(3);
+
 
 load();
 const cfgOnStart=getDbConfig();if(cfgOnStart.url&&cfgOnStart.key)initAccount();else{const nav=document.getElementById('adminNav');if(nav)nav.hidden=true;}
