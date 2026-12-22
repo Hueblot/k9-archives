@@ -290,6 +290,16 @@ footer{border-top-color:rgba(88,184,242,.25)}
 .pedigree-print-frame .pedigree-node{break-inside:avoid}
 @media(max-width:600px){.pedigree-generation.g3{grid-template-columns:repeat(2,minmax(0,1fr))}.pedigree-node{min-height:64px}.pedigree-heritage{padding:13px}.pedigree-heritage:before{inset:6px}}
 
+
+/* K9 Archives — restrained lime accent; preserve the existing dark steel identity */
+:root{--k9-lime:#b7f34a}
+nav button.active{box-shadow:inset 0 -2px 0 var(--k9-lime)}
+input:focus,select:focus,textarea:focus{border-color:rgba(183,243,74,.62);box-shadow:0 0 0 3px rgba(183,243,74,.09)}
+.tile:hover,.tool-card:hover,.workspace-record:hover{border-color:rgba(183,243,74,.28)}
+.step.on,.generation-choice.active{border-color:rgba(183,243,74,.52);color:#d8edb7;background:rgba(183,243,74,.055)}
+.workspace-tab.active{box-shadow:inset 0 0 0 1px rgba(183,243,74,.24);color:#d8edb7}
+.status{color:#c4e99a}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
