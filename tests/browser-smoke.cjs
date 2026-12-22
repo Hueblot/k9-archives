@@ -118,6 +118,7 @@ const assert = require('node:assert/strict');
     assert.equal(await page.locator('#detailDogTitle').textContent(), 'Pedigree Smoke Test');
     assert.equal(await page.locator('.pedigree-heritage').count(), 1, 'Every opened dog record should show the natural pedigree library template.');
     assert.match(await page.locator('.pedigree-heritage').innerText(), /K9 ARCHIVES · PEDIGREE LIBRARY/);
+    await page.locator('#detailDogContent details.pedigree-editor > summary').click();
     assert.equal(await page.locator('.pedigree-heritage-actions').getByRole('button', { name: 'Print pedigree' }).count(), 1, 'The on-screen pedigree should offer a matching framed print view.');
     await page.evaluate(() => {
       window.__k9PrintHtml = '';
