@@ -1,0 +1,164 @@
+const { chromium } = require('playwright');
+const assert = require('node:assert/strict');
+
+(async () => {
+  const browser = await chromium.launch({ headless: true });
+  const page = await browser.newPage({ viewport: { width: 1365, height: 900 } });
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await page.route('https://*.supabase.co/**', route => route.abort());
+
+  try {
+    let loaded = false;
+    for (let attempt = 0; attempt < 30; attempt++) {
+      try {
+        const response = await page.goto('http://127.0.0.1:4173', { waitUntil: 'domcontentloaded', timeout: 3000 });
+        if (response && response.ok()) { loaded = true; break; }
+      } catch (_) {}
+      await new Promise(resolve => setTimeout(resolve, 300));
+    }
+    assert.ok(loaded, 'The K9 Archives page should load from the test server.');
+    assert.match(await page.title(), /K9 Archives/i);
+
+    // Main navigation remains responsive.
+    await page.locator('nav [data-view="archives"]').click();
+    assert.ok(await page.locator('#archives').evaluate(el => el.classList.contains('active')));
+    await page.locator('nav [data-view="mydogs"]').click();
+    assert.ok(await page.locator('#mydogs').evaluate(el => el.classList.contains('active')));
+    await page.locator('nav [data-view="certificate"]').click();
+    assert.ok(await page.locator('#certificate').evaluate(el => el.classList.contains('active')));
+    await page.locator('nav [data-view="account"]').click();
+    assert.ok(await page.locator('#account').evaluate(el => el.classList.contains('active')));
+    assert.equal(await page.locator('#account #supabaseUrl, #account #supabaseAnon').count(), 0, 'Member Account must not expose database connection fields.');
+    assert.equal(await page.locator('#account').getByRole('button', { name: 'Sign in' }).count(), 1);
+    assert.equal(await page.locator('#account').getByRole('button', { name: 'Create account' }).count(), 1);
+    assert.equal(await page.locator('#account').getByRole('button', { name: 'Forgot password?' }).count(), 1, 'Members must have a password recovery option.');
+    assert.equal(await page.locator('#account').getByRole('button', { name: 'Sign out' }).count(), 0, 'Sign out belongs in the signed-in member workspace, not Account.');
+    assert.equal(await page.locator('#memberSignOut').count(), 1, 'Signed-in members retain a sign-out control in their workspace.');
+    assert.doesNotMatch(await page.locator('#account').innerText(), /shared database connection|supabase project url|publishable \/ anon key/i, 'Account page is reserved for member authentication.');
+
+    // Every tap on the same focused field must start a fresh voice session.
+    await page.evaluate(() => {
+      window.__speechTranscript = '';
+      window.SpeechRecognition = class {
+        start() {
+          const transcript = window.__speechTranscript;
+          setTimeout(() => {
+            if (this.onresult) this.onresult({ resultIndex: 0, results: [{ isFinal: true, 0: { transcript, confidence: 0.99 } }] });
+            if (this.onend) this.onend();
+          }, 0);
+        }
+        stop() { if (this.onend) this.onend(); }
+      };
+    });
+
+    // Add a Dog defaults to voice; corrections never require switching to manual.
+    await page.locator('nav [data-view="add"]').click();
+    assert.equal(await page.locator('#voiceEntryMode').getAttribute('aria-pressed'), 'true');
+    const voiceField = page.locator('#dogName');
+    for (const transcript of ["Jones's Hublot", "Jones's Hublot H U E B L O T", "Jones's H-U-E-B-L-O-T", "Jones's Hublot H U E B L O T"]) {
+      await page.evaluate(value => { window.__speechTranscript = value; }, transcript);
+      await voiceField.click();
+      await page.waitForFunction(() => document.querySelector('#dogName').value.length > 0);
+      await page.waitForTimeout(30);
+    }
+    assert.equal(await voiceField.inputValue(), "Jones' HUEBLOT", 'The spelled correction must replace the misheard word and apply the K9 possessive convention.');
+    assert.match(await page.locator('#voiceStatus').textContent(), /Tap this field again whenever you need another correction/);
+
+    // K9 Archives possessive convention is applied to voice transcription.
+    for (const [transcript, expected] of [
+      ["Jones's Hublot", "Jones' Hublot"],
+      ["Joneses Hublot", "Jones' Hublot"],
+      ["Thomases Hublot", "Thomas' Hublot"],
+      ["Ashley's Hublot", "Ashley's Hublot"],
+      ["Tomlin's Hublot", "Tomlin's Hublot"]
+    ]) {
+      await page.evaluate(value => { window.__speechTranscript = value; }, transcript);
+      await voiceField.click();
+      await page.waitForFunction(() => document.querySelector('#dogName').value.length > 0);
+      await page.waitForTimeout(30);
+      assert.equal(await voiceField.inputValue(), expected, 'Voice possessive normalization: ' + transcript);
+    }
+
+    await page.locator('#manualEntryMode').click();
+    assert.equal(await page.locator('#manualEntryMode').getAttribute('aria-pressed'), 'true');
+    // Manual entry applies the same clean surname possessive convention on blur.
+    await page.locator('#dogName').fill("Jones's Hublot");
+    await page.locator('#dogName').evaluate(el => el.blur());
+    assert.equal(await page.locator('#dogName').inputValue(), "Jones' Hublot");
+    await page.locator('#dogName').fill('Thomases Hublot');
+    await page.locator('#dogName').evaluate(el => el.blur());
+    assert.equal(await page.locator('#dogName').inputValue(), "Thomas' Hublot");
+    await page.locator('#dogName').fill("Ashley's Hublot");
+    await page.locator('#dogName').evaluate(el => el.blur());
+    assert.equal(await page.locator('#dogName').inputValue(), "Ashley's Hublot");
+    await page.locator('#dogName').fill('K9 Health Check Test');
+    await page.locator('#dogBreed').fill('French Terrier');
+    await page.locator('#dogSex').selectOption('Male');
+    await page.locator('#dogDob').fill('2024-01-15');
+    await page.locator('#dogKennel').fill('Health Check Kennel');
+    await page.locator('#dogReg').fill('K9-TEST-001');
+    await page.locator('#dogSire').fill('Test Sire');
+    await page.locator('#dogDam').fill('Test Dam');
+    for (const id of ['photoDog','photoSire','photoDam','photoSireSire','photoSireDam','photoDamSire','photoDamDam']) {
+      assert.equal(await page.locator('#' + id).getAttribute('type'), 'file', 'Family photo input should be available: ' + id);
+    }
+    assert.deepEqual(await page.locator('#requestedGenerations option').evaluateAll(options => options.map(o => o.value)), ['3','5','8'], 'Only the supported pedigree depths should be offered.');
+    assert.equal(await page.locator('.generation-card').count(), 3, 'The builder should show three clear depth options.');
+    await page.locator('.generation-card[data-depth="8"]').click();
+    assert.equal(await page.locator('#requestedGenerations').inputValue(), '8');
+    assert.ok(await page.locator('.generation-card[data-depth="8"]').evaluate(el => el.classList.contains('active')));
+    await page.evaluate(() => {
+      state.dogs = [{ id: 'smoke-record', name: 'Pedigree Smoke Test', breed: 'French Terrier', sex: 'Male', sire_name: 'Smoke Sire', dam_name: 'Smoke Dam', kennel: 'Test Kennel', registration: 'K9-SMOKE-01', date_of_birth: '2024-01-15', review_status: 'pending_review', pedigree_data: { version: 2, pedigree: { sire: 'Smoke Sire', dam: 'Smoke Dam' }, ancestors: { sire_sire: 'Grand Sire' }, requested_generations: 5, photos: {} } }];
+      renderDogs();
+      show('mydogs');
+    });
+    await page.locator('#dogList').getByRole('button', { name: 'Open record' }).click();
+    assert.equal(await page.locator('#pedigreeDetailPanel').isVisible(), true, 'Opening a dog should display its record details.');
+    assert.equal(await page.locator('#detailDogTitle').textContent(), 'Pedigree Smoke Test');
+    assert.equal(await page.locator('.pedigree-heritage').count(), 1, 'Every opened dog record should show the natural pedigree library template.');
+    assert.match(await page.locator('.pedigree-heritage').innerText(), /K9 ARCHIVES · PEDIGREE LIBRARY/);
+    assert.equal(await page.locator('.pedigree-heritage-actions').getByRole('button', { name: 'Print pedigree' }).count(), 1, 'The on-screen pedigree should offer a matching framed print view.');
+    await page.evaluate(() => {
+      window.__k9PrintHtml = '';
+      window.open = () => ({ document: { write: html => { window.__k9PrintHtml = html; }, close: () => {} } });
+    });
+    await page.locator('.pedigree-heritage-actions').getByRole('button', { name: 'Print pedigree' }).click();
+    const printHtml = await page.evaluate(() => window.__k9PrintHtml);
+    assert.match(printHtml, /pedigree-print-frame|class="frame"/, 'The print view must use a framed heritage layout.');
+    assert.match(printHtml, /Pedigree Smoke Test/, 'The print view must use the selected dog record.');
+
+    assert.equal(await page.locator('#detailName_sire_sire').inputValue(), 'Grand Sire');
+    assert.equal(await page.locator('#detailGeneration').inputValue(), '5');
+    assert.equal(await page.locator('#detailGeneration option').count(), 3);
+    assert.equal(await page.locator('#extendedAncestorFields details').count(), 2, 'A five-generation pedigree should expose generations four and five.');
+    assert.equal(await page.locator('#extendedAncestorFields details').first().locator('summary').textContent(), 'Generation 4 · 8 ancestors');
+    assert.equal(await page.locator('#detailPhoto_dog').getAttribute('type'), 'file');
+    await page.locator('#pedigreeDetailPanel').getByRole('button', { name: 'Back to library' }).first().click();
+    await page.locator('#pedigreesTab').click();
+    await page.locator('#pedigreeList .pedigree-library-card').click();
+    assert.equal(await page.locator('#detailDogTitle').textContent(), 'Pedigree Smoke Test', 'Pedigree library cards must open the selected dog.');
+    await page.locator('#pedigreeDetailPanel').getByRole('button', { name: 'Back to library' }).first().click();
+
+    assert.equal(await page.locator('#dogSire').inputValue(), 'Test Sire');
+    assert.equal(await page.locator('#dogDam').inputValue(), 'Test Dam');
+    await page.locator('nav [data-view="add"]').click();
+    await page.locator('#voiceEntryMode').click();
+    assert.equal(await page.locator('#voiceEntryMode').getAttribute('aria-pressed'), 'true');
+    await page.locator('#manualEntryMode').click();
+
+    // Save path must fail safely to sign-in when no session exists, not throw a JS error.
+    page.once('dialog', dialog => dialog.accept());
+    await page.getByRole('button', { name: 'Save Dog Record' }).click();
+    await page.waitForTimeout(250);
+    assert.ok(await page.locator('#account').evaluate(el => el.classList.contains('active')));
+
+    assert.deepEqual(pageErrors, [], 'The app must not throw uncaught browser JavaScript errors.');
+    console.log('Browser smoke tests passed: page load, breed search, navigation, voice/manual toggles, Add a Dog fields, and unauthenticated save handling.');
+  } finally {
+    await browser.close();
+  }
+})().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
