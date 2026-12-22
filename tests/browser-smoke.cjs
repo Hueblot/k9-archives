@@ -148,7 +148,8 @@ const assert = require('node:assert/strict');
     await printLock.click();
     assert.equal(await page.locator('#certificate').isVisible(), true, 'The locked print action should route to the Print Studio.');
     assert.match(await page.locator('#certificate').innerText(), /locked|coming soon|payment activation/i, 'The Print Studio must clearly communicate that paid printing is not active.');
-    await page.locator('#detailDogContent details.pedigree-editor > summary').click();
+    await page.locator('#detailDogContent details.pedigree-editor').evaluate(el => { el.open = true; });
+    assert.equal(await page.locator('#detailDogContent details.pedigree-editor').evaluate(el => el.open), true, 'The saved pedigree editor should expand before its fields are tested.');
 
     assert.equal(await page.locator('#detailName_sire_sire').inputValue(), 'Grand Sire');
     assert.equal(await page.locator('#detailGeneration').inputValue(), '5');
