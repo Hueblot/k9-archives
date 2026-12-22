@@ -36,6 +36,10 @@ const assert = require('node:assert/strict');
     assert.ok(await page.locator('#certificate').evaluate(el => el.classList.contains('active')));
     await page.locator('nav [data-view="account"]').click();
     assert.ok(await page.locator('#account').evaluate(el => el.classList.contains('active')));
+    assert.equal(await page.locator('#account #supabaseUrl, #account #supabaseAnon').count(), 0, 'Member Account must not expose database connection fields.');
+    assert.equal(await page.locator('#account').getByRole('button', { name: 'Sign in' }).count(), 1);
+    assert.equal(await page.locator('#account').getByRole('button', { name: 'Create account' }).count(), 1);
+    assert.doesNotMatch(await page.locator('#account').innerText(), /shared database connection|supabase project url|publishable \/ anon key/i, 'Account page is reserved for member authentication.');
 
     // Every tap on the same focused field must start a fresh voice session.
     await page.evaluate(() => {
