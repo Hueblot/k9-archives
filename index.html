@@ -476,22 +476,24 @@ async function deleteAdminRecord(id){
 }
 
 async function saveDatabaseConfig(){
- const rawUrl=document.getElementById('supabaseUrl').value.trim();
- const url=rawUrl.replace(/\/+$/,'');
- const key=document.getElementById('supabaseAnon').value.trim();
- const status=document.getElementById('dbStatus');
- let parsed;
- try{parsed=new URL(url)}catch(e){status.textContent='Enter a valid Supabase Project URL.';return}
+ const rawUrl=document.getElementById('supabaseUrl').value.trim(),url=rawUrl.replace(/\\/+$/,''),key=document.getElementById('supabaseAnon').value.trim(),status=document.getElementById('dbStatus');
+ let parsed;try{parsed=new URL(url)}catch(e){status.textContent='Enter a valid Supabase Project URL.';return}
  if(parsed.protocol!=='https:'||!parsed.hostname.endsWith('.supabase.co')||!key){status.textContent='Enter the HTTPS Supabase Project URL and public publishable/anon key.';return}
  localStorage.setItem('k9dbconfig',JSON.stringify({url,key}));
- status.textContent='Saved. Testing database access…';
+ status.textContent='Saved. Checking the dog table and member-ownership schema…';
+ const headers={apikey:key,Authorization:'Bearer '+key};
  try{
-  const res=await fetch(url+'/rest/v1/dogs?select=id&limit=1',{headers:{apikey:key,Authorization:'Bearer '+key}});
-  const body=await res.text();
-  if(!res.ok){status.textContent='Supabase HTTP '+res.status+': '+body.slice(0,700);return}
-  status.textContent='Connection successful. Now sign in to access your private dog records.';
- }catch(e){status.textContent='Connection failed: '+(e.message||'Network or CORS error')+'. Check the Project URL, key, and network.'}
+  const core=await fetch(url+'/rest/v1/dogs?select=id,owner_id&limit=1',{headers});
+  const coreBody=await core.text();
+  if(!core.ok){status.textContent='DATABASE SCHEMA CHECK FAILED — the dog table or member-ownership column is missing. Confirm migrations 001 and 002 were run in order. Supabase returned HTTP '+core.status+': '+coreBody.slice(0,450);return}
+  status.textContent='Dog table and member ownership are available. Checking administrator authorization…';
+  const admin=await fetch(url+'/rest/v1/rpc/is_k9_admin',{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:'{}'});
+  const adminBody=await admin.text();
+  if(!admin.ok){status.textContent='MEMBER DATABASE IS REACHABLE, BUT ADMIN CHECK FAILED — migration 003 may be missing or its function permissions may need refreshing. Supabase returned HTTP '+admin.status+': '+adminBody.slice(0,450);return}
+  status.textContent='CONNECTION HEALTHY — dog records, member ownership, and administrator authorization checks are responding. Sign in to access your private records.';
+ }catch(e){status.textContent='Connection failed: '+(e.message||'Network or CORS error')+'. Check the Project URL, public key, and network.'}
 }
+
 const breedNames="Affenpinscher|Afghan Hound|Airedale Terrier|Akita|Alaskan Klee Kai|Alaskan Malamute|American Bulldog|American English Coonhound|American Eskimo Dog|American Foxhound|American Hairless Terrier|American Leopard Hound|American Pit Bull Terrier|American Staffordshire Terrier|American Water Spaniel|Anatolian Shepherd Dog|Australian Cattle Dog|Australian Kelpie|Australian Shepherd|Australian Terrier|Azawakh|Barbet|Basenji|Basset Hound|Beagle|Bearded Collie|Beauceron|Bedlington Terrier|Belgian Laekenois|Belgian Malinois|Belgian Sheepdog|Belgian Tervuren|Bergamasco Sheepdog|Berger Picard|Bernese Mountain Dog|Bichon Frise|Biewer Terrier|Black and Tan Coonhound|Black Russian Terrier|Bloodhound|Bluetick Coonhound|Boerboel|Bolognese|Border Collie|Border Terrier|Borzoi|Boston Terrier|Bouvier des Flandres|Boxer|Boykin Spaniel|Bracco Italiano|Briard|Brittany|Brussels Griffon|Bull Terrier|Bulldog|Bullmastiff|Cairn Terrier|Canaan Dog|Cane Corso|Cardigan Welsh Corgi|Carolina Bull Terrier|Carolina Dog|Catahoula Leopard Dog|Caucasian Shepherd Dog|Cavalier King Charles Spaniel|Central Asian Shepherd Dog|Cesky Terrier|Chesapeake Bay Retriever|Chihuahua|Chinese Crested|Chinese Shar-Pei|Chinook|Chow Chow|Clumber Spaniel|Cocker Spaniel|Collie|Coton de Tulear|Curly-Coated Retriever|Czechoslovakian Vlcak|Dachshund|Dalmatian|Dandie Dinmont Terrier|Danish-Swedish Farmdog|Doberman Pinscher|Dogo Argentino|Dogue de Bordeaux|Dutch Shepherd|English Cocker Spaniel|English Foxhound|English Setter|English Springer Spaniel|English Toy Spaniel|Entlebucher Mountain Dog|Estrela Mountain Dog|Eurasier|Field Spaniel|Finnish Lapphund|Finnish Spitz|Flat-Coated Retriever|French Bulldog|French Spaniel|French Terrier|German Pinscher|German Shepherd Dog|German Shorthaired Pointer|German Wirehaired Pointer|Giant Schnauzer|Glen of Imaal Terrier|Golden Retriever|Gordon Setter|Great Dane|Great Pyrenees|Greater Swiss Mountain Dog|Greyhound|Hamiltonstovare|Harrier|Havanese|Hokkaido|Hovawart|Ibizan Hound|Icelandic Sheepdog|Irish Red and White Setter|Irish Setter|Irish Terrier|Irish Water Spaniel|Irish Wolfhound|Italian Greyhound|Jack Russell Terrier|Japanese Chin|Japanese Spitz|Kai Ken|Karelian Bear Dog|Keeshond|Kerry Blue Terrier|Komondor|Korean Jindo Dog|Kromfohrlander|Kuvasz|Labrador Retriever|Lagotto Romagnolo|Lakeland Terrier|Lancashire Heeler|Leonberger|Lhasa Apso|Lowchen|Maltese|Manchester Terrier|Mastiff|Miniature American Shepherd|Miniature Bull Terrier|Miniature Pinscher|Miniature Schnauzer|Mountain Cur|Mudi|Neapolitan Mastiff|Nederlandse Kooikerhondje|Newfoundland|Norfolk Terrier|Norrbottenspets|Norwegian Buhund|Norwegian Elkhound|Norwegian Lundehund|Norwich Terrier|Nova Scotia Duck Tolling Retriever|Old English Sheepdog|Otterhound|Papillon|Parson Russell Terrier|Pekingese|Pembroke Welsh Corgi|Perro de Presa Canario|Petit Basset Griffon Vendeen|Pharaoh Hound|Plott Hound|Pointer|Polish Lowland Sheepdog|Pomeranian|Poodle|Portuguese Podengo|Portuguese Water Dog|Pug|Puli|Pumi|Pyrenean Mastiff|Rat Terrier|Redbone Coonhound|Rhodesian Ridgeback|Rottly|Rottweiler|Russell Terrier|Russian Toy|Saint Bernard|Saluki|Samoyed|Schapendoes|Schipperke|Scottish Deerhound|Scottish Terrier|Sealyham Terrier|Shetland Sheepdog|Shiba Inu|Shih Tzu|Shikoku|Siberian Husky|Silky Terrier|Skye Terrier|Sloughi|Small Munsterlander|Soft Coated Wheaten Terrier|Spanish Water Dog|Spinone Italiano|Staffordshire Bull Terrier|Standard Schnauzer|Sussex Spaniel|Swedish Vallhund|Taiwan Dog|Tibetan Mastiff|Tibetan Spaniel|Tibetan Terrier|Tosa|Toy Fox Terrier|Treeing Tennessee Brindle|Treeing Walker Coonhound|Vizsla|Volpino Italiano|Weimaraner|Welsh Springer Spaniel|Welsh Terrier|West Highland White Terrier|Whippet|Wirehaired Pointing Griffon|Wirehaired Vizsla|Xoloitzcuintli|Yakutian Laika|Yorkshire Terrier".split("|").sort((a,b)=>a.localeCompare(b));
 let activeBreedLetter="ALL";
 function toggleBreedRollodex(e){if(e)e.stopPropagation();openBreedRollodex()}
