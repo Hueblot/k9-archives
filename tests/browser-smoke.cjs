@@ -104,7 +104,14 @@ const assert = require('node:assert/strict');
       assert.equal(await page.locator('#' + id).getAttribute('type'), 'file', 'Family photo input should be available: ' + id);
     }
     assert.deepEqual(await page.locator('#requestedGenerations option').evaluateAll(options => options.map(o => o.value)), ['3','5','8'], 'Only the supported pedigree depths should be offered.');
-    assert.equal(await page.locator('.generation-card').count(), 3, 'The builder should show three clear depth options.');
+    assert.equal(await page.locator('.generation-card').count(), 7, 'The page should show four credit packages and three pedigree depths.');
+    const packagePanel = page.locator('.credit-packages');
+    assert.match(await packagePanel.innerText(), /1 Credit[\\s\\S]*\\$1\\.00/);
+    assert.match(await packagePanel.innerText(), /5 Credits[\\s\\S]*\\$4\\.00/);
+    assert.match(await packagePanel.innerText(), /10 Credits[\\s\\S]*\\$8\\.00/);
+    assert.match(await packagePanel.innerText(), /20 Credits[\\s\\S]*\\$16\\.00/);
+    assert.match(await packagePanel.innerText(), /Save \\$4/);
+    assert.match(await page.locator('.generation-builder').innerText(), /3 Generations[\\s\\S]*1 Credit[\\s\\S]*5 Generations[\\s\\S]*2 Credits[\\s\\S]*8 Generations[\\s\\S]*3 Credits/);
     await page.locator('.generation-card[data-depth="8"]').click();
     assert.equal(await page.locator('#requestedGenerations').inputValue(), '8');
     assert.ok(await page.locator('.generation-card[data-depth="8"]').evaluate(el => el.classList.contains('active')));
