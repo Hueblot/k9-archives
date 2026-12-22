@@ -575,7 +575,7 @@ async function saveDog(){
   const res=await fetch(cfg.url+'/rest/v1/dogs',{method:'POST',headers:{apikey:cfg.key,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify(record)});
   const body=await res.text();if(!res.ok)throw new Error('Supabase HTTP '+res.status+(body?': '+body.slice(0,900):''));
   const saved=JSON.parse(body||'[]')[0];if(!saved||!saved.id)throw Error('The server did not return the saved record ID.');
-  ['dogName','dogBreed','dogSex','dogDob','dogKennel','dogReg','dogSire','dogDam','ancestorSireSire','ancestorSireDam','ancestorDamSire','ancestorDamDam'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});
+  ['dogName','dogBreed','dogSex','dogDob','dogKennel','dogReg','dogSire','dogDam','ancestorSireSire','ancestorSireDam','ancestorDamSire','ancestorDamDam'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});k9EntryExtraValues={};
   document.getElementById('requestedGenerations').value='3';
   await loadMyDogs();const savedIndex=state.dogs.findIndex(d=>String(d.id)===String(saved.id));show('mydogs');if(savedIndex>=0)await openDogRecord(savedIndex);
   alert('Pedigree saved to your private K9 Archives account and submitted for review.');
