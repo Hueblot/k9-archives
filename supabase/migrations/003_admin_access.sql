@@ -29,7 +29,8 @@ as $$
 $$;
 
 revoke all on function public.is_k9_admin() from public, anon;
-grant execute on function public.is_k9_admin() to authenticated;
+-- Anonymous calls safely return false; this is needed because the public approved-records policy also evaluates the helper.
+grant execute on function public.is_k9_admin() to anon, authenticated;
 
 -- Admins may inspect all records; members retain their existing owner-only rules.
 drop policy if exists "Public and owners can view dogs" on public.dogs;
