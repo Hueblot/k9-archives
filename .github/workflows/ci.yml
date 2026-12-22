@@ -36,6 +36,10 @@ jobs:
           const missingViews = [...new Set(navViews.filter(view => !sections.has(view)))];
           if (missingViews.length) throw new Error('Navigation points to missing views: ' + missingViews.join(', '));
 
+          const literalDomRefs = [...html.matchAll(/getElementById\\(['"]([^'"]+)['"]\\)/g)].map(match => match[1]);
+          const missingDomRefs = [...new Set(literalDomRefs.filter(id => !ids.includes(id)))];
+          if (missingDomRefs.length) throw new Error('Code references missing DOM IDs: ' + missingDomRefs.join(', '));
+
           const declared = new Set(scripts.flatMap(source => [
             ...source.matchAll(/function\s+([A-Za-z_$][\w$]*)\s*\(|(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=/g)
           ].map(match => match[1] || match[2])));
