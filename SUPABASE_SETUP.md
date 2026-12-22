@@ -5,9 +5,8 @@
    - `supabase/migrations/001_create_dogs.sql`
    - `supabase/migrations/002_member_owned_dogs.sql`
    - `supabase/migrations/003_admin_access.sql`
-3. In Project Settings → API, copy the Project URL and the publishable/anon public key.
-4. In K9 Archives → Account → Shared database connection, enter those two public values. Never use a `service_role` secret in the website or a browser.
-5. Enable Supabase email/password authentication. Review the email-confirmation setting and configure the site's allowed redirect URLs if email confirmation is enabled.
+3. Set the shared project URL and publishable/anon public key in the `K9_PUBLIC_DB` configuration in `index.html` before deployment. These are browser-safe public values; never put a `service_role` secret in the website or a browser.
+4. Enable Supabase email/password authentication. Review the email-confirmation setting and configure the site's allowed redirect URLs if email confirmation is enabled.
 
 The migrations create the dog archive, member ownership rules, and backend-enforced administrator access. Migration 003 authorizes the designated administrator email in the private `k9_admins` table. The browser only displays the administrator navigation after the signed-in session passes the `is_k9_admin()` check; Supabase row-level security remains the enforcement layer for record access and changes.
 
