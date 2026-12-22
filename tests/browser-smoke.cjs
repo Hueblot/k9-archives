@@ -37,11 +37,33 @@ const assert = require('node:assert/strict');
     await page.locator('nav [data-view="account"]').click();
     assert.ok(await page.locator('#account').evaluate(el => el.classList.contains('active')));
 
+    // Re-tapping a focused field starts a new voice capture and replaces the old value.
+    await page.addInitScript(() => {
+      window.__speechTranscript = '';
+      window.SpeechRecognition = class {
+        start() {
+          const transcript = window.__speechTranscript;
+          setTimeout(() => {
+            if (this.onresult) this.onresult({ resultIndex: 0, results: [{ isFinal: true, 0: { transcript, confidence: 0.99 } }] });
+            if (this.onend) this.onend();
+          }, 0);
+        }
+        stop() { if (this.onend) this.onend(); }
+      };
+    });
+
     // Add a Dog defaults to voice; manual fallback and field editing work.
     await page.locator('nav [data-view="add"]').click();
     assert.equal(await page.locator('#voiceEntryMode').getAttribute('aria-pressed'), 'true');
     await page.locator('#manualEntryMode').click();
     assert.equal(await page.locator('#manualEntryMode').getAttribute('aria-pressed'), 'true');
+    await page.evaluate(() => { window.__speechTranscript = "Jones's Hublot"; });
+    await page.locator('#dogName').click();
+    await page.waitForFunction(() => document.querySelector('#dogName').value === "Jones's Hublot");
+    await page.evaluate(() => { window.__speechTranscript = "Jones's H U E B L O T"; });
+    await page.locator('#dogName').click();
+    await page.waitForFunction(() => document.querySelector('#dogName').value === "Jones's HUEBLOT");
+    assert.match(await page.locator('#voiceStatus').textContent(), /Tap this field again to replace it/);
     await page.locator('#dogName').fill('K9 Health Check Test');
     await page.locator('#dogBreed').fill('French Terrier');
     await page.locator('#dogSex').selectOption('Male');
