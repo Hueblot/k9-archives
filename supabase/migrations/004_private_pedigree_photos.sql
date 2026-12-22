@@ -48,3 +48,11 @@ using (
   bucket_id = 'k9-pedigree-photos'
   and (storage.foldername(name))[1] = (select auth.uid())::text
 );
+
+drop policy if exists "K9 admins read all pedigree photos" on storage.objects;
+create policy "K9 admins read all pedigree photos"
+on storage.objects for select to authenticated
+using (
+  bucket_id = 'k9-pedigree-photos'
+  and (select public.is_k9_admin())
+);
