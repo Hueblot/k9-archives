@@ -67,11 +67,11 @@ const assert = require('node:assert/strict');
       await page.waitForFunction(expected => {
         const input = document.querySelector('#k9Tree_dog');
         const status = document.querySelector('#voiceStatus');
-        return input.value === expected && status.textContent.includes('Updated field to');
+        return input.value === expected && status.textContent.includes('Review the text before saving.');
       }, expected);
     }
     assert.equal(await voiceField.inputValue(), "Jones' HUEBLOT", 'The spelled correction must replace the misheard word and apply the standard English possessive punctuation.');
-    assert.match(await page.locator('#voiceStatus').textContent(), /Tap this field again whenever you need another correction/);
+    assert.match(await page.locator('#voiceStatus').textContent(), /Review the text before saving/);
 
     // standard English possessive punctuation is applied to voice transcription.
     for (const [transcript, expected] of [
