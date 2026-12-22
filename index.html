@@ -254,6 +254,14 @@ footer{border-top-color:rgba(88,184,242,.25)}
 @media(max-width:680px){.generation-cards{grid-template-columns:1fr}.generation-card{min-height:0}.access-balances{grid-template-columns:1fr}}
 
 /* Natural heritage pedigree library template */
+.pedigree-deep{margin-top:12px;border-top:1px solid rgba(72,83,58,.25);padding-top:12px}
+.pedigree-deep>summary{cursor:pointer;text-align:center;color:#5e694c;font:800 9px Arial;letter-spacing:.14em;padding:8px}
+.pedigree-generation.pedigree-deep-grid{grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}
+.pedigree-library-card{display:block;width:100%;text-align:left;border:1px solid #807a67;border-radius:10px;padding:14px 16px;margin:9px 0;background:linear-gradient(120deg,#e9e2d2,#dcd4c1);color:#292e24;cursor:pointer}
+.pedigree-library-card strong{font:600 17px Georgia,serif;color:#35402e}
+.pedigree-library-card small{display:block;color:#636650;margin-top:5px;font-size:11px}
+.pedigree-library-card .record-tag{display:inline-block;margin-top:9px;color:#58644a;border-color:#899078}
+
 .pedigree-heritage{margin:18px 0 22px;padding:clamp(14px,2.5vw,28px);border:1px solid #8a8069;border-radius:16px;background:linear-gradient(135deg,#eee8d8 0%,#e5decb 48%,#d9d1bd 100%);color:#25291f;box-shadow:inset 0 0 0 5px rgba(255,255,255,.32),0 14px 35px rgba(0,0,0,.18);position:relative;overflow:hidden}
 .pedigree-heritage:before{content:"";position:absolute;inset:10px;border:1px solid rgba(72,83,58,.32);border-radius:10px;pointer-events:none}
 .pedigree-heritage-head{position:relative;text-align:center;padding:8px 8px 18px;border-bottom:1px solid rgba(72,83,58,.25)}
@@ -588,7 +596,7 @@ function renderDogs(){
  dogList.innerHTML=filtered.length?filtered.map(d=>'<div class="workspace-record"><div class="record-main"><strong>'+esc(d.name)+'</strong><div class="muted small">'+esc(d.breed)+' · '+esc(d.sex||'Sex not entered')+'</div><div class="muted small">Sire: '+esc(d.sire_name||'Not entered')+' · Dam: '+esc(d.dam_name||'Not entered')+'</div></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end"><span class="record-tag">'+(d.pedigree_data?'PEDIGREE ATTACHED':'RECORD')+'</span><button class="btn secondary" style="padding:7px 10px;font-size:11px" onclick="openDogRecord('+state.dogs.indexOf(d)+')">Open record</button></div></div>').join(''):'<div class="empty">'+(query?'No dog records match that search.':'No dog records saved yet. Sign in and add a dog to begin your archive.')+'</div>';
  const pedigreeMatches=withPedigrees.filter(matches);
  document.getElementById('pedigreeResultCount').textContent=pedigreeMatches.length+' '+(pedigreeMatches.length===1?'pedigree':'pedigrees');
- document.getElementById('pedigreeList').innerHTML=pedigreeMatches.length?pedigreeMatches.map(d=>'<div class="workspace-record" onclick="openDogRecord('+state.dogs.indexOf(d)+')" style="cursor:pointer"><div class="record-main"><strong>'+esc(d.name)+'</strong><div class="muted small">'+esc(d.breed)+' · Family tree attached</div></div><span class="record-tag">VIEW PEDIGREE</span></div>').join(''):'<div class="empty">'+(query?'No pedigrees match that search.':'No pedigrees attached to your dog records yet. Add a dog and import a pedigree to build your library.')+'</div>';
+ document.getElementById('pedigreeList').innerHTML=pedigreeMatches.length?pedigreeMatches.map(d=>'<button type="button" class="pedigree-library-card" onclick="openDogRecord('+state.dogs.indexOf(d)+')"><strong>'+esc(d.name)+'</strong><small>'+esc(d.breed||'Breed not recorded')+' · '+esc(d.sex||'Sex not recorded')+' · '+(Number(d.pedigree_data?.requested_generations)||3)+' generations</small><span class="record-tag">OPEN PEDIGREE</span></button>').join(''):'<div class="empty">'+(query?'No pedigrees match that search.':'No pedigrees attached to your dog records yet. Add a dog and import a pedigree to build your library.')+'</div>';
 }
 
 function pedigreeNode(name,role,featured=false){
@@ -600,7 +608,16 @@ function renderPedigreeLibraryTemplate(d,pd){
  const sire=d.sire_name||p.sire||'',dam=d.dam_name||p.dam||'';
  const g2=[a.sire_sire,a.sire_dam,a.dam_sire,a.dam_dam];
  const g3=['sire_sire_sire','sire_sire_dam','sire_dam_sire','sire_dam_dam','dam_sire_sire','dam_sire_dam','dam_dam_sire','dam_dam_dam'].map(k=>a[k]);
- return '<div class="pedigree-heritage"><div class="pedigree-heritage-head"><div class="pedigree-heritage-kicker">K9 ARCHIVES · PEDIGREE LIBRARY</div><h2>'+esc(d.name||'Unnamed Dog')+'</h2><div class="pedigree-heritage-meta">'+esc(d.breed||'Breed not recorded')+' · '+esc(d.sex||'Sex not recorded')+'<br>Whelp: '+esc(d.date_of_birth||'Not recorded')+' · Registration: '+esc(d.registration||'Not recorded')+'</div></div><div class="pedigree-heritage-tree"><div class="pedigree-generation-label">FOUNDATION DOG</div><div class="pedigree-generation g1">'+pedigreeNode(d.name,'Subject dog',true)+'</div><div class="pedigree-generation-label">PARENTS · GENERATION 2</div><div class="pedigree-generation g2">'+pedigreeNode(sire,'Sire')+pedigreeNode(dam,'Dam')+'</div><div class="pedigree-generation-label">GRANDPARENTS · GENERATION 3</div><div class="pedigree-generation g3">'+pedigreeNode(g2[0],"Sire's sire")+pedigreeNode(g2[1],"Sire's dam")+pedigreeNode(g2[2],"Dam's sire")+pedigreeNode(g2[3],"Dam's dam")+'</div></div><div class="pedigree-heritage-foot">A living record of lineage · '+depth+' generation archive</div></div><div class="pedigree-heritage-actions"><button class="btn secondary" type="button" onclick="printDogPedigree('+state.dogs.indexOf(d)+')">Print pedigree</button></div>';
+ let extended='';
+ if(depth>3){
+  let paths=['sire_sire','sire_dam','dam_sire','dam_dam'];
+  for(let gen=4;gen<=depth;gen++){
+   paths=paths.flatMap(path=>[path+'_sire',path+'_dam']);
+   const known=paths.filter(path=>String(a[path]||'').trim());
+   extended+='<div class="pedigree-generation-label">GENERATION '+gen+' · '+known.length+' OF '+paths.length+' RECORDED</div><div class="pedigree-generation pedigree-deep-grid">'+(known.length?known.map(path=>pedigreeNode(a[path],path.replace(/_/g,' · '))).join(''):pedigreeNode('','No ancestors recorded yet'))+'</div>';
+  }
+ }
+ return '<div class="pedigree-heritage"><div class="pedigree-heritage-head"><div class="pedigree-heritage-kicker">K9 ARCHIVES · PEDIGREE LIBRARY</div><h2>'+esc(d.name||'Unnamed Dog')+'</h2><div class="pedigree-heritage-meta">'+esc(d.breed||'Breed not recorded')+' · '+esc(d.sex||'Sex not recorded')+'<br>Whelp: '+esc(d.date_of_birth||'Not recorded')+' · Registration: '+esc(d.registration||'Not recorded')+'</div></div><div class="pedigree-heritage-tree"><div class="pedigree-generation-label">FOUNDATION DOG</div><div class="pedigree-generation g1">'+pedigreeNode(d.name,'Subject dog',true)+'</div><div class="pedigree-generation-label">PARENTS · GENERATION 2</div><div class="pedigree-generation g2">'+pedigreeNode(sire,'Sire')+pedigreeNode(dam,'Dam')+'</div><div class="pedigree-generation-label">GRANDPARENTS · GENERATION 3</div><div class="pedigree-generation g3">'+pedigreeNode(g2[0],"Sire's sire")+pedigreeNode(g2[1],"Sire's dam")+pedigreeNode(g2[2],"Dam's sire")+pedigreeNode(g2[3],"Dam's dam")+'</div>'+(extended?'<details class="pedigree-deep"><summary>EXPLORE GENERATIONS 4–'+depth+'</summary>'+extended+'</details>':'')+'</div><div class="pedigree-heritage-foot">A living record of lineage · '+depth+' generation archive</div></div><div class="pedigree-heritage-actions"><button class="btn secondary" type="button" onclick="printDogPedigree('+state.dogs.indexOf(d)+')">Print pedigree</button></div>';
 }
 function printDogPedigree(index){
  const d=state.dogs[index];if(!d)return;
