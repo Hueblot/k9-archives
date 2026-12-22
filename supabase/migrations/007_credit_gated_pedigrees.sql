@@ -325,10 +325,7 @@ drop policy if exists "Members can update own dogs" on public.dogs;
 create policy "Members update own records without writing pedigrees"
   on public.dogs for update to authenticated
   using (owner_id = (select auth.uid()))
-  with check (
-    owner_id = (select auth.uid())
-    and pedigree_data is null
-  );
+  with check (owner_id = (select auth.uid()));
 
 drop policy if exists "K9 admins manage all dog records" on public.dogs;
 drop policy if exists "K9 admins view all dog records" on public.dogs;
@@ -340,12 +337,43 @@ drop policy if exists "K9 admins update dog records without writing pedigrees" o
 create policy "K9 admins update dog records without writing pedigrees"
   on public.dogs for update to authenticated
   using ((select public.is_k9_admin()))
-  with check (
-    (select public.is_k9_admin())
-    and pedigree_data is null
-  );
+  with check ((select public.is_k9_admin()));
 
 drop policy if exists "K9 admins delete all dog records" on public.dogs;
 create policy "K9 admins delete all dog records"
   on public.dogs for delete to authenticated
   using ((select public.is_k9_admin()));
+
+
+-- Pedigree JSON is intentionally excluded from direct REST column privileges.
+-- The security-definer functions above are the only member write path for it.
+revoke insert, update on public.dogs from anon, authenticated;
+grant insert (
+  owner_id, name, breed, sex, date_of_birth, kennel, registration,
+  sire_name, dam_name, source_url, source_notes, source_type, review_status
+) on public.dogs to anon, authenticated;
+grant update (
+  name, breed, sex, date_of_birth, kennel, registration,
+  sire_name, dam_name, source_url, source_notes, source_type, review_status
+) on public.dogs to authenticated;
+
+-- Pedigree deletion is intentionally separate from dog deletion and does not
+-- refund the credit already spent to create the pedigree.
+create or replace function public.delete_k9_pedigree(p_dog_id uuid)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if auth.uid() is null then raise exception 'K9_SIGN_IN_REQUIRED'; end if;
+  update public.dogs
+  set pedigree_data = null, sire_name = null, dam_name = null
+  where id = p_dog_id
+    and (owner_id = auth.uid() or public.is_k9_admin());
+  if not found then raise exception 'K9_DOG_NOT_FOUND_OR_NOT_AUTHORIZED'; end if;
+  return true;
+end;
+$$;
+revoke all on function public.delete_k9_pedigree(uuid) from public, anon;
+grant execute on function public.delete_k9_pedigree(uuid) to authenticated;
