@@ -314,6 +314,24 @@ input:focus,select:focus,textarea:focus{border-color:rgba(183,243,74,.62);box-sh
 .k9-tree-square input::placeholder{color:#697582}.k9-tree-square.root{border-color:#b7f34a;background:linear-gradient(145deg,#293321,#171d17);min-height:100px}.k9-tree-square.root label{color:#c9e9a0}
 .k9-tree-link{align-self:center;color:#72808e;font-size:18px;flex:0 0 10px}.k9-tree-note{font-size:10px;color:#91a0ad;margin-top:8px}
 @media(max-width:680px){.k9-entry-tree{padding:12px}.k9-tree-column{width:158px}}
+/* Dark steel pedigree display: horizontal, connected generation columns */
+.pedigree-heritage{margin:18px 0 22px;padding:clamp(14px,2.5vw,24px);border:1px solid #39424c;border-radius:14px;background:linear-gradient(145deg,#101317,#1a1f25);color:#edf1f5;box-shadow:0 14px 35px rgba(0,0,0,.2);position:relative;overflow:hidden}
+.pedigree-heritage:before{display:none}.pedigree-heritage-head{position:relative;text-align:left;padding:6px 6px 16px;border-bottom:1px solid #343d47}
+.pedigree-heritage-kicker{font-size:9px;letter-spacing:.2em;font-weight:800;color:#b7f34a}
+.pedigree-heritage-head h2{font-family:inherit;font-size:clamp(22px,4vw,30px);font-weight:700;color:#f2f5f7;margin:7px 0}
+.pedigree-heritage-meta{font-size:11px;color:#aeb8c2;line-height:1.7}
+.pedigree-heritage-tree{display:flex;align-items:stretch;gap:10px;overflow-x:auto;padding:18px 2px 8px}
+.pedigree-generation.pedigree-column{display:flex;flex-direction:column;justify-content:space-around;gap:8px;flex:0 0 170px;min-width:170px}
+.pedigree-column-link{align-self:center;color:#9aa6b2;font-size:20px;flex:0 0 12px}
+.pedigree-generation-label{text-align:center;color:#aeb9c4;font-size:9px;letter-spacing:.14em;font-weight:800;margin:2px 0 4px}
+.pedigree-node{min-width:0;min-height:58px;padding:9px 7px;border:1px solid #46515d;border-radius:8px;background:linear-gradient(145deg,#20262d,#151a20);color:#edf1f5;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:none}
+.pedigree-node.featured{background:linear-gradient(145deg,#293321,#171d17);color:#f2f6ed;border-color:#9bc94a;min-height:86px}
+.pedigree-node strong{font-family:inherit;font-size:12px;font-weight:650;overflow-wrap:anywhere}
+.pedigree-node small{display:block;margin-top:5px;font-size:8px;letter-spacing:.08em;text-transform:uppercase;color:#aeb8c2}
+.pedigree-node.featured small{color:#c9e9a0}
+.pedigree-node.empty{border-style:dashed;background:rgba(255,255,255,.02);color:#87929d}
+.pedigree-heritage-foot{position:relative;text-align:left;border-top:1px solid #343d47;padding-top:12px;margin-top:12px;color:#aeb8c2;font:italic 11px inherit}
+@media(max-width:680px){.pedigree-generation.pedigree-column{flex-basis:154px;min-width:154px}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -630,18 +648,21 @@ function pedigreeNode(name,role,featured=false){
 function renderPedigreeLibraryTemplate(d,pd){
  const a=pd.ancestors||{},p=pd.pedigree||{},depth=[3,4,5,8,10].includes(Number(pd.requested_generations))?Number(pd.requested_generations):3;
  const sire=d.sire_name||p.sire||'',dam=d.dam_name||p.dam||'';
- const g2=[a.sire_sire,a.sire_dam,a.dam_sire,a.dam_dam];
- const g3=['sire_sire_sire','sire_sire_dam','sire_dam_sire','sire_dam_dam','dam_sire_sire','dam_sire_dam','dam_dam_sire','dam_dam_dam'].map(k=>a[k]);
- let extended='';
- if(depth>3){
-  let paths=['sire_sire','sire_dam','dam_sire','dam_dam'];
-  for(let gen=4;gen<=depth;gen++){
-   paths=paths.flatMap(path=>[path+'_sire',path+'_dam']);
-   const known=paths.filter(path=>String(a[path]||'').trim());
-   extended+='<div class="pedigree-generation-label">GENERATION '+gen+' · '+known.length+' OF '+paths.length+' RECORDED</div><div class="pedigree-generation pedigree-deep-grid">'+(known.length?known.map(path=>pedigreeNode(a[path],path.replace(/_/g,' · '))).join(''):pedigreeNode('','No ancestors recorded yet'))+'</div>';
-  }
+ let html='<div class="pedigree-heritage"><div class="pedigree-heritage-head"><div class="pedigree-heritage-kicker">K9 ARCHIVES · PEDIGREE</div><h2>'+esc(d.name||'Unnamed Dog')+'</h2><div class="pedigree-heritage-meta">'+esc(d.breed||'Breed not recorded')+' · '+esc(d.sex||'Sex not recorded')+' · '+esc(d.date_of_birth||'Whelp not recorded')+'</div></div><div class="pedigree-heritage-tree">';
+ let paths=[];
+ for(let gen=1;gen<=depth;gen++){
+  let names,roles;
+  if(gen===1){names=[d.name];roles=['Foundation dog']}
+  else if(gen===2){names=[sire,dam];roles=['Sire','Dam']}
+  else {names=paths.map(path=>a[path]||'');roles=paths.map(path=>path.replace(/_/g,' · '))}
+  if(gen===3)paths=['sire_sire','sire_dam','dam_sire','dam_dam'];
+  else if(gen>3)paths=paths.flatMap(path=>[path+'_sire',path+'_dam']);
+  html+='<div class="pedigree-generation pedigree-column"><div class="pedigree-generation-label">GENERATION '+gen+'</div>';
+  for(let i=0;i<names.length;i++)html+=pedigreeNode(names[i],roles[i],gen===1);
+  html+='</div>'+(gen<depth?'<div class="pedigree-column-link" aria-hidden="true">›</div>':'');
  }
- return '<div class="pedigree-heritage"><div class="pedigree-heritage-head"><div class="pedigree-heritage-kicker">K9 ARCHIVES · PEDIGREE LIBRARY</div><h2>'+esc(d.name||'Unnamed Dog')+'</h2><div class="pedigree-heritage-meta">'+esc(d.breed||'Breed not recorded')+' · '+esc(d.sex||'Sex not recorded')+'<br>Whelp: '+esc(d.date_of_birth||'Not recorded')+' · Breeder / kennel: '+esc(d.kennel||'Not recorded')+' · Registration: '+esc(d.registration||'Not recorded')+'</div></div><div class="pedigree-heritage-tree"><div class="pedigree-generation-label">FOUNDATION DOG</div><div class="pedigree-generation g1">'+pedigreeNode(d.name,'Subject dog',true)+'</div><div class="pedigree-generation-label">PARENTS · GENERATION 2</div><div class="pedigree-generation g2">'+pedigreeNode(sire,'Sire')+pedigreeNode(dam,'Dam')+'</div><div class="pedigree-generation-label">GRANDPARENTS · GENERATION 3</div><div class="pedigree-generation g3">'+pedigreeNode(g2[0],"Sire's sire")+pedigreeNode(g2[1],"Sire's dam")+pedigreeNode(g2[2],"Dam's sire")+pedigreeNode(g2[3],"Dam's dam")+'</div>'+(extended?'<details class="pedigree-deep"><summary>EXPLORE GENERATIONS 4–'+depth+'</summary>'+extended+'</details>':'')+'</div><div class="pedigree-heritage-foot">A living record of lineage · '+depth+' generation archive</div></div><div class="pedigree-heritage-actions"><button class="btn secondary" type="button" onclick="printDogPedigree('+state.dogs.indexOf(d)+')">Print pedigree</button></div>';
+ html+='</div><div class="pedigree-heritage-foot">'+depth+' generations · A living record of lineage</div></div><div class="pedigree-heritage-actions"><button class="btn secondary" type="button" onclick="printDogPedigree('+state.dogs.indexOf(d)+')">Print pedigree</button></div>';
+ return html;
 }
 function printDogPedigree(index){
  const d=state.dogs[index];if(!d)return;
