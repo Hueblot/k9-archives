@@ -504,8 +504,8 @@ function dictateInto(id){
  const SR=voiceSupport(),target=document.getElementById(id),status=voiceStatusFor(target);
  if(!target||!status)return;
  if(!SR){status.textContent='Speech recognition is not supported in this browser. Use your keyboard microphone or switch to Manual Entry.';return}
- if(k9Recognition&&k9RecognitionTargetId===id){status.textContent='Already listening to this field. Finish speaking, or type to cancel voice input.';return}
- const session=++k9RecognitionSession,previous=k9Recognition;let started=false,released=false;
+ if(k9Recognition){status.textContent=k9RecognitionTargetId===id?'Already listening to this field. Finish speaking, or type to cancel voice input.':'The microphone is busy with another field. Wait for it to finish, then tap this field.';return}
+ const session=++k9RecognitionSession;let started=false;
  const startNew=()=>{
   if(started||session!==k9RecognitionSession)return;started=true;
   let rec;try{rec=new SR()}catch(e){status.textContent='Could not prepare the microphone. Check browser support and try again.';return}
@@ -530,12 +530,7 @@ function dictateInto(id){
   };
   try{rec.start()}catch(e){if(session===k9RecognitionSession){k9Recognition=null;k9RecognitionTargetId=null;status.textContent='Could not start listening. Check microphone permission and try again.'}}
  };
- if(previous){
-  const release=()=>{if(released)return;released=true;if(session===k9RecognitionSession)startNew()};
-  previous.onend=release;
-  try{previous.stop()}catch(e){try{previous.abort()}catch(ignore){}release()}
-  setTimeout(release,1200);
- }else startNew();
+ startNew();
 }
 async function uploadK9Photo(file,uid,dogId,key,session,cfg){
  if(!file)return null;
