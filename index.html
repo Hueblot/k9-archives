@@ -654,9 +654,8 @@ function renderPedigreeLibraryTemplate(d,pd){
   let names,roles;
   if(gen===1){names=[d.name];roles=['Foundation dog']}
   else if(gen===2){names=[sire,dam];roles=['Sire','Dam']}
-  else {names=paths.map(path=>a[path]||'');roles=paths.map(path=>path.replace(/_/g,' · '))}
-  if(gen===3)paths=['sire_sire','sire_dam','dam_sire','dam_dam'];
-  else if(gen>3)paths=paths.flatMap(path=>[path+'_sire',path+'_dam']);
+  else if(gen===3){paths=['sire_sire','sire_dam','dam_sire','dam_dam'];names=paths.map(path=>a[path]||'');roles=paths.map(path=>path.replace(/_/g,' · '))}
+  else {paths=paths.flatMap(path=>[path+'_sire',path+'_dam']);names=paths.map(path=>a[path]||'');roles=paths.map(path=>path.replace(/_/g,' · '))}
   html+='<div class="pedigree-generation pedigree-column"><div class="pedigree-generation-label">GENERATION '+gen+'</div>';
   for(let i=0;i<names.length;i++)html+=pedigreeNode(names[i],roles[i],gen===1);
   html+='</div>'+(gen<depth?'<div class="pedigree-column-link" aria-hidden="true">›</div>':'');
