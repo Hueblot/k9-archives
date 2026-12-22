@@ -22,25 +22,25 @@ jobs:
           const fs = require('node:fs');
           const vm = require('node:vm');
           const html = fs.readFileSync('index.html', 'utf8');
-          const scripts = [...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)]
+          const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
             .map(match => match[1]).filter(source => source.trim());
           if (scripts.length !== 1) throw new Error(`Expected one application script, found ${scripts.length}.`);
           scripts.forEach((source, index) => new vm.Script(source, { filename: `index.html:inline-script-${index + 1}` }));
 
-          const ids = [...html.matchAll(/\\bid="([^"]+)"/g)].map(match => match[1]);
+          const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
           const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
           if (duplicates.length) throw new Error('Duplicate HTML IDs: ' + [...new Set(duplicates)].join(', '));
 
-          const sections = new Set([...html.matchAll(/<section\\s+id="([^"]+)"/g)].map(match => match[1]));
+          const sections = new Set([...html.matchAll(/<section\s+id="([^"]+)"/g)].map(match => match[1]));
           const navViews = [...html.matchAll(/data-view="([^"]+)"/g)].map(match => match[1]);
           const missingViews = [...new Set(navViews.filter(view => !sections.has(view)))];
           if (missingViews.length) throw new Error('Navigation points to missing views: ' + missingViews.join(', '));
 
           const declared = new Set(scripts.flatMap(source => [
-            ...source.matchAll(/function\\s+([A-Za-z_$][\\w$]*)\\s*\\(|(?:const|let|var)\\s+([A-Za-z_$][\\w$]*)\\s*=/g)
+            ...source.matchAll(/function\s+([A-Za-z_$][\w$]*)\s*\(|(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=/g)
           ].map(match => match[1] || match[2])));
           const handlerCalls = [...html.matchAll(/on(?:click|change|input|focus|blur|submit)="([^"]+)"/gi)]
-            .map(match => match[1].match(/^\\s*([A-Za-z_$][\\w$]*)\\s*\\(/))
+            .map(match => match[1].match(/^\s*([A-Za-z_$][\w$]*)\s*\(/))
             .filter(Boolean).map(match => match[1]).filter(name => name !== 'if');
           const missingHandlers = [...new Set(handlerCalls.filter(name => !declared.has(name) && name !== 'alert' && name !== 'confirm'))];
           if (missingHandlers.length) throw new Error('Inline handlers reference missing functions: ' + missingHandlers.join(', '));
