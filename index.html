@@ -358,6 +358,35 @@ input:focus,select:focus,textarea:focus{border-color:rgba(183,243,74,.62);box-sh
 .k9-tree-square input{box-sizing:border-box!important;width:100%!important;min-width:0!important}
 .k9-tree-link{flex:0 0 16px!important;align-self:center!important;text-align:center}
 @media(max-width:680px){.k9-tree-column{width:158px!important;min-width:158px!important}.k9-tree-square{min-height:74px!important}}
+
+/* K9 Archives pedigree workspace — compact lineage overview with focused editing */
+.k9-pedigree-overview{display:grid;gap:9px;}
+.k9-foundation-node{display:flex;flex-direction:column;align-items:center;gap:3px;padding:11px 14px;border:1px solid #a7d84d;border-radius:9px;background:linear-gradient(135deg,#273321,#151b17);text-align:center;}
+.k9-foundation-node>span,.k9-foundation-node>small{font-size:8px;letter-spacing:.16em;color:#c4e99a;font-weight:800;}
+.k9-foundation-node strong{font-size:14px;color:#f2f6ed;overflow-wrap:anywhere;}
+.k9-ancestor-generation{padding:8px;border:1px solid #414c57;border-radius:9px;background:linear-gradient(145deg,#252e37,#1b2229);}
+.k9-generation-heading{display:flex;justify-content:space-between;align-items:center;margin:0 0 7px;color:#c5d0d9;font-size:9px;letter-spacing:.14em;font-weight:800;}
+.k9-generation-heading small{color:#8997a4;font-size:9px;letter-spacing:.04em;font-weight:500;}
+.k9-ancestor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;}
+.k9-ancestor-card{min-width:0;min-height:47px;padding:6px 8px;border:1px solid #596674;border-radius:7px;background:linear-gradient(145deg,#384450,#2b3540);color:#eef2f5;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:3px;cursor:pointer;}
+.k9-ancestor-card.selected{border-color:#b7f34a;background:linear-gradient(145deg,#303b2a,#222b20);box-shadow:inset 0 0 0 1px #b7f34a30;}
+.k9-ancestor-label{font-size:8px;color:#aebbc6;letter-spacing:.07em;text-transform:uppercase;}
+.k9-ancestor-name{font-size:11px;font-weight:650;overflow-wrap:anywhere;line-height:1.2;}
+.k9-ancestor-card>small{font-size:7px;color:#91a0ad;letter-spacing:.08em;}
+.k9-ancestor-editor{margin-top:10px;padding:12px;border:1px solid #63717e;border-radius:10px;background:linear-gradient(145deg,#303a44,#202830);}
+.k9-editor-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;}
+.k9-editor-heading h3{margin:3px 0;font-size:16px;color:#f0f3f6;}
+.k9-editor-heading small{font-size:8px;color:#a6b2bd;letter-spacing:.08em;}
+.k9-editor-mark{padding:5px 8px;border:1px solid #8eb94b;border-radius:20px;color:#c8e99b;font-size:8px;letter-spacing:.12em;}
+.k9-ancestor-editor>label{display:block;margin-bottom:5px;color:#cbd4dc;font-size:10px;font-weight:700;}
+.k9-ancestor-editor>input{width:100%;min-width:0;padding:10px;border:1px solid #687784;border-radius:6px;background:#151b21;color:#f4f6f8;font-size:14px;}
+.k9-focus-photo-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding-top:9px;border-top:1px solid #ffffff18;}
+.k9-focus-photo-row>div{display:flex;flex-direction:column;gap:3px;min-width:0;}
+.k9-focus-photo-row strong{font-size:10px;color:#dce3e9;}
+.k9-focus-photo-row small{font-size:9px;color:#9ba8b4;overflow-wrap:anywhere;}
+.k9-focus-photo-button{flex:0 0 auto;padding:8px 10px;border:1px solid #788894;border-radius:6px;background:#252e36;color:#e9eef2;font-size:10px;font-weight:700;cursor:pointer;}
+.k9-focus-photo-preview{display:block;max-width:100%;max-height:110px;margin:9px auto 0;border-radius:7px;object-fit:contain;}
+@media(max-width:480px){.k9-entry-tree{padding:9px}.k9-ancestor-generation{padding:6px}.k9-ancestor-grid{gap:5px}.k9-ancestor-card{min-height:43px;padding:5px 6px}.k9-ancestor-name{font-size:10px}.k9-ancestor-editor{padding:10px}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -661,28 +690,79 @@ let k9EntryExtraBreedValues={};
 let k9EntryExtraCrossValues={};
 let k9EntryPhotoFiles={};
 function k9EntryPhotoSelected(path,input){const file=input.files&&input.files[0];if(!file)return;k9EntryPhotoFiles[path]=file;const label=document.getElementById('k9PhotoName_'+path);if(label)label.textContent=file.name;const preview=document.getElementById('k9PhotoPreview_'+path);if(preview){preview.src=URL.createObjectURL(file);preview.style.display='block'}}
+let k9SelectedAncestorPath='sire';
+function k9SelectPedigreeAncestor(path){
+ const depth=Number(document.getElementById('requestedGenerations')?.value)||3;
+ const valid=path==='sire'||path==='dam'||/^((sire|dam)(_(sire|dam)){1,8})$/.test(path);
+ if(!valid)return;
+ const generation=path.split('_').length;
+ if(generation>depth)return;
+ k9SelectedAncestorPath=path;
+ const ids={sire:'dogSire',dam:'dogDam',sire_sire:'ancestorSireSire',sire_dam:'ancestorSireDam',dam_sire:'ancestorDamSire',dam_dam:'ancestorDamDam'};
+ const labels={sire:'Sire · father',dam:'Dam · mother',sire_sire:"Sire's sire",sire_dam:"Sire's dam",dam_sire:"Dam's sire",dam_dam:"Dam's dam"};
+ const knownId=ids[path],value=knownId?(document.getElementById(knownId)?.value||''):(k9EntryExtraValues[path]||'');
+ const label=labels[path]||path.split('_').map((w,i)=>i===0?(w==='sire'?'Sire':'Dam'):(w==='sire'?'Sire':'Dam')).join(' · ');
+ const focus=document.getElementById('k9FocusName'),title=document.getElementById('k9FocusTitle'),pathLabel=document.getElementById('k9FocusPath');
+ if(title)title.textContent=label;
+ if(pathLabel)pathLabel.textContent='GENERATION '+generation+' · '+path.toUpperCase().replaceAll('_',' / ');
+ if(focus){focus.dataset.path=path;focus.dataset.syncTarget=knownId||'';focus.value=value;focus.placeholder='Enter this ancestor’s name';}
+ document.querySelectorAll('.k9-ancestor-card').forEach(card=>card.classList.toggle('selected',card.dataset.path===path));
+ const photoName=document.getElementById('k9PhotoName_'+path);
+ const photoPreview=document.getElementById('k9PhotoPreview_'+path);
+ const photoInput=document.getElementById('k9Photo_'+path);
+ const editorPhotoName=document.getElementById('k9FocusPhotoName');
+ const editorPreview=document.getElementById('k9FocusPhotoPreview');
+ if(editorPhotoName)editorPhotoName.textContent=photoName?.textContent||'No photo selected';
+ if(editorPreview){editorPreview.src=photoPreview?.src||'';editorPreview.style.display=photoPreview&&photoPreview.style.display!=='none'?'block':'none';}
+ const editorInput=document.getElementById('k9FocusPhoto');
+ if(editorInput)editorInput.dataset.path=path;
+}
+function k9UpdateFocusedAncestor(input){
+ const path=input.dataset.path;if(!path)return;
+ const value=input.value;
+ if(input.dataset.syncTarget){const target=document.getElementById(input.dataset.syncTarget);if(target)target.value=value;}
+ else k9EntryExtraValues[path]=value;
+ const card=document.querySelector('.k9-ancestor-card[data-path="'+path+'"] .k9-ancestor-name');
+ if(card)card.textContent=value.trim()||'Name not entered';
+}
+function k9FocusPhotoSelected(input){
+ const path=input.dataset.path,file=input.files&&input.files[0];if(!path||!file)return;
+ const hidden=document.getElementById('k9Photo_'+path);
+ if(hidden){const transfer=new DataTransfer();transfer.items.add(file);hidden.files=transfer.files;k9EntryPhotoSelected(path,hidden);}
+ const preview=document.getElementById('k9FocusPhotoPreview'),name=document.getElementById('k9FocusPhotoName');
+ if(preview){preview.src=URL.createObjectURL(file);preview.style.display='block';}
+ if(name)name.textContent=file.name;
+}
 function buildPedigreeEntryTree(){
  const host=document.getElementById('pedigreeEntryTree');if(!host)return;
  const depth=Number(document.getElementById('requestedGenerations')?.value)||3;
  const ids={dog:'dogName',sire:'dogSire',dam:'dogDam',sire_sire:'ancestorSireSire',sire_dam:'ancestorSireDam',dam_sire:'ancestorDamSire',dam_dam:'ancestorDamDam'};
- const labels={dog:'Foundation dog',sire:'Sire · father',dam:'Dam · mother',sire_sire:"Sire's sire",sire_dam:"Sire's dam",dam_sire:"Dam's sire",dam_dam:"Dam's dam"};
- const inheritedBreed=document.getElementById('dogBreed')?.value||'',inheritedCross=['crossBreed1','crossBreed2','crossBreed3','crossBreed4'].map(id=>document.getElementById(id)?.value.trim()).filter(Boolean).join(' × ');
- let paths=[],html='<div class="k9-entry-tree-head"><div><strong>BUILD THE PEDIGREE</strong><br><small>Tap any square to speak a name, or type it in. Unknown ancestors can stay blank.</small></div><span class="record-tag">'+depth+' GENERATIONS</span></div><div class="k9-tree-columns">';
- for(let gen=1;gen<=depth;gen++){
-  let nodes=gen===1?['dog']:gen===2?['sire','dam']:gen===3?['sire_sire','sire_dam','dam_sire','dam_dam']:paths.flatMap(path=>[path+'_sire',path+'_dam']);
-  if(gen>=3)paths=nodes.slice();
-  html+='<div class="k9-tree-column gen-col-'+gen+'"><div class="k9-tree-generation">GENERATION '+gen+'</div>';
-  for(const path of nodes){
-   const knownId=ids[path],value=knownId?(document.getElementById(knownId)?.value||''):(k9EntryExtraValues[path]||''),label=labels[path]||path.split('_').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' · '),id='k9Tree_'+path;
-   html+='<div class="k9-tree-square gen-card-'+gen+' '+(gen===1?'root':'')+'"><label for="'+id+'">'+label+'</label><input id="'+id+'" '+(knownId?'data-sync-target="'+knownId+'"':'data-new-ancestor-path="'+path+'"')+' value="'+esc(value)+'" placeholder="Tap to enter name" autocomplete="off" onclick="maybeDictateField(\''+id+'\')" oninput="if(this.dataset.syncTarget)document.getElementById(this.dataset.syncTarget).value=this.value;if(this.dataset.newAncestorPath)k9EntryExtraValues[this.dataset.newAncestorPath]=this.value" onkeydown="stopVoiceForManualTyping()" onblur="this.value=normalizeEnglishPossessives(this.value);if(this.dataset.syncTarget)document.getElementById(this.dataset.syncTarget).value=this.value;if(this.dataset.newAncestorPath)k9EntryExtraValues[this.dataset.newAncestorPath]=this.value">'+'<div class="k9-entry-photo-row"><label class="k9-entry-photo-button" for="k9Photo_'+path+'">＋ Add photo</label><span class="k9-entry-photo-name" id="k9PhotoName_'+path+'">Optional</span><input id="k9Photo_'+path+'" type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="k9EntryPhotoSelected(\''+path+'\',this)"></div><img id="k9PhotoPreview_'+path+'" class="k9-entry-photo-preview" alt="Selected ancestor photo preview" style="display:none"></div>';
+ const inheritedBreed=document.getElementById('dogBreed')?.value||'';
+ const pathsByGeneration={2:['sire','dam']};
+ for(let gen=3;gen<=depth;gen++)pathsByGeneration[gen]=pathsByGeneration[gen-1].flatMap(path=>[path+'_sire',path+'_dam']);
+ let html='<div class="k9-entry-tree-head"><div><strong>BUILD THE PEDIGREE</strong><br><small>Select an ancestor to edit its name and photo. Sire and dam branches stay distinct.</small></div><span class="record-tag">'+depth+' GENERATIONS</span></div>';
+ html+='<div class="k9-pedigree-overview">';
+ html+='<div class="k9-foundation-node"><span>FOUNDATION DOG</span><strong id="k9FoundationName">'+esc(document.getElementById('dogName')?.value||'Dog name will appear here')+'</strong><small>GENERATION 1</small></div>';
+ for(let gen=2;gen<=depth;gen++){
+  const paths=pathsByGeneration[gen]||[];
+  html+='<section class="k9-ancestor-generation"><div class="k9-generation-heading"><span>GENERATION '+gen+'</span><small>'+paths.length+' ancestor'+(paths.length===1?'':'s')+'</small></div><div class="k9-ancestor-grid">';
+  for(const path of paths){
+   const knownId=ids[path],value=knownId?(document.getElementById(knownId)?.value||''):(k9EntryExtraValues[path]||'');
+   const label=path.split('_').map((w,i)=>i===0?(w==='sire'?'Sire':'Dam'):(w==='sire'?'Sire':'Dam')).join(' · ');
+   html+='<button type="button" class="k9-ancestor-card" data-path="'+path+'" onclick="k9SelectPedigreeAncestor(\''+path+'\')"><span class="k9-ancestor-label">'+label+'</span><strong class="k9-ancestor-name">'+esc(value||'Name not entered')+'</strong><small>'+(k9EntryPhotoFiles[path]?'PHOTO ADDED':'SELECT TO EDIT')+'</small></button>';
   }
-  html+='</div>'+(gen<depth?'<div class="k9-tree-link" aria-hidden="true">›</div>':'');
+  html+='</div></section>';
  }
+ html+='</div><section class="k9-ancestor-editor" aria-live="polite"><div class="k9-editor-heading"><div><span class="eyebrow">ANCESTOR DETAILS</span><h3 id="k9FocusTitle">Sire · father</h3><small id="k9FocusPath">GENERATION 2 · SIRE</small></div><span class="k9-editor-mark">EDITING</span></div><label for="k9FocusName">Ancestor name</label><input id="k9FocusName" autocomplete="off" spellcheck="false" placeholder="Enter this ancestor’s name" onclick="maybeDictateField(\'k9FocusName\')" oninput="k9UpdateFocusedAncestor(this)" onblur="this.value=normalizeEnglishPossessives(this.value);k9UpdateFocusedAncestor(this)" onkeydown="stopVoiceForManualTyping()"><div class="k9-focus-photo-row"><div><strong>Ancestor photograph</strong><small id="k9FocusPhotoName">No photo selected</small></div><label class="k9-focus-photo-button" for="k9FocusPhoto">＋ Add photo</label><input id="k9FocusPhoto" type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="k9FocusPhotoSelected(this)"></div><img id="k9FocusPhotoPreview" class="k9-focus-photo-preview" alt="Selected ancestor photo preview" style="display:none"></section>';
  Object.values(ids).forEach(id=>{const field=document.getElementById(id);if(field&&!host.contains(field)&&field.closest('.field'))field.closest('.field').style.display='none'});
- host.innerHTML=html+'</div><div class="k9-tree-note">Sire and dam branches remain separate as the pedigree expands. Scroll horizontally to move through generations.</div>';
+ host.innerHTML=html;
+ const foundation=document.getElementById('dogName');
+ if(foundation)foundation.addEventListener('input',()=>{const name=document.getElementById('k9FoundationName');if(name)name.textContent=foundation.value||'Dog name will appear here';},{once:true});
  const select=document.getElementById('requestedGenerations');
  if(select)select.onchange=()=>selectPedigreeDepth(Number(select.value));
  updatePedigreeDepthCost(depth);
+ const firstPath=k9SelectedAncestorPath.split('_').length<=depth?k9SelectedAncestorPath:'sire';
+ k9SelectPedigreeAncestor(firstPath);
 }
 
 function pedigreeCreditCost(depth){const n=Math.max(1,Math.min(10,Number(depth)||3));return n<=5?1:2}
