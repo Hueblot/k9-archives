@@ -607,16 +607,23 @@ function buildPedigreeEntryTree(){
  }
  Object.values(ids).forEach(id=>{const field=document.getElementById(id);if(field&&!host.contains(field)&&field.closest('.field'))field.closest('.field').style.display='none'});
  host.innerHTML=html+'</div><div class="k9-tree-note">Sire and dam branches remain separate as the pedigree expands. Scroll horizontally to move through generations.</div>';
- const select=document.getElementById('requestedGenerations');if(select)select.onchange=()=>selectPedigreeDepth(Number(select.value));selectPedigreeDepth(depth);
+ const select=document.getElementById('requestedGenerations');
+ if(select)select.onchange=()=>selectPedigreeDepth(Number(select.value));
+ updatePedigreeDepthCost(depth);
 }
 
 function pedigreeCreditCost(depth){const n=Math.max(1,Math.min(10,Number(depth)||3));return n<=5?1:2}
-function selectPedigreeDepth(depth){
- const allowed=Math.max(3,Math.min(10,Number(depth)||3)),select=document.getElementById('requestedGenerations');if(select)select.value=String(allowed);
- const cost=pedigreeCreditCost(allowed),costEl=document.getElementById('selectedDepthCost'),tierEl=document.getElementById('selectedDepthTier');
+function updatePedigreeDepthCost(depth){
+ const allowed=Math.max(3,Math.min(10,Number(depth)||3)),cost=pedigreeCreditCost(allowed);
+ const costEl=document.getElementById('selectedDepthCost'),tierEl=document.getElementById('selectedDepthTier');
  if(costEl)costEl.textContent=cost+' '+(cost===1?'Credit':'Credits');
  if(tierEl)tierEl.textContent=(cost===1?'1–5':'6–10')+' generations';
- if(typeof buildPedigreeEntryTree==='function')buildPedigreeEntryTree();
+}
+function selectPedigreeDepth(depth){
+ const allowed=Math.max(3,Math.min(10,Number(depth)||3)),select=document.getElementById('requestedGenerations');
+ if(select)select.value=String(allowed);
+ updatePedigreeDepthCost(allowed);
+ buildPedigreeEntryTree();
 }
 function buildCertificate(){const map={certName:'printDogName',certBreed:'printBreed',certSex:'printSex',certDob:'printDob',certSire:'printSire',certDam:'printDam',certKennel:'printKennel',certReg:'printReg'};Object.entries(map).forEach(([out,src])=>document.getElementById(out).textContent=document.getElementById(src).value.trim()||'Not provided');document.getElementById('certSireLine').textContent='Sire: '+(document.getElementById('printSire').value.trim()||'Not provided');document.getElementById('certDamLine').textContent='Dam: '+(document.getElementById('printDam').value.trim()||'Not provided')}
 let workspaceTab='dogs';
