@@ -526,8 +526,8 @@ function setPedigreeEntryMode(mode){
  pedigreeEntryMode=mode==='manual'?'manual':'voice';
  if(pedigreeEntryMode==='manual')stopVoiceForManualTyping();
  const manual=document.getElementById('manualEntryMode'),voice=document.getElementById('voiceEntryMode'),help=document.getElementById('entryModeHelp'),status=document.getElementById('voiceStatus');
- if(manual){manual.classList.toggle('secondary',pedigreeEntryMode!=='manual');manual.setAttribute('aria-pressed',String(pedigreeEntryMode==='manual'))}
- if(voice){voice.classList.toggle('secondary',pedigreeEntryMode!=='voice');voice.setAttribute('aria-pressed',String(pedigreeEntryMode==='voice'))}
+ if(manual){manual.classList.toggle('secondary',pedigreeEntryMode!=='manual');manual.setAttribute('aria-pressed',String(pedigreeEntryMode==='manual'));const badge=manual.querySelector('.entry-mode-state');if(badge)badge.textContent=pedigreeEntryMode==='manual'?'ACTIVE':'SELECT'}
+ if(voice){voice.classList.toggle('secondary',pedigreeEntryMode!=='voice');voice.setAttribute('aria-pressed',String(pedigreeEntryMode==='voice'));const badge=voice.querySelector('.entry-mode-state');if(badge)badge.textContent=pedigreeEntryMode==='voice'?'ACTIVE':'SELECT'}
  if(help)help.textContent=pedigreeEntryMode==='voice'?'Voice entry is ready. Tap a name field once to start listening. Listening ends automatically; tap again only when you want another entry. You can always type instead.':'Manual entry is selected. Type directly into the same fields. Switch back to voice at any time.';
  if(status)status.textContent=pedigreeEntryMode==='voice'?'Microphone is idle. Tap a name field when ready.':'Manual entry selected. Microphone is off.';
 }
@@ -690,30 +690,28 @@ let k9EntryExtraBreedValues={};
 let k9EntryExtraCrossValues={};
 let k9EntryPhotoFiles={};
 function k9EntryPhotoSelected(path,input){const file=input.files&&input.files[0];if(!file)return;k9EntryPhotoFiles[path]=file;const label=document.getElementById('k9PhotoName_'+path);if(label)label.textContent=file.name;const preview=document.getElementById('k9PhotoPreview_'+path);if(preview){preview.src=URL.createObjectURL(file);preview.style.display='block'}}
-let k9SelectedAncestorPath='sire';
+let k9SelectedAncestorPath='dog';
+let k9EntryPhotoUrls={};
 function k9SelectPedigreeAncestor(path){
  const depth=Number(document.getElementById('requestedGenerations')?.value)||3;
- const valid=path==='sire'||path==='dam'||/^((sire|dam)(_(sire|dam)){1,8})$/.test(path);
+ const valid=path==='dog'||path==='sire'||path==='dam'||/^((sire|dam)(_(sire|dam)){1,8})$/.test(path);
  if(!valid)return;
  const generation=path.split('_').length;
  if(generation>depth)return;
  k9SelectedAncestorPath=path;
- const ids={sire:'dogSire',dam:'dogDam',sire_sire:'ancestorSireSire',sire_dam:'ancestorSireDam',dam_sire:'ancestorDamSire',dam_dam:'ancestorDamDam'};
- const labels={sire:'Sire · father',dam:'Dam · mother',sire_sire:"Sire's sire",sire_dam:"Sire's dam",dam_sire:"Dam's sire",dam_dam:"Dam's dam"};
+ const ids={dog:'dogName',sire:'dogSire',dam:'dogDam',sire_sire:'ancestorSireSire',sire_dam:'ancestorSireDam',dam_sire:'ancestorDamSire',dam_dam:'ancestorDamDam'};
+ const labels={dog:'Foundation dog',sire:'Sire · father',dam:'Dam · mother',sire_sire:"Sire's sire",sire_dam:"Sire's dam",dam_sire:"Dam's sire",dam_dam:"Dam's dam"};
  const knownId=ids[path],value=knownId?(document.getElementById(knownId)?.value||''):(k9EntryExtraValues[path]||'');
- const label=labels[path]||path.split('_').map((w,i)=>i===0?(w==='sire'?'Sire':'Dam'):(w==='sire'?'Sire':'Dam')).join(' · ');
+ const label=labels[path]||path.split('_').map(w=>w==='sire'?'Sire':'Dam').join(' · ');
  const focus=document.getElementById('k9FocusName'),title=document.getElementById('k9FocusTitle'),pathLabel=document.getElementById('k9FocusPath');
  if(title)title.textContent=label;
- if(pathLabel)pathLabel.textContent='GENERATION '+generation+' · '+path.toUpperCase().replaceAll('_',' / ');
+ if(pathLabel)pathLabel.textContent='GENERATION '+generation+' · '+(path==='dog'?'FOUNDATION DOG':path.toUpperCase().replaceAll('_',' / '));
  if(focus){focus.dataset.path=path;focus.dataset.syncTarget=knownId||'';focus.value=value;focus.placeholder='Enter this ancestor’s name';}
  document.querySelectorAll('.k9-ancestor-card').forEach(card=>card.classList.toggle('selected',card.dataset.path===path));
- const photoName=document.getElementById('k9PhotoName_'+path);
- const photoPreview=document.getElementById('k9PhotoPreview_'+path);
- const photoInput=document.getElementById('k9Photo_'+path);
  const editorPhotoName=document.getElementById('k9FocusPhotoName');
  const editorPreview=document.getElementById('k9FocusPhotoPreview');
- if(editorPhotoName)editorPhotoName.textContent=photoName?.textContent||'No photo selected';
- if(editorPreview){editorPreview.src=photoPreview?.src||'';editorPreview.style.display=photoPreview&&photoPreview.style.display!=='none'?'block':'none';}
+ if(editorPhotoName)editorPhotoName.textContent=k9EntryPhotoFiles[path]?.name||'No photo selected';
+ if(editorPreview){editorPreview.src=k9EntryPhotoUrls[path]||'';editorPreview.style.display=k9EntryPhotoUrls[path]?'block':'none';}
  const editorInput=document.getElementById('k9FocusPhoto');
  if(editorInput)editorInput.dataset.path=path;
 }
@@ -724,14 +722,15 @@ function k9UpdateFocusedAncestor(input){
  else k9EntryExtraValues[path]=value;
  const card=document.querySelector('.k9-ancestor-card[data-path="'+path+'"] .k9-ancestor-name');
  if(card)card.textContent=value.trim()||'Name not entered';
+ if(path==='dog'){const root=document.getElementById('k9FoundationName');if(root)root.textContent=value.trim()||'Dog name will appear here';}
 }
 function k9FocusPhotoSelected(input){
  const path=input.dataset.path,file=input.files&&input.files[0];if(!path||!file)return;
- const hidden=document.getElementById('k9Photo_'+path);
- if(hidden){const transfer=new DataTransfer();transfer.items.add(file);hidden.files=transfer.files;k9EntryPhotoSelected(path,hidden);}
+ k9EntryPhotoFiles[path]=file;k9EntryPhotoUrls[path]=URL.createObjectURL(file);
  const preview=document.getElementById('k9FocusPhotoPreview'),name=document.getElementById('k9FocusPhotoName');
- if(preview){preview.src=URL.createObjectURL(file);preview.style.display='block';}
+ if(preview){preview.src=k9EntryPhotoUrls[path];preview.style.display='block';}
  if(name)name.textContent=file.name;
+ const card=document.querySelector('.k9-ancestor-card[data-path="'+path+'"] small');if(card)card.textContent='PHOTO ADDED';
 }
 function buildPedigreeEntryTree(){
  const host=document.getElementById('pedigreeEntryTree');if(!host)return;
@@ -742,7 +741,7 @@ function buildPedigreeEntryTree(){
  for(let gen=3;gen<=depth;gen++)pathsByGeneration[gen]=pathsByGeneration[gen-1].flatMap(path=>[path+'_sire',path+'_dam']);
  let html='<div class="k9-entry-tree-head"><div><strong>BUILD THE PEDIGREE</strong><br><small>Select an ancestor to edit its name and photo. Sire and dam branches stay distinct.</small></div><span class="record-tag">'+depth+' GENERATIONS</span></div>';
  html+='<div class="k9-pedigree-overview">';
- html+='<div class="k9-foundation-node"><span>FOUNDATION DOG</span><strong id="k9FoundationName">'+esc(document.getElementById('dogName')?.value||'Dog name will appear here')+'</strong><small>GENERATION 1</small></div>';
+ html+='<button type="button" class="k9-foundation-node" data-path="dog" onclick="k9SelectPedigreeAncestor(\'dog\')"><span>FOUNDATION DOG</span><strong id="k9FoundationName">'+esc(document.getElementById('dogName')?.value||'Dog name will appear here')+'</strong><small>GENERATION 1 · SELECT TO EDIT</small></button>';
  for(let gen=2;gen<=depth;gen++){
   const paths=pathsByGeneration[gen]||[];
   html+='<section class="k9-ancestor-generation"><div class="k9-generation-heading"><span>GENERATION '+gen+'</span><small>'+paths.length+' ancestor'+(paths.length===1?'':'s')+'</small></div><div class="k9-ancestor-grid">';
@@ -761,7 +760,7 @@ function buildPedigreeEntryTree(){
  const select=document.getElementById('requestedGenerations');
  if(select)select.onchange=()=>selectPedigreeDepth(Number(select.value));
  updatePedigreeDepthCost(depth);
- const firstPath=k9SelectedAncestorPath.split('_').length<=depth?k9SelectedAncestorPath:'sire';
+ const firstPath=k9SelectedAncestorPath==='dog'||k9SelectedAncestorPath.split('_').length<=depth?k9SelectedAncestorPath:'sire';
  k9SelectPedigreeAncestor(firstPath);
 }
 
