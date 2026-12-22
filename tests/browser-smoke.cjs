@@ -55,7 +55,7 @@ const assert = require('node:assert/strict');
     // Add a Dog defaults to voice; corrections never require switching to manual.
     await page.locator('nav [data-view="add"]').click();
     assert.equal(await page.locator('#voiceEntryMode').getAttribute('aria-pressed'), 'true');
-    const voiceField = page.locator('#k9Tree_dog');
+    const voiceField = page.locator('#k9FocusName');
     for (const [transcript, expected] of [
       ["Jones's Hublot", "Jones' Hublot"],
       ["Jones's Hublot H U E B L O T", "Jones' HUEBLOT"],
@@ -65,7 +65,7 @@ const assert = require('node:assert/strict');
       await page.evaluate(value => { window.__speechTranscript = value; }, transcript);
       await voiceField.click();
       await page.waitForFunction(expected => {
-        const input = document.querySelector('#k9Tree_dog');
+        const input = document.querySelector('#k9FocusName');
         const status = document.querySelector('#voiceStatus');
         return input.value === expected && status.textContent.includes('Review the text before saving.');
       }, expected);
@@ -84,7 +84,7 @@ const assert = require('node:assert/strict');
     ]) {
       await page.evaluate(value => { window.__speechTranscript = value; }, transcript);
       await voiceField.click();
-      await page.waitForFunction(() => document.querySelector('#k9Tree_dog').value.length > 0);
+      await page.waitForFunction(() => document.querySelector('#k9FocusName').value.length > 0);
       await page.waitForTimeout(30);
       assert.equal(await voiceField.inputValue(), expected, 'Voice possessive normalization: ' + transcript);
     }
@@ -92,27 +92,29 @@ const assert = require('node:assert/strict');
     await page.locator('#manualEntryMode').click();
     assert.equal(await page.locator('#manualEntryMode').getAttribute('aria-pressed'), 'true');
     // Manual entry applies the same clean surname possessive convention on blur.
-    await page.locator('#k9Tree_dog').fill("Jones's Hublot");
-    await page.locator('#k9Tree_dog').evaluate(el => el.blur());
+    await page.locator('#k9FocusName').fill("Jones's Hublot");
+    await page.locator('#k9FocusName').evaluate(el => el.blur());
     assert.equal(await page.locator('#dogName').inputValue(), "Jones' Hublot");
-    await page.locator('#k9Tree_dog').fill('Thomases Hublot');
-    await page.locator('#k9Tree_dog').evaluate(el => el.blur());
+    await page.locator('#k9FocusName').fill('Thomases Hublot');
+    await page.locator('#k9FocusName').evaluate(el => el.blur());
     assert.equal(await page.locator('#dogName').inputValue(), "Thomas' Hublot");
-    await page.locator('#k9Tree_dog').fill('Jameses Hublot');
-    await page.locator('#k9Tree_dog').evaluate(el => el.blur());
+    await page.locator('#k9FocusName').fill('Jameses Hublot');
+    await page.locator('#k9FocusName').evaluate(el => el.blur());
     assert.equal(await page.locator('#dogName').inputValue(), "James' Hublot");
-    await page.locator('#k9Tree_dog').fill("Ashley's Hublot");
-    await page.locator('#k9Tree_dog').evaluate(el => el.blur());
+    await page.locator('#k9FocusName').fill("Ashley's Hublot");
+    await page.locator('#k9FocusName').evaluate(el => el.blur());
     assert.equal(await page.locator('#dogName').inputValue(), "Ashley's Hublot");
-    await page.locator('#k9Tree_dog').fill('K9 Health Check Test');
+    await page.locator('#k9FocusName').fill('K9 Health Check Test');
     await page.locator('#dogBreed').fill('French Terrier');
     await page.locator('#dogSex').selectOption('Male');
     await page.locator('#dogDob').fill('2024-01-15');
     await page.locator('#dogKennel').fill('Health Check Kennel');
     await page.locator('#dogReg').fill('K9-TEST-001');
-    await page.locator('#k9Tree_sire').fill('Test Sire');
-    await page.locator('#k9Tree_dam').fill('Test Dam');
-    assert.equal(await page.locator('#add input[type="file"]').count(), await page.locator('#pedigreeEntryTree .k9-entry-photo-row input[type="file"]').count(), 'Photo uploads must be limited to the optional pedigree-square photos.');
+    await page.locator('.k9-ancestor-card[data-path="sire"]').click();
+    await page.locator('#k9FocusName').fill('Test Sire');
+    await page.locator('.k9-ancestor-card[data-path="dam"]').click();
+    await page.locator('#k9FocusName').fill('Test Dam');
+    assert.equal(await page.locator('#add input[type="file"]').count(), 1, 'The focused ancestor editor should expose one deliberate photo control at a time.');
     assert.equal(await page.locator('#add input[type="url"]').count(), 0, 'Add a Dog must not offer URL imports.');
     assert.deepEqual(await page.locator('#requestedGenerations option').evaluateAll(options => options.map(o => o.value)), ['3','4','5','6','7','8','9','10'], 'All pedigree depths from three through ten should be offered.');
     assert.equal(await page.locator('.credit-package').count(), 3, 'The Credit Center should show only the three approved purchase packages.');
@@ -131,8 +133,19 @@ const assert = require('node:assert/strict');
       assert.equal(await page.locator('#requestedGenerations').inputValue(), depth, `Depth selector should retain ${depth} generations.`);
       assert.equal(await page.locator('#selectedDepthCost').textContent(), Number(depth) <= 5 ? '1 Credit' : '2 Credits', `Depth ${depth} should show the correct credit cost.`);
       assert.equal(await page.locator('#selectedDepthTier').textContent(), Number(depth) <= 5 ? '1–5 generations' : '6–10 generations');
-      assert.equal(await page.locator('#pedigreeEntryTree .k9-tree-column').count(), Number(depth), `Depth ${depth} should render the matching number of pedigree generations.`);
+      assert.equal(await page.locator('#pedigreeEntryTree .k9-ancestor-generation').count(), Number(depth)-1, `Depth ${depth} should render every ancestor generation.`);
+      assert.equal(await page.locator('#pedigreeEntryTree .k9-ancestor-card').count(), Math.pow(2,Number(depth))-2, `Depth ${depth} should render every ancestor position.`);
     }
+    // Compact two-column lineage board remains within the mobile viewport without horizontal clipping.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.locator('#requestedGenerations').selectOption('4');
+    const mobileBoard = await page.locator('#pedigreeEntryTree').evaluate(el => ({scrollWidth:el.scrollWidth,clientWidth:el.clientWidth,cardCount:el.querySelectorAll('.k9-ancestor-card').length}));
+    assert.ok(mobileBoard.scrollWidth <= mobileBoard.clientWidth + 2, 'The four-generation pedigree workspace must not require horizontal scrolling on a phone.');
+    assert.equal(mobileBoard.cardCount, 14, 'Four generations should display all fourteen ancestor positions.');
+    await page.locator('#requestedGenerations').selectOption('5');
+    assert.equal(await page.locator('#pedigreeEntryTree .k9-ancestor-card').count(), 30, 'Five generations should retain all thirty ancestor positions.');
+    await page.setViewportSize({ width: 1365, height: 900 });
+
     await page.evaluate(() => {
       state.dogs = [{ id: 'smoke-record', name: 'Pedigree Smoke Test', breed: 'French Terrier', sex: 'Male', sire_name: 'Smoke Sire', dam_name: 'Smoke Dam', kennel: 'Test Kennel', registration: 'K9-SMOKE-01', date_of_birth: '2024-01-15', review_status: 'pending_review', pedigree_data: { version: 2, pedigree: { sire: 'Smoke Sire', dam: 'Smoke Dam' }, ancestors: { sire_sire: 'Grand Sire', dam_sire: 'Grand Sire' }, requested_generations: 5, photos: {} } }];
       renderDogs();
