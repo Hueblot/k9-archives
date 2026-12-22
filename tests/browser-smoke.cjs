@@ -112,7 +112,7 @@ const assert = require('node:assert/strict');
     await page.locator('#dogReg').fill('K9-TEST-001');
     await page.locator('#k9Tree_sire').fill('Test Sire');
     await page.locator('#k9Tree_dam').fill('Test Dam');
-    assert.equal(await page.locator('#add input[type="file"]').count(), 0, 'Add a Dog must remain a simple text/voice form without photo uploads.');
+    assert.equal(await page.locator('#add input[type="file"]').count(), await page.locator('#pedigreeEntryTree .k9-entry-photo-row input[type="file"]').count(), 'Photo uploads must be limited to the optional pedigree-square photos.');
     assert.equal(await page.locator('#add input[type="url"]').count(), 0, 'Add a Dog must not offer URL imports.');
     assert.deepEqual(await page.locator('#requestedGenerations option').evaluateAll(options => options.map(o => o.value)), ['3','4','5','6','7','8','9','10'], 'All pedigree depths from three through ten should be offered.');
     assert.equal(await page.locator('.credit-package').count(), 3, 'The Credit Center should show only the three approved purchase packages.');
