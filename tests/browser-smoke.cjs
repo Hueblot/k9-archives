@@ -114,6 +114,7 @@ const assert = require('node:assert/strict');
     await page.locator('#k9Tree_dam').fill('Test Dam');
     assert.match(await page.locator('.gen-col-2 .k9-tree-square > label').nth(0).textContent(), /Male/, 'The sire-side ancestor should be labeled male.');
     assert.match(await page.locator('.gen-col-2 .k9-tree-square > label').nth(1).textContent(), /Female/, 'The dam-side ancestor should be labeled female.');
+    await page.locator('.gen-col-2 .k9-ancestor-breed').first().locator('summary').click();
     assert.equal(await page.locator('#k9Breed_sire').inputValue(), 'French Terrier', 'Ancestor breed should inherit the foundation dog breed by default.');
     await page.locator('#k9Breed_sire').fill('Rottly');
     assert.equal(await page.locator('#k9Breed_sire').inputValue(), 'Rottly', 'An ancestor breed can be explicitly overridden.');
