@@ -581,14 +581,18 @@ async function saveDog(){
   const res=await fetch(cfg.url+'/rest/v1/dogs',{method:'POST',headers:{apikey:cfg.key,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify(record)});
   const body=await res.text();if(!res.ok)throw new Error('Supabase HTTP '+res.status+(body?': '+body.slice(0,900):''));
   const saved=JSON.parse(body||'[]')[0];if(!saved||!saved.id)throw Error('The server did not return the saved record ID.');
-  ['dogName','dogBreed','dogSex','dogDob','dogKennel','dogReg','dogSire','dogDam','ancestorSireSire','ancestorSireDam','ancestorDamSire','ancestorDamDam'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});k9EntryExtraValues={};
+  const photoErrors=[];for(const [photoKey,photoFile] of Object.entries(k9EntryPhotoFiles)){try{pedigreeData.photos[photoKey]=await uploadK9Photo(photoFile,session.user.id,saved.id,photoKey,session,cfg)}catch(photoError){photoErrors.push(photoKey+': '+photoError.message)}}
+  if(Object.keys(pedigreeData.photos).length){const photoSave=await fetch(cfg.url+'/rest/v1/dogs?id=eq.'+encodeURIComponent(saved.id),{method:'PATCH',headers:{apikey:cfg.key,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({pedigree_data:pedigreeData})});if(!photoSave.ok)photoErrors.push('Photo references could not be saved (HTTP '+photoSave.status+').')}
+  ['dogName','dogBreed','dogSex','dogDob','dogKennel','dogReg','dogSire','dogDam','ancestorSireSire','ancestorSireDam','ancestorDamSire','ancestorDamDam'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});k9EntryExtraValues={};k9EntryPhotoFiles={};
   document.getElementById('requestedGenerations').value='3';
   await loadMyDogs();const savedIndex=state.dogs.findIndex(d=>String(d.id)===String(saved.id));show('mydogs');if(savedIndex>=0)await openDogRecord(savedIndex);
-  alert('Pedigree saved to your private K9 Archives account and submitted for review.');
+  alert('Pedigree saved to your private K9 Archives account and submitted for review.'+(photoErrors.length?' Some photos could not be attached: '+photoErrors.join(' · '):''));
  }catch(e){alert('SAVE FAILED — the record was not confirmed as saved.\n\n'+(e.message||'Unknown network error'))}
 }
 function prefillCertificate(){const pairs=[['printDogName','dogName'],['printBreed','dogBreed'],['printSex','dogSex'],['printDob','dogDob'],['printSire','dogSire'],['printDam','dogDam'],['printKennel','dogKennel'],['printReg','dogReg']];pairs.forEach(([p,d])=>{const a=document.getElementById(p),b=document.getElementById(d);if(a&&b&&!a.value)a.value=b.value});buildCertificate()}
 let k9EntryExtraValues={};
+let k9EntryPhotoFiles={};
+function k9EntryPhotoSelected(path,input){const file=input.files&&input.files[0];if(!file)return;k9EntryPhotoFiles[path]=file;const label=document.getElementById('k9PhotoName_'+path);if(label)label.textContent=file.name;const preview=document.getElementById('k9PhotoPreview_'+path);if(preview){preview.src=URL.createObjectURL(file);preview.style.display='block'}}
 function buildPedigreeEntryTree(){
  const host=document.getElementById('pedigreeEntryTree');if(!host)return;
  const depth=Number(document.getElementById('requestedGenerations')?.value)||3;
@@ -601,7 +605,7 @@ function buildPedigreeEntryTree(){
   html+='<div class="k9-tree-column"><div class="k9-tree-generation">GENERATION '+gen+'</div>';
   for(const path of nodes){
    const knownId=ids[path],value=knownId?(document.getElementById(knownId)?.value||''):(k9EntryExtraValues[path]||''),label=labels[path]||path.split('_').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' · '),id='k9Tree_'+path;
-   html+='<div class="k9-tree-square '+(gen===1?'root':'')+'"><label for="'+id+'">'+label+'</label><input id="'+id+'" '+(knownId?'data-sync-target="'+knownId+'"':'data-new-ancestor-path="'+path+'"')+' value="'+esc(value)+'" placeholder="Tap to enter name" autocomplete="off" onclick="maybeDictateField(\''+id+'\')" oninput="if(this.dataset.syncTarget)document.getElementById(this.dataset.syncTarget).value=this.value" onkeydown="stopVoiceForManualTyping()" onblur="this.value=normalizeEnglishPossessives(this.value);if(this.dataset.syncTarget)document.getElementById(this.dataset.syncTarget).value=this.value;if(this.dataset.newAncestorPath)k9EntryExtraValues[this.dataset.newAncestorPath]=this.value"></div>';
+   html+='<div class="k9-tree-square '+(gen===1?'root':'')+'"><label for="'+id+'">'+label+'</label><input id="'+id+'" '+(knownId?'data-sync-target="'+knownId+'"':'data-new-ancestor-path="'+path+'"')+' value="'+esc(value)+'" placeholder="Tap to enter name" autocomplete="off" onclick="maybeDictateField(\''+id+'\')" oninput="if(this.dataset.syncTarget)document.getElementById(this.dataset.syncTarget).value=this.value" onkeydown="stopVoiceForManualTyping()" onblur="this.value=normalizeEnglishPossessives(this.value);if(this.dataset.syncTarget)document.getElementById(this.dataset.syncTarget).value=this.value;if(this.dataset.newAncestorPath)k9EntryExtraValues[this.dataset.newAncestorPath]=this.value"><div class="k9-entry-photo-row"><label class="k9-entry-photo-button" for="k9Photo_'+path+'">＋ Add photo</label><span class="k9-entry-photo-name" id="k9PhotoName_'+path+'">Optional</span><input id="k9Photo_'+path+'" type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="k9EntryPhotoSelected(\''+path+'\',this)"></div><img id="k9PhotoPreview_'+path+'" class="k9-entry-photo-preview" alt="Selected ancestor photo preview" style="display:none"></div>';
   }
   html+='</div>'+(gen<depth?'<div class="k9-tree-link" aria-hidden="true">›</div>':'');
  }
@@ -903,4 +907,12 @@ const cfgOnStart=getDbConfig();if(cfgOnStart.url&&cfgOnStart.key)initAccount();e
 .k9-tree-note{color:#e2eaf0}
 @media(max-width:680px){.k9-entry-tree{padding:13px}.k9-tree-column{padding:7px}}
 
+</style>
+
+<style>
+.k9-entry-photo-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:2px}
+.k9-entry-photo-button{display:inline-flex;align-items:center;justify-content:center;padding:5px 8px;border:1px solid rgba(229,239,247,.38);border-radius:5px;background:rgba(20,30,39,.36);color:#f1f5f8!important;font-size:10px!important;letter-spacing:.02em!important;text-transform:none!important;cursor:pointer}
+.k9-entry-photo-button:hover{border-color:#c7ef83;background:rgba(183,243,74,.12)}
+.k9-entry-photo-name{font-size:10px;color:#e1e9ef}
+.k9-entry-photo-preview{width:100%;max-height:105px;object-fit:cover;border-radius:6px;border:1px solid rgba(235,242,247,.35);margin-top:4px}
 </style>
