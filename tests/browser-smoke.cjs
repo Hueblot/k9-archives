@@ -103,7 +103,11 @@ const assert = require('node:assert/strict');
     for (const id of ['photoDog','photoSire','photoDam','photoSireSire','photoSireDam','photoDamSire','photoDamDam']) {
       assert.equal(await page.locator('#' + id).getAttribute('type'), 'file', 'Family photo input should be available: ' + id);
     }
-    assert.deepEqual(await page.locator('#requestedGenerations option').evaluateAll(options => options.map(o => o.value)), ['3','5','8','10'], 'Only the supported pedigree depths should be offered.');
+    assert.deepEqual(await page.locator('#requestedGenerations option').evaluateAll(options => options.map(o => o.value)), ['3','5','8'], 'Only the supported pedigree depths should be offered.');
+    assert.equal(await page.locator('.generation-card').count(), 3, 'The builder should show three clear depth options.');
+    await page.locator('.generation-card[data-depth="8"]').click();
+    assert.equal(await page.locator('#requestedGenerations').inputValue(), '8');
+    assert.ok(await page.locator('.generation-card[data-depth="8"]').evaluate(el => el.classList.contains('active')));
     await page.evaluate(() => {
       state.dogs = [{ id: 'smoke-record', name: 'Pedigree Smoke Test', breed: 'French Terrier', sex: 'Male', sire_name: 'Smoke Sire', dam_name: 'Smoke Dam', kennel: 'Test Kennel', registration: 'K9-SMOKE-01', date_of_birth: '2024-01-15', review_status: 'pending_review', pedigree_data: { version: 2, pedigree: { sire: 'Smoke Sire', dam: 'Smoke Dam' }, ancestors: { sire_sire: 'Grand Sire' }, requested_generations: 5, photos: {} } }];
       renderDogs();
@@ -114,7 +118,7 @@ const assert = require('node:assert/strict');
     assert.equal(await page.locator('#detailDogTitle').textContent(), 'Pedigree Smoke Test');
     assert.equal(await page.locator('#detailName_sire_sire').inputValue(), 'Grand Sire');
     assert.equal(await page.locator('#detailGeneration').inputValue(), '5');
-    assert.equal(await page.locator('#detailGeneration option').count(), 4);
+    assert.equal(await page.locator('#detailGeneration option').count(), 3);
     assert.equal(await page.locator('#extendedAncestorFields details').count(), 2, 'A five-generation pedigree should expose generations four and five.');
     assert.equal(await page.locator('#extendedAncestorFields details').first().locator('summary').textContent(), 'Generation 4 · 8 ancestors');
     assert.equal(await page.locator('#detailPhoto_dog').getAttribute('type'), 'file');
