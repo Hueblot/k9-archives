@@ -371,8 +371,8 @@ function maybeDictateField(id){if(pedigreeEntryMode==='voice')dictateInto(id)}
 function voiceSupport(){return window.SpeechRecognition||window.webkitSpeechRecognition||null}
 function normalizeSpokenSpelling(transcript){
  let value=String(transcript||'').trim().replace(/[.,;:]+$/,'');
- value=value.replace(/\\b([A-Za-z])(?:-([A-Za-z])){2,}\\b/g,match=>match.replace(/-/g,'').toUpperCase());
- const tokens=value.split(/\\s+/),letters=[];
+ value=value.replace(/\b([A-Za-z])(?:-([A-Za-z])){2,}\b/g,match=>match.replace(/-/g,'').toUpperCase());
+ const tokens=value.split(/\s+/),letters=[];
  for(let i=tokens.length-1;i>=0&&/^[A-Za-z]$/.test(tokens[i]);i--)letters.unshift(tokens[i].toUpperCase());
  if(letters.length>=3){tokens.splice(tokens.length-letters.length,letters.length,letters.join(''));value=tokens.join(' ')}
  return value.trim();
