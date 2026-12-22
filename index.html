@@ -568,11 +568,11 @@ function toggleCrossbreedFields(){const panel=document.getElementById('crossbree
 
 async function persistPedigreeAncestorRecords(rootRecord,pedigreeData,ownerId,session,cfg,baseBreed,breedClassification,contributingBreeds){
  const a=pedigreeData.ancestors||{},p=pedigreeData.pedigree||{},depth=Math.max(2,Math.min(10,Number(pedigreeData.requested_generations)||3));
- const nodes=[],seen=new Set();let level=['sire','dam'];
+ const nodes=[];let level=['sire','dam'];
  for(let gen=2;gen<=depth;gen++){
   for(const path of level){
    const name=path==='sire'?p.sire:path==='dam'?p.dam:a[path],clean=String(name||'').trim();
-   if(clean){const key=clean.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');if(!seen.has(key)){seen.add(key);nodes.push({path,name:clean,sireName:a[path+'_sire']||null,damName:a[path+'_dam']||null})}}
+   if(clean)nodes.push({path,name:clean,sireName:a[path+'_sire']||null,damName:a[path+'_dam']||null});
   }
   level=level.flatMap(path=>[path+'_sire',path+'_dam']);
  }
@@ -590,7 +590,7 @@ async function persistPedigreeAncestorRecords(rootRecord,pedigreeData,ownerId,se
   const saved=JSON.parse(body||'[]')[0];if(!saved||!saved.id)throw Error('The archive did not return an ID for ancestor '+node.name+'.');
   ids[node.path]=saved.id;created.push(saved);byName.set(k,[saved]);
  }
- pedigreeData.ancestor_record_ids=ids;return {ids,created,ambiguous};
+ pedigreeData.ancestor_record_ids=ids;pedigreeData.ancestor_breed_data={};for(const node of nodes)pedigreeData.ancestor_breed_data[node.path]={breed:baseBreed,breed_classification:breedClassification,contributing_breeds:breedClassification==='crossbreed'?contributingBreeds:[],inferred:true};return {ids,created,ambiguous};
 }
 async function saveDog(){
  ['dogName','dogKennel','dogSire','dogDam'].forEach(normalizeDogNameField);
@@ -782,11 +782,13 @@ async function saveDogDetail(index){
  try{
   const photoIssues=[];
   for(const input of document.querySelectorAll('#detailDogContent [data-ancestor-photo]')){const key=input.dataset.ancestorPhoto,file=input.files&&input.files[0];if(file){try{pd.photos[key]=await uploadK9Photo(file,session.user.id,d.id,key,session,cfg)}catch(e){photoIssues.push(e.message||('Upload failed: '+key))}}}
-  const payload={pedigree_data:pd,sire_name:values.sire,dam_name:values.dam};
+  let ancestorIndexIssue='';
+ try{const result=await persistPedigreeAncestorRecords(d,pd,session.user.id,session,cfg,d.breed||'Unknown breed',pd.breed_classification||'single_breed',Array.isArray(pd.contributing_breeds)?pd.contributing_breeds:[]);if(result.ambiguous.length)ancestorIndexIssue='Multiple existing matches were found for: '+result.ambiguous.join(', ')+'.'}catch(e){ancestorIndexIssue=e.message||'Ancestor indexing failed.'}
+ const payload={pedigree_data:pd,sire_name:values.sire,dam_name:values.dam};
   const r=await fetch(cfg.url+'/rest/v1/dogs?id=eq.'+encodeURIComponent(d.id),{method:'PATCH',headers:{apikey:cfg.key,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(payload)});
   if(!r.ok)throw Error('Could not save pedigree details (HTTP '+r.status+'): '+(await r.text()).slice(0,400));
   await loadMyDogs();const updatedIndex=state.dogs.findIndex(x=>String(x.id)===String(d.id));if(updatedIndex>=0)await openDogRecord(updatedIndex);
-  alert(photoIssues.length?'Pedigree details saved, but some photos could not be attached: '+photoIssues.join(' · '):'Pedigree details saved.');
+  alert('Pedigree details saved.'+(ancestorIndexIssue?' Ancestor indexing needs attention: '+ancestorIndexIssue:'')+(photoIssues.length?' Some photos could not be attached: '+photoIssues.join(' · '):''));
  }catch(e){alert(e.message||'Could not save pedigree details.')}
 }
 
