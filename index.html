@@ -190,7 +190,8 @@ async function saveDog(){
  const name=document.getElementById('dogName').value.trim(),breed=document.getElementById('dogBreed').value.trim();
  if(!name||!breed){alert('Please enter the dog’s name and breed.');return}
  const notes=document.getElementById('dogNotes').value;
- const record={name,breed,sex:document.getElementById('dogSex').value||null,date_of_birth:document.getElementById('dogDob').value||null,kennel:document.getElementById('dogKennel').value||null,registration:document.getElementById('dogReg').value||null,sire_name:document.getElementById('dogSire').value||null,dam_name:document.getElementById('dogDam').value||null,source_url:(notes.match(/https?:\\/\\/[^\\s]+/)||[])[0]||null,source_notes:notes||null,source_type:'external',review_status:'pending_review',pedigree_data:window.k9ImportedPedigree||null};
+ const sourceUrl=notes.split(/\s+/).find(x=>/^https?:\/\//i.test(x))||null;
+ const record={name,breed,sex:document.getElementById('dogSex').value||null,date_of_birth:document.getElementById('dogDob').value||null,kennel:document.getElementById('dogKennel').value||null,registration:document.getElementById('dogReg').value||null,sire_name:document.getElementById('dogSire').value||null,dam_name:document.getElementById('dogDam').value||null,source_url:sourceUrl,source_notes:notes||null,source_type:'external',review_status:'pending_review',pedigree_data:window.k9ImportedPedigree||null};
  const cfg=getDbConfig();
  if(!cfg.url||!cfg.key){alert('Supabase is not connected on this device. Open Account and save/test the Project URL and public key before submitting.');return}
  try{
@@ -199,7 +200,7 @@ async function saveDog(){
   if(!res.ok)throw new Error('Supabase HTTP '+res.status+(body?': '+body.slice(0,900):''));
   alert('Submitted to the shared K9 Archives database for review. It will not appear publicly until approved.');
   return;
- }catch(e){alert('SUBMISSION FAILED — no local draft was created.\\n\\n'+(e.message||'Unknown network error')+'\\n\\nYour form is still here. Copy or screenshot this error so we can diagnose the database.');return}
+ }catch(e){alert('SUBMISSION FAILED — no local draft was created.\n\n'+(e.message||'Unknown network error')+'\n\nYour form is still here. Copy or screenshot this error so we can diagnose the database.');return}
 }
 function startPedigreeDictation(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition,status=document.getElementById('voiceStatus');if(!SR){status.textContent='Speech recognition is not supported here. Use your phone keyboard microphone in the notes field.';document.getElementById('pedigreeCaptureNotes').focus();return}const rec=new SR();rec.lang='en-US';rec.continuous=true;rec.interimResults=false;status.textContent='Listening… speak the dog names and relationships.';rec.onresult=e=>{let t='';for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)t+=e.results[i][0].transcript+' ';document.getElementById('pedigreeCaptureNotes').value+=' '+t.trim()};rec.onerror=e=>status.textContent='Voice input stopped: '+e.error;rec.onend=()=>status.textContent='Voice dictation ended.';rec.start()}
 function appendCaptureNotes(){const n=document.getElementById('pedigreeCaptureNotes').value.trim();if(!n){alert('Enter or dictate pedigree notes first.');return}const box=document.getElementById('dogNotes');box.value+=(box.value?'\\n\\n':'')+n;box.scrollIntoView({behavior:'smooth',block:'center'});alert('Notes added. Review them before saving.')}
@@ -209,10 +210,13 @@ function renderDogs(){document.getElementById('slots5').textContent=state.slots5
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function getDbConfig(){try{return JSON.parse(localStorage.getItem('k9dbconfig')||'{}')}catch(e){return {}}}
 async function saveDatabaseConfig(){
- const url=document.getElementById('supabaseUrl').value.trim().replace(/\\/$/,'');
+ const rawUrl=document.getElementById('supabaseUrl').value.trim();
+ const url=rawUrl.replace(/\/+$/,'');
  const key=document.getElementById('supabaseAnon').value.trim();
  const status=document.getElementById('dbStatus');
- if(!/^https:\\/\\/[a-z0-9-]+\\.supabase\\.co$/i.test(url)||!key){status.textContent='Enter a valid Supabase Project URL and public key.';return}
+ let parsed;
+ try{parsed=new URL(url)}catch(e){status.textContent='Enter a valid Supabase Project URL.';return}
+ if(parsed.protocol!=='https:'||!parsed.hostname.endsWith('.supabase.co')||!key){status.textContent='Enter the HTTPS Supabase Project URL and public publishable/anon key.';return}
  localStorage.setItem('k9dbconfig',JSON.stringify({url,key}));
  status.textContent='Saved. Testing database access…';
  try{
