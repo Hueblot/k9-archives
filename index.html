@@ -356,9 +356,8 @@ function k9NameSimilarity(a,b){a=normalizeK9Name(a);b=normalizeK9Name(b);if(!a||
 async function checkPedigreeName(fieldId){
  const input=document.getElementById(fieldId),panel=document.getElementById('nameRecognitionPanel');if(!input||!panel)return;
  const value=input.value.trim();if(value.length<3)return;
- const token=value.split(/\s+/).find(x=>x.length>=3)||value;
+ const firstToken=value.split(/\s+/).find(x=>x.length>=3)||value;const token=firstToken.slice(0,3);
  const cfg=getDbConfig();if(!cfg.url||!cfg.key){panel.textContent='NAME RECOGNITION · Database connection is not configured. Name matching is unavailable; this does not affect manual entry.';return}
- const checkKey=fieldId+':'+value;if(k9NameChecks[checkKey])return;
  panel.textContent='NAME RECOGNITION · Comparing “'+value+'” with approved K9 Archives records…';
  try{
   const params=new URLSearchParams({select:'id,name,breed,kennel,registration,sire_name,dam_name',review_status:'eq.approved',name:'ilike.*'+token.replace(/[,*()]/g,'')+'*',limit:'40'});
