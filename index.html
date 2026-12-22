@@ -177,7 +177,8 @@ footer{border-color:#424a53}
 <footer><div class="shell row"><span>© 2026 K9 Archives · The Home of K9 Legacies</span><span>CANINE PEDIGREE DATABASE</span></div></footer>
 <script>
 const state={dogs:[],slots5:0,slots10:0};
-function render(){renderDogs()}\nfunction load(){try{Object.assign(state,JSON.parse(localStorage.getItem('k9demo')||'{}'))}catch(e){}render()}
+function render(){renderDogs()}
+function load(){try{Object.assign(state,JSON.parse(localStorage.getItem('k9demo')||'{}'))}catch(e){}render()}
 function persist(){localStorage.setItem('k9demo',JSON.stringify(state));render()}
 function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));if(id==='mydogs')renderDogs();if(id==='certificate')prefillCertificate();if(window.innerWidth<=760)document.getElementById('nav').style.display='none';window.scrollTo({top:0,behavior:'smooth'})}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.view));
