@@ -126,22 +126,22 @@ footer{border-color:#424a53}
   <p>Discover breeds. Search dogs. Trace bloodlines. Preserve canine history.</p>
   <div class="home-dashboard">
    <div class="home-panel">
-    <label for="breedHome">01 / BREED SEARCH</label>
+    <label for="breedHome">BREED SEARCH</label>
     <div class="search"><input id="breedHome" list="recognizedBreeds" placeholder="Search for a breed..."><datalist id="recognizedBreeds"><option>American Pit Bull Terrier</option><option>Staffordshire Bull Terrier</option><option>French Bulldog</option><option>American Bully</option><option>German Shepherd Dog</option><option>Rottweiler</option><option>Golden Retriever</option><option>Chow Chow</option><option>Boxer</option><option>Doberman Pinscher</option><option>American Staffordshire Terrier</option><option>Border Collie</option><option>Belgian Malinois</option><option>Great Dane</option><option>Standard Poodle</option><option>Mixed Breed / Crossbreed</option></datalist><button class="btn" onclick="searchBreed()">Find Breed</button></div>
     <div class="hint">Search the breed directory and find dogs associated with a breed.</div>
    </div>
    <div class="home-panel primary">
-    <label for="homeSearch">02 / DOG SEARCH — K9 ARCHIVES</label>
+    <label for="homeSearch">DOG SEARCH — K9 ARCHIVES</label>
     <div class="search home-search"><input id="homeSearch" placeholder="Enter registered dog name, kennel or ID..."><button class="btn" onclick="searchArchive()">Search Dogs</button></div>
     <div class="hint">Search records already held in K9 Archives.</div>
    </div>
    <div class="home-panel google">
-    <label for="worldHomeSearch">03 / WORLDWIDE SEARCH — GOOGLE</label>
+    <label for="worldHomeSearch">WORLDWIDE SEARCH — GOOGLE</label>
     <div class="search"><input id="worldHomeSearch" placeholder="Find a dog across pedigree websites..."><button class="btn secondary" onclick="searchWorldwideHome()">Search Google</button></div>
     <div class="hint">Discover external pedigrees and public dog records. External sources are not automatically verified.</div>
    </div>
    <div class="home-panel add">
-    <div><label>04 / ADD YOUR DOG</label><p>Start a dog record and bring pedigree information into the archive.</p></div>
+    <div><label>ADD YOUR DOG</label><p>Start a dog record and bring pedigree information into the archive.</p></div>
     <button class="btn secondary" onclick="show('add')">＋ Add a Dog</button>
    </div>
   </div>
@@ -177,7 +177,7 @@ footer{border-color:#424a53}
 <footer><div class="shell row"><span>© 2026 K9 Archives · The Home of K9 Legacies</span><span>CANINE PEDIGREE DATABASE</span></div></footer>
 <script>
 const state={dogs:[],slots5:0,slots10:0};
-function load(){try{Object.assign(state,JSON.parse(localStorage.getItem('k9demo')||'{}'))}catch(e){}render()}
+function render(){renderDogs()}\nfunction load(){try{Object.assign(state,JSON.parse(localStorage.getItem('k9demo')||'{}'))}catch(e){}render()}
 function persist(){localStorage.setItem('k9demo',JSON.stringify(state));render()}
 function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));if(id==='mydogs')renderDogs();if(id==='certificate')prefillCertificate();if(window.innerWidth<=760)document.getElementById('nav').style.display='none';window.scrollTo({top:0,behavior:'smooth'})}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.view));
@@ -203,7 +203,7 @@ function renderBreedDirectory(){const q=(document.getElementById("breedDirectory
 function searchBreed(){const q=document.getElementById("breedHome").value.trim();show("breeds");document.getElementById("breedDirectorySearch").value=q;activeBreedLetter="ALL";renderBreedDirectory()}
 
 function searchWorldwideHome(){const q=document.getElementById('worldHomeSearch').value.trim();if(!q){alert('Enter a dog name or identifying detail first.');return}document.getElementById('homeSearch').value=q;searchWorldwide()}
-function searchArchive(fromArchive=false){
+async function searchArchive(fromArchive=false){
  let q=(fromArchive?document.getElementById('archiveSearch').value:document.getElementById('homeSearch').value).trim();
  show('archives');document.getElementById('archiveSearch').value=q;
  const box=document.getElementById('searchResults'), world=document.getElementById('worldResults');
