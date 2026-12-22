@@ -136,7 +136,7 @@ const assert = require('node:assert/strict');
     assert.equal(await page.locator('#detailPhoto_dog').getAttribute('type'), 'file');
     await page.locator('#pedigreeDetailPanel').getByRole('button', { name: 'Back to library' }).first().click();
     await page.locator('#pedigreesTab').click();
-    await page.locator('#pedigreeList .workspace-record').click();
+    await page.locator('#pedigreeList .pedigree-library-card').click();
     assert.equal(await page.locator('#detailDogTitle').textContent(), 'Pedigree Smoke Test', 'Pedigree library cards must open the selected dog.');
     await page.locator('#pedigreeDetailPanel').getByRole('button', { name: 'Back to library' }).first().click();
 
