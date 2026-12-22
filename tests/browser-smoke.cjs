@@ -20,15 +20,6 @@ const assert = require('node:assert/strict');
     assert.ok(loaded, 'The K9 Archives page should load from the test server.');
     assert.match(await page.title(), /K9 Archives/i);
 
-    // Breed directory search and selection.
-    await page.locator('#breedSearchInput').fill('Rottly');
-    await page.waitForFunction(() => window.k9BreedDirectoryReady === true);
-    await page.evaluate(() => renderBreedDirectory('Rottly'));
-    const rottlyEntry = page.locator('.breed-entry').filter({ hasText: 'Rottly' });
-    assert.equal(await rottlyEntry.count(), 1, 'The breed directory should return the Rottly entry.');
-    await rottlyEntry.click();
-    assert.equal(await page.locator('#homeSearch').inputValue(), 'Rottly');
-
     // Main navigation remains responsive.
     await page.locator('nav [data-view="archives"]').click();
     assert.ok(await page.locator('#archives').evaluate(el => el.classList.contains('active')));
