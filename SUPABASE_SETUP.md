@@ -13,6 +13,8 @@ The migrations create the dog archive, member ownership rules, and backend-enfor
 
 Dog submissions are marked `pending_review`. Public visitors can read approved records; members can read and manage their own records; authorized administrators can review, approve, return to review, and remove records.
 
+Credit pricing is defined as 1 credit for $1.00, 5 credits for $4.00, 10 credits for $8.00, and 20 credits for $16.00. Pedigree creation is priced at 1 credit for 3 generations, 2 credits for 5 generations, and 3 credits for 8 generations. Bulk packages are discounted to $0.80 per credit. The Add a Dog page displays these packages and credit costs; checkout, balance tracking, and credit deductions are not yet active until the Stripe-backed credit ledger and its database migration are deployed.
+
 The Add a Dog page has two entry methods: voice-assisted entry (default) and manual entry (fallback). Voice recognition depends on the visitor's browser and microphone permission. If browser speech recognition is unavailable, visitors can use their device keyboard microphone or select Manual Entry. Names must be reviewed and corrected before saving.
 
 Dog, sire, dam, and grandparent photographs are uploaded to the private `k9-pedigree-photos` Storage bucket. Migration 004 creates the bucket and limits each signed-in member to files inside their own user-ID folder. The Add a Dog workflow accepts JPG, PNG, and WebP images up to 5 MB each.
