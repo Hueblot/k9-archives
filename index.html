@@ -165,6 +165,16 @@ footer{border-color:#424a53}
 @media print{.pedigree-tree{overflow:visible;grid-auto-columns:minmax(0,1fr);gap:5px}.pedigree-generation-nodes{min-height:390px}.pedigree-generation-nodes .pedigree-node{font-size:7px;padding:3px}.certificate-sheet.template-extended .pedigree-generation-nodes{min-height:560px}}
 @media(max-width:700px){.pedigree-tree{grid-auto-columns:minmax(145px,1fr)}.pedigree-generation-nodes{min-height:420px}}
 
+
+/* Unified My Dogs & Pedigrees workspace */
+.workspace-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0}
+.workspace-stat,.workspace-panel,.access-drawer{background:linear-gradient(145deg,#17191d,#101215);border:1px solid #303238;border-radius:12px}
+.workspace-stat{padding:17px 19px}.workspace-stat span,.access-balances span{display:block;color:var(--gold2);font-size:10px;letter-spacing:.13em;font-weight:700}.workspace-stat strong{display:block;font-size:30px;line-height:1.25;margin:5px 0}.workspace-stat small,.access-drawer summary small{display:block;color:var(--muted);font-size:11px}
+.workspace-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:24px 0 13px}.workspace-tabs{display:flex;gap:5px;padding:4px;background:#0d0f12;border:1px solid #303238;border-radius:10px}.workspace-tab{border:0;border-radius:7px;padding:9px 16px;background:transparent;color:#b9bbc0}.workspace-tab.active{background:#292319;color:var(--gold2);box-shadow:inset 0 0 0 1px #6d5731}
+.workspace-search{margin-bottom:13px}.workspace-search input{max-width:100%}.workspace-panel{padding:19px}.workspace-panel[hidden]{display:none}.workspace-panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.workspace-panel-head h3{margin:0}.workspace-panel-head p{margin:4px 0 0}.workspace-count{font-size:11px;color:var(--muted);white-space:nowrap}.workspace-record{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:15px 2px;border-bottom:1px solid #2b2e33}.workspace-record:last-child{border-bottom:0}.record-main{min-width:0}.record-main strong{overflow-wrap:anywhere}.record-tag{font-size:9px;letter-spacing:.09em;color:var(--gold2);border:1px solid #62502f;border-radius:20px;padding:5px 8px;white-space:nowrap}
+.access-drawer{margin-top:14px;padding:0 17px}.access-drawer summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0}.access-drawer summary::-webkit-details-marker{display:none}.access-summary{color:var(--gold2);font-size:11px}.access-balances{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:6px 0 12px}.access-balances>div{padding:13px;background:#0c0e11;border:1px solid #2d3035;border-radius:8px}.access-balances strong{display:block;font-size:24px;margin-top:3px}
+@media(max-width:760px){.workspace-summary{grid-template-columns:1fr 1fr}.workspace-stat:first-child{grid-column:1/-1}.workspace-toolbar{align-items:stretch;flex-direction:column}.workspace-toolbar>.btn{width:100%}.workspace-tabs{display:grid;grid-template-columns:1fr 1fr}.workspace-tab{width:100%}.workspace-panel{padding:14px}.access-drawer summary{align-items:flex-start}.record-tag{font-size:8px}}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -232,7 +242,40 @@ footer{border-color:#424a53}
  </div><div class="row" style="margin-top:20px;flex-wrap:wrap"><span class="muted small">* Required to save a draft in this demo.</span><button class="btn" onclick="saveDog()">Save Draft Record</button></div></div>
  <div class="notice">Next production step: connect a saved dog to a full generation-by-generation pedigree builder, source-document upload, duplicate checks and review history.</div>
 </section>
-<section id="mydogs" class="view"><div class="eyebrow">YOUR ACCOUNT WORKSPACE</div><h1>My Dogs & Pedigrees</h1><p class="muted">Your saved drafts and purchased pedigree slots stay together here.</p><div class="grid" style="margin:20px 0"><div class="tile"><div class="tag">UNUSED SLOTS</div><div class="price" id="slots5">0</div><p>5-generation slots</p></div><div class="tile"><div class="tag">UNUSED SLOTS</div><div class="price" id="slots10">0</div><p>10-generation slots</p></div><div class="tile"><div class="tag">SAVED DRAFTS</div><div class="price" id="draftCount">0</div><p>Dog records in progress</p></div></div><div class="panel"><div class="row"><h3 style="margin:0">My dog records</h3><button class="btn secondary" onclick="show('add')">＋ Add a dog</button></div><div id="dogList" class="empty" style="margin-top:16px">No dog records saved yet.</div></div></section>
+<section id="mydogs" class="view">
+ <div class="eyebrow">YOUR ACCOUNT WORKSPACE</div>
+ <h1>My Dogs &amp; Pedigrees</h1>
+ <p class="muted">One archive for your dogs, their family trees, and your pedigree access.</p>
+ <div class="workspace-summary">
+  <div class="workspace-stat"><span>DOG RECORDS</span><strong id="draftCount">0</strong><small>Dogs in your archive</small></div>
+  <div class="workspace-stat"><span>PEDIGREES</span><strong id="pedigreeCount">0</strong><small>Records with lineage attached</small></div>
+  <div class="workspace-stat"><span>IN PROGRESS</span><strong id="progressCount">0</strong><small>Records being built</small></div>
+ </div>
+ <div class="workspace-toolbar">
+  <div class="workspace-tabs" role="tablist" aria-label="Archive sections">
+   <button class="workspace-tab active" id="dogsTab" role="tab" aria-selected="true" onclick="switchWorkspaceTab('dogs')">My Dogs</button>
+   <button class="workspace-tab" id="pedigreesTab" role="tab" aria-selected="false" onclick="switchWorkspaceTab('pedigrees')">Pedigrees</button>
+  </div>
+  <button class="btn" onclick="show('add')">＋ Add a dog</button>
+ </div>
+ <div class="workspace-search"><input id="workspaceSearch" type="search" placeholder="Search dogs, breeds, sire or dam…" oninput="renderDogs()" aria-label="Search dogs and pedigrees"></div>
+ <div class="workspace-panel" id="dogsPanel" role="tabpanel" aria-labelledby="dogsTab">
+  <div class="workspace-panel-head"><div><h3>Dog records</h3><p class="muted small">Your dogs and the information attached to each record.</p></div><span class="workspace-count" id="dogsResultCount">0 records</span></div>
+  <div id="dogList" class="empty">No dog records saved yet.</div>
+ </div>
+ <div class="workspace-panel" id="pedigreesPanel" role="tabpanel" aria-labelledby="pedigreesTab" hidden>
+  <div class="workspace-panel-head"><div><h3>Pedigree library</h3><p class="muted small">Family trees attached to your dog records.</p></div><span class="workspace-count" id="pedigreeResultCount">0 pedigrees</span></div>
+  <div id="pedigreeList" class="empty">No pedigrees attached to your dog records yet. Add a dog and import a pedigree to build your library.</div>
+ </div>
+ <details class="access-drawer">
+  <summary><span><b>Pedigree access</b><small>Manage your available five- and ten-generation slots</small></span><span class="access-summary">View balances ＋</span></summary>
+  <div class="access-balances">
+   <div><span>FIVE-GENERATION SLOTS</span><strong id="slots5">0</strong></div>
+   <div><span>TEN-GENERATION SLOTS</span><strong id="slots10">0</strong></div>
+  </div>
+  <p class="muted small">Generation depth is an access option for a pedigree, not a separate type of dog record. Existing slot balances are retained.</p>
+ </details>
+</section>
 
  <section id="certificate" class="view"><div class="eyebrow">DOCUMENT STUDIO</div><h1>Printable Pedigree Record</h1><p class="muted">Choose a presentation, review the dog details and lineage, then print or save a PDF.</p><div class="panel print-controls" style="margin:18px 0"><div class="formgrid"><div class="field"><label for="printTemplate">PEDIGREE TEMPLATE</label><select id="printTemplate" onchange="setCertificateTemplate(this.value)"><option value="professional">Professional · Five generations</option><option value="classic">Classic · Five generations</option><option value="premium">Premium · Five generations</option><option value="extended">Extended · Eight generations</option></select></div><div class="field"><label for="printDogName">DOG NAME</label><input id="printDogName" placeholder="Registered or recorded name"></div><div class="field"><label for="printBreed">BREED</label><input id="printBreed"></div><div class="field"><label for="printSex">SEX</label><input id="printSex"></div><div class="field"><label for="printDob">DATE OF BIRTH</label><input id="printDob" type="date"></div><div class="field"><label for="printSire">SIRE</label><input id="printSire"></div><div class="field"><label for="printDam">DAM</label><input id="printDam"></div><div class="field"><label for="printKennel">KENNEL / BREEDER</label><input id="printKennel"></div><div class="field"><label for="printReg">REGISTRATION / ID</label><input id="printReg"></div></div><div class="row" style="margin-top:14px;flex-wrap:wrap"><button class="btn" onclick="buildCertificate()">Update print preview</button><button class="btn secondary" onclick="window.print()">Print / Save as PDF</button></div><p class="muted small" style="margin:12px 0 0">Only ancestry available in the current record is shown. Missing ancestors remain blank; K9 Archives will not invent lineage.</p></div><div id="certificatePreview" class="certificate-sheet template-professional"><div class="hybrid-topline"><div class="hybrid-brand"><span class="hybrid-seal">K9</span><span>K9 ARCHIVES<br>CANINE HERITAGE COLLECTION</span></div><div class="hybrid-docno">OFFICIAL ARCHIVE FORMAT<br>RECORD NO. <b id="certDocNo">K9—PENDING</b></div></div><div class="certificate-head"><div class="certificate-kicker">HERITAGE · LINEAGE · RECORD</div><h2>PEDIGREE CERTIFICATE</h2><div class="certificate-rule"></div><div class="hybrid-dog-name" id="certNameHero">YOUR DOG’S NAME</div><div class="hybrid-identity-label">FIVE-GENERATION HERITAGE RECORD</div></div><div class="certificate-grid"><div><small>REGISTERED NAME</small><strong id="certName">—</strong></div><div><small>BREED</small><strong id="certBreed">—</strong></div><div><small>SEX</small><strong id="certSex">—</strong></div><div><small>DATE OF BIRTH</small><strong id="certDob">—</strong></div><div><small>SIRE</small><strong id="certSire">—</strong></div><div><small>DAM</small><strong id="certDam">—</strong></div><div><small>KENNEL / BREEDER</small><strong id="certKennel">—</strong></div><div><small>REGISTRATION / ID</small><strong id="certReg">—</strong></div></div><div class="certificate-lineage"><div class="lineage-heading"><h3>FIVE-GENERATION PEDIGREE</h3><span>SIRE LINE · DAM LINE · VERIFIED PLACEMENT</span></div><div id="certificateTree" class="pedigree-tree"><div class="pedigree-generation"><strong>Generation 1</strong><div class="pedigree-node">Primary dog</div></div><div class="pedigree-generation"><strong>Generation 2</strong><div class="pedigree-node">Sire</div><div class="pedigree-node">Dam</div></div></div><p class="certificate-disclaimer">This is a K9 Archives heritage record, not a registry-issued certificate. Verify ancestry against original source records.</p></div><div class="hybrid-bottom"><div class="hybrid-sign"><i></i>BREEDER / AUTHORIZED SIGNATURE</div><div class="certificate-foot">K9 ARCHIVES · PRESERVING CANINE HISTORY</div><div class="hybrid-verify">ARCHIVE RECORD<br>VERIFY SOURCE &amp; ANCESTRY</div></div></div></section>
 <section id="account" class="view"><div class="eyebrow">MEMBER ACCESS</div><h1>Account</h1><div class="panel" style="max-width:650px;margin-bottom:18px"><h3>Shared database connection</h3><p class="muted small">Connect Supabase to share approved pedigrees across devices. Enter only the Project URL and public publishable/anon key. Never put a service-role key here.</p><div class="field"><label>Supabase Project URL</label><input id="supabaseUrl" placeholder="https://your-project.supabase.co"></div><div class="field" style="margin-top:12px"><label>Supabase public key</label><input id="supabaseAnon" placeholder="Public publishable / anon key"></div><button class="btn secondary" style="margin-top:14px" onclick="saveDatabaseConfig()">Save and test connection</button><p id="dbStatus" class="muted small">Not connected.</p></div><div class="panel" style="max-width:650px"><h3>Member sign-in</h3><p class="muted">Account registration, secure sign-in and password recovery will be connected before public launch.</p><div class="field"><label>Email address</label><input placeholder="you@example.com" type="email" disabled></div><div class="field" style="margin-top:12px"><label>Password</label><input placeholder="Password" type="password" disabled></div><button class="btn" style="margin-top:16px" disabled>Sign in (coming soon)</button></div></section>
@@ -295,7 +338,36 @@ function buildCertificate(){
  tree.style.setProperty('--pedigree-rows',rows);
  tree.innerHTML=html;
  document.getElementById('certificatePreview').className='certificate-sheet template-'+document.getElementById('printTemplate').value;
-}function renderDogs(){document.getElementById('slots5').textContent=state.slots5;document.getElementById('slots10').textContent=state.slots10;document.getElementById('draftCount').textContent=state.dogs.length;let el=document.getElementById('dogList');el.innerHTML=state.dogs.length?state.dogs.map((d,i)=>`<div class="dogrow"><div class="row"><div><strong>${esc(d.name)}</strong><div class="muted small">${esc(d.breed)} · ${esc(d.sex||'Sex not entered')}</div><div class="muted small">Sire: ${esc(d.sire||'Not entered')} · Dam: ${esc(d.dam||'Not entered')}</div></div><span class="status">● Draft</span></div></div>`).join(''):'<div class="empty">No dog records saved yet.</div>'}
+}let workspaceTab='dogs';
+function switchWorkspaceTab(tab){
+ workspaceTab=tab==='pedigrees'?'pedigrees':'dogs';
+ const dogs=workspaceTab==='dogs';
+ document.getElementById('dogsTab').classList.toggle('active',dogs);
+ document.getElementById('pedigreesTab').classList.toggle('active',!dogs);
+ document.getElementById('dogsTab').setAttribute('aria-selected',String(dogs));
+ document.getElementById('pedigreesTab').setAttribute('aria-selected',String(!dogs));
+ document.getElementById('dogsPanel').hidden=!dogs;
+ document.getElementById('pedigreesPanel').hidden=dogs;
+ renderDogs();
+}
+function renderDogs(){
+ const dogs=Array.isArray(state.dogs)?state.dogs:[];
+ const withPedigrees=dogs.filter(d=>d.pedigree_data&&typeof d.pedigree_data==='object');
+ const query=(document.getElementById('workspaceSearch')?.value||'').trim().toLowerCase();
+ document.getElementById('slots5').textContent=Number(state.slots5)||0;
+ document.getElementById('slots10').textContent=Number(state.slots10)||0;
+ document.getElementById('draftCount').textContent=dogs.length;
+ document.getElementById('pedigreeCount').textContent=withPedigrees.length;
+ document.getElementById('progressCount').textContent=dogs.filter(d=>!d.pedigree_data).length;
+ const matches=d=>[d.name,d.breed,d.sire,d.dam,d.sire_name,d.dam_name].some(v=>String(v||'').toLowerCase().includes(query));
+ const filtered=dogs.filter(matches);
+ const dogList=document.getElementById('dogList');
+ document.getElementById('dogsResultCount').textContent=filtered.length+' '+(filtered.length===1?'record':'records');
+ dogList.innerHTML=filtered.length?filtered.map(d=>'<div class="workspace-record"><div class="record-main"><strong>'+esc(d.name)+'</strong><div class="muted small">'+esc(d.breed)+' · '+esc(d.sex||'Sex not entered')+'</div><div class="muted small">Sire: '+esc(d.sire||d.sire_name||'Not entered')+' · Dam: '+esc(d.dam||d.dam_name||'Not entered')+'</div></div><span class="record-tag">'+(d.pedigree_data?'PEDIGREE ATTACHED':'RECORD')+'</span></div>').join(''):'<div class="empty">'+(query?'No dog records match that search.':'No dog records saved yet.')+'</div>';
+ const pedigreeMatches=withPedigrees.filter(matches);
+ document.getElementById('pedigreeResultCount').textContent=pedigreeMatches.length+' '+(pedigreeMatches.length===1?'pedigree':'pedigrees');
+ document.getElementById('pedigreeList').innerHTML=pedigreeMatches.length?pedigreeMatches.map(d=>'<div class="workspace-record"><div class="record-main"><strong>'+esc(d.name)+'</strong><div class="muted small">'+esc(d.breed)+' · Family tree attached</div></div><span class="record-tag">LINEAGE SAVED</span></div>').join(''):'<div class="empty">'+(query?'No pedigrees match that search.':'No pedigrees attached to your dog records yet. Add a dog and import a pedigree to build your library.')+'</div>';
+}
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function getDbConfig(){try{return JSON.parse(localStorage.getItem('k9dbconfig')||'{}')}catch(e){return {}}}
 async function saveDatabaseConfig(){
