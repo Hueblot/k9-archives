@@ -176,7 +176,7 @@ const assert = require('node:assert/strict');
       await page.locator(selector).click();
       await page.waitForFunction(({selector, transcript}) => document.querySelector(selector)?.value === transcript, {selector, transcript});
     }
-    assert.match(await page.locator('#detailVoiceStatus').textContent(), /Updated field to/);
+    assert.match(await page.locator('#detailVoiceStatus').textContent(), /Voice entry captured\. Review the text before saving\./);
     await page.locator('#detailGeneration').selectOption('8');
     await page.locator('#extendedAncestorFields details').last().locator('summary').click();
     const generationEightPath = '#ancestorPath_sire_sire_sire_sire_sire_sire_sire';
