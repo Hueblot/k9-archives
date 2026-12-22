@@ -106,6 +106,7 @@ const assert = require('node:assert/strict');
     await page.evaluate(() => {
       state.dogs = [{ id: 'smoke-record', name: 'Pedigree Smoke Test', breed: 'French Terrier', sex: 'Male', sire_name: 'Smoke Sire', dam_name: 'Smoke Dam', kennel: 'Test Kennel', registration: 'K9-SMOKE-01', date_of_birth: '2024-01-15', review_status: 'pending_review', pedigree_data: { version: 2, pedigree: { sire: 'Smoke Sire', dam: 'Smoke Dam' }, ancestors: { sire_sire: 'Grand Sire' }, requested_generations: 5, photos: {} } }];
       renderDogs();
+      show('mydogs');
     });
     await page.locator('#dogList').getByRole('button', { name: 'Open record' }).click();
     assert.equal(await page.locator('#pedigreeDetailPanel').isVisible(), true, 'Opening a dog should display its record details.');
