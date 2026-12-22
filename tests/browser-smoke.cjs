@@ -134,7 +134,7 @@ const assert = require('node:assert/strict');
       assert.equal(await page.locator('#pedigreeEntryTree .k9-tree-column').count(), Number(depth), `Depth ${depth} should render the matching number of pedigree generations.`);
     }
     await page.evaluate(() => {
-      state.dogs = [{ id: 'smoke-record', name: 'Pedigree Smoke Test', breed: 'French Terrier', sex: 'Male', sire_name: 'Smoke Sire', dam_name: 'Smoke Dam', kennel: 'Test Kennel', registration: 'K9-SMOKE-01', date_of_birth: '2024-01-15', review_status: 'pending_review', pedigree_data: { version: 2, pedigree: { sire: 'Smoke Sire', dam: 'Smoke Dam' }, ancestors: { sire_sire: 'Grand Sire' }, requested_generations: 5, photos: {} } }];
+      state.dogs = [{ id: 'smoke-record', name: 'Pedigree Smoke Test', breed: 'French Terrier', sex: 'Male', sire_name: 'Smoke Sire', dam_name: 'Smoke Dam', kennel: 'Test Kennel', registration: 'K9-SMOKE-01', date_of_birth: '2024-01-15', review_status: 'pending_review', pedigree_data: { version: 2, pedigree: { sire: 'Smoke Sire', dam: 'Smoke Dam' }, ancestors: { sire_sire: 'Grand Sire', dam_sire: 'Grand Sire' }, requested_generations: 5, photos: {} } }];
       renderDogs();
       show('mydogs');
     });
@@ -148,8 +148,15 @@ const assert = require('node:assert/strict');
     await printLock.click();
     assert.equal(await page.locator('#certificate').isVisible(), true, 'The locked print action should route to the Print Studio.');
     assert.match(await page.locator('#certificate').innerText(), /locked|coming soon|payment activation/i, 'The Print Studio must clearly communicate that paid printing is not active.');
-    await page.locator('#detailDogContent details.pedigree-editor').evaluate(el => { el.open = true; });
-    assert.equal(await page.locator('#detailDogContent details.pedigree-editor').evaluate(el => el.open), true, 'The saved pedigree editor should expand before its fields are tested.');
+    await page.locator('nav [data-view="mydogs"]').click();
+    await page.locator('#pedigreeDetailPanel').getByRole('button', { name: 'ANALYZE PEDIGREE' }).click();
+    assert.equal(await page.locator('#pedigreeanalysis').evaluate(el => el.classList.contains('active')), true, 'Pedigree analysis must open as its own page after a record is saved.');
+    assert.match(await page.locator('#pedigreeAnalysisContent').innerText(), /Common Ancestor Candidates/);
+    assert.match(await page.locator('#pedigreeAnalysisContent').innerText(), /Grand Sire/);
+    await page.locator('#pedigreeanalysis').getByRole('button', { name: /BACK TO PEDIGREE/ }).click();
+    assert.equal(await page.locator('#detailDogTitle').textContent(), 'Pedigree Smoke Test');
+    await page.locator('#detailDogContent details.pedigree-editor > summary').click();
+    assert.equal(await page.locator('#detailDogContent details.pedigree-editor').evaluate(el => el.open), true, 'The saved pedigree editor should expand after returning to the record.');
 
     assert.equal(await page.locator('#detailName_sire_sire').inputValue(), 'Grand Sire');
     assert.equal(await page.locator('#detailGeneration').inputValue(), '5');
