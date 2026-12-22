@@ -122,9 +122,13 @@ const assert = require('node:assert/strict');
     assert.doesNotMatch(await packagePanel.innerText(), /10 Credits|20 Credits/);
     assert.match(await packagePanel.innerText(), /Save \$5/);
     assert.match(await page.locator('.credit-depth-grid').innerText(), /01–05 GENERATIONS[\s\S]*1[\s\S]*Credit[\s\S]*06–10 GENERATIONS[\s\S]*2[\s\S]*Credits/);
-    await page.locator('#requestedGenerations').selectOption('8');
-    assert.equal(await page.locator('#requestedGenerations').inputValue(), '8');
-    assert.equal(await page.locator('#selectedDepthCost').textContent(), '2 Credits');
+    for (const depth of ['3','5','6','7','8','10']) {
+      await page.locator('#requestedGenerations').selectOption(depth);
+      assert.equal(await page.locator('#requestedGenerations').inputValue(), depth, `Depth selector should retain ${depth} generations.`);
+      assert.equal(await page.locator('#selectedDepthCost').textContent(), Number(depth) <= 5 ? '1 Credit' : '2 Credits', `Depth ${depth} should show the correct credit cost.`);
+      assert.equal(await page.locator('#selectedDepthTier').textContent(), Number(depth) <= 5 ? '1–5 generations' : '6–10 generations');
+      assert.equal(await page.locator('#pedigreeEntryTree .k9-tree-column').count(), Number(depth), `Depth ${depth} should render the matching number of pedigree generations.`);
+    }
     await page.evaluate(() => {
       state.dogs = [{ id: 'smoke-record', name: 'Pedigree Smoke Test', breed: 'French Terrier', sex: 'Male', sire_name: 'Smoke Sire', dam_name: 'Smoke Dam', kennel: 'Test Kennel', registration: 'K9-SMOKE-01', date_of_birth: '2024-01-15', review_status: 'pending_review', pedigree_data: { version: 2, pedigree: { sire: 'Smoke Sire', dam: 'Smoke Dam' }, ancestors: { sire_sire: 'Grand Sire' }, requested_generations: 5, photos: {} } }];
       renderDogs();
