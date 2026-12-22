@@ -290,6 +290,7 @@ declare
   v_existing public.dogs%rowtype;
   v_saved public.dogs%rowtype;
   v_path text;
+  v_expected_name text;
 begin
   if v_owner is null then raise exception 'K9_SIGN_IN_REQUIRED'; end if;
   select * into v_root from public.dogs
@@ -403,7 +404,7 @@ $$;
 revoke all on function public.delete_k9_pedigree(uuid) from public, anon;
 grant execute on function public.delete_k9_pedigree(uuid) to authenticated;
 
-     or p_record->'pedigree_data'->>'source_record_id' <> p_root_dog_id::text then
+     or p_record->'pedigree_data'->>'source_record_id' is distinct from p_root_dog_id::text then
     raise exception 'K9_ANCESTOR_PATH_REQUIRED';
   end if;
   if array_length(string_to_array(v_path, '_'), 1) + 1 >
@@ -413,6 +414,14 @@ grant execute on function public.delete_k9_pedigree(uuid) to authenticated;
   if nullif(btrim(p_record->>'name'), '') is null then
     raise exception 'K9_ANCESTOR_NAME_REQUIRED';
   end if;
+  v_expected_name := case
+    when v_path in ('sire','dam') then v_root.pedigree_data->'pedigree'->>v_path
+    else v_root.pedigree_data->'ancestors'->>v_path
+  end;
+  if nullif(btrim(v_expected_name), '') is distinct from nullif(btrim(p_record->>'name'), '') then
+    raise exception 'K9_ANCESTOR_NAME_DOES_NOT_MATCH_ROOT_PEDIGREE';
+  end if;
+  perform pg_advisory_xact_lock(hashtext(v_owner::text || ':' || p_root_dog_id::text || ':' || v_path)::bigint);
 
   select * into v_existing from public.dogs d
   where d.owner_id = v_owner and d.source_type = 'pedigree_ancestor'
