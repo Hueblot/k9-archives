@@ -37,7 +37,7 @@ const assert = require('node:assert/strict');
     await page.locator('nav [data-view="account"]').click();
     assert.ok(await page.locator('#account').evaluate(el => el.classList.contains('active')));
 
-    // Re-tapping a focused field starts a new voice capture and replaces the old value.
+    // Every tap on the same focused field must start a fresh voice session.
     await page.evaluate(() => {
       window.__speechTranscript = '';
       window.SpeechRecognition = class {
@@ -52,16 +52,18 @@ const assert = require('node:assert/strict');
       };
     });
 
-    // Add a Dog defaults to voice; manual fallback and field editing work.
+    // Add a Dog defaults to voice; corrections never require switching to manual.
     await page.locator('nav [data-view="add"]').click();
     assert.equal(await page.locator('#voiceEntryMode').getAttribute('aria-pressed'), 'true');
-    await page.evaluate(() => { window.__speechTranscript = "Jones's Hublot"; });
-    await page.locator('#dogName').click();
-    await page.waitForFunction(() => document.querySelector('#dogName').value === "Jones's Hublot");
-    await page.evaluate(() => { window.__speechTranscript = "Jones's H U E B L O T"; });
-    await page.locator('#dogName').click();
-    await page.waitForFunction(() => document.querySelector('#dogName').value === "Jones's HUEBLOT");
-    assert.match(await page.locator('#voiceStatus').textContent(), /Tap this field again to replace it/);
+    const voiceField = page.locator('#dogName');
+    for (const transcript of ["Jones's Hublot", "Jones's Hublot H U E B L O T", "Jones's H-U-E-B-L-O-T", "Jones's Hublot H U E B L O T"]) {
+      await page.evaluate(value => { window.__speechTranscript = value; }, transcript);
+      await voiceField.click();
+      await page.waitForFunction(() => document.querySelector('#dogName').value.length > 0);
+      await page.waitForTimeout(30);
+    }
+    assert.equal(await voiceField.inputValue(), "Jones's HUEBLOT", 'The spelled correction must replace the misheard word.');
+    assert.match(await page.locator('#voiceStatus').textContent(), /Tap this field again whenever you need another correction/);
     await page.locator('#manualEntryMode').click();
     assert.equal(await page.locator('#manualEntryMode').getAttribute('aria-pressed'), 'true');
     await page.locator('#dogName').fill('K9 Health Check Test');
