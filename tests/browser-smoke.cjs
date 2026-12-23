@@ -180,6 +180,9 @@ const assert = require('node:assert/strict');
     assert.equal(await page.locator('#extendedAncestorFields details').first().locator('summary').textContent(), 'Generation 4 · 8 ancestors');
     assert.ok(await page.locator('#detailVoiceStatus').isVisible(), 'The expanded pedigree editor must show its own voice-entry status.');
     assert.match(await page.locator('#detailDogContent').innerText(), /Tap any parent, grandparent, or deeper ancestor name field to speak/i);
+    // Open Generation 4 before testing its nested ancestor field; Playwright cannot click a collapsed section's hidden input.
+    await page.locator('#extendedAncestorFields details').first().locator('summary').click();
+    assert.equal(await page.locator('#extendedAncestorFields details').first().evaluate(el => el.open), true, 'Generation four must be expanded before testing its ancestor fields.');
     for (const [selector, transcript] of [
       ['#detailName_sire', 'Voice Entered Sire'],
       ['#detailName_dam', 'Voice Entered Dam'],
