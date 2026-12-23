@@ -681,6 +681,7 @@ function buildPedigreeEntryTree(){
  }
  Object.values(ids).forEach(id=>{const field=document.getElementById(id);if(field&&!host.contains(field)&&field.closest('.field'))field.closest('.field').style.display='none'});
  host.innerHTML=html+'</div><div class="k9-tree-note">Sire and dam branches remain separate as the pedigree expands. Scroll horizontally to move through generations.</div>';
+ document.querySelectorAll('#pedigreeEntryTree [data-ancestor-breed-path]').forEach(el=>toggleAncestorCrossbreed(el.dataset.ancestorBreedPath));
  const select=document.getElementById('requestedGenerations');
  if(select)select.onchange=()=>selectPedigreeDepth(Number(select.value));
  updatePedigreeDepthCost(depth);
