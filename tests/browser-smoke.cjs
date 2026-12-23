@@ -84,7 +84,7 @@ const assert = require('node:assert/strict');
     ]) {
       await page.evaluate(value => { window.__speechTranscript = value; }, transcript);
       await voiceField.click();
-      await page.waitForFunction(() => document.querySelector('#k9Tree_dog').value.length > 0);
+      await page.waitForFunction(expectedValue => document.querySelector('#k9Tree_dog').value === expectedValue, expected);
       await page.waitForTimeout(30);
       assert.equal(await voiceField.inputValue(), expected, 'Voice possessive normalization: ' + transcript);
     }
@@ -112,6 +112,21 @@ const assert = require('node:assert/strict');
     await page.locator('#dogReg').fill('K9-TEST-001');
     await page.locator('#k9Tree_sire').fill('Test Sire');
     await page.locator('#k9Tree_dam').fill('Test Dam');
+    assert.match(await page.locator('.gen-col-2 .k9-tree-square > label').nth(0).textContent(), /Male/, 'The sire-side ancestor should be labeled male.');
+    assert.match(await page.locator('.gen-col-2 .k9-tree-square > label').nth(1).textContent(), /Female/, 'The dam-side ancestor should be labeled female.');
+    await page.locator('.gen-col-2 .k9-ancestor-breed').first().locator('summary').click();
+    assert.equal(await page.locator('#k9Breed_sire').inputValue(), 'French Terrier', 'Ancestor breed should inherit the foundation dog breed by default.');
+    await page.locator('#k9Breed_sire').fill('Rottly');
+    assert.equal(await page.locator('#k9Breed_sire').inputValue(), 'Rottly', 'An ancestor breed can be explicitly overridden.');
+    await page.locator('#k9Dob_sire').fill('2020-06-12');
+    assert.equal(await page.locator('#k9Dob_sire').inputValue(), '2020-06-12', 'Ancestor date of birth remains manually entered.');
+    assert.equal(await page.locator('#manualEntryMode').getAttribute('aria-pressed'), 'true', 'Manual mode should remain selected after the user switches to it.');
+    assert.equal(await page.locator('#manualEntryMode').evaluate(el => el.classList.contains('is-active')), true, 'Manual mode should retain the active visual treatment after selection.');
+    assert.equal(await page.locator('#voiceEntryMode').getAttribute('aria-pressed'), 'false', 'Voice mode should no longer be selected after switching to manual.');
+    await page.locator('#manualEntryMode').click();
+    assert.equal(await page.locator('#manualEntryMode').getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('#manualEntryMode').evaluate(el => el.classList.contains('is-active')), true, 'Manual mode should show its active visual treatment when selected.');
+    await page.locator('#voiceEntryMode').click();
     assert.equal(await page.locator('#add input[type="file"]').count(), await page.locator('#pedigreeEntryTree .k9-entry-photo-row input[type="file"]').count(), 'Photo uploads must be limited to the optional pedigree-square photos.');
     assert.equal(await page.locator('#add input[type="url"]').count(), 0, 'Add a Dog must not offer URL imports.');
     assert.deepEqual(await page.locator('#requestedGenerations option').evaluateAll(options => options.map(o => o.value)), ['3','4','5','6','7','8','9','10'], 'All pedigree depths from three through ten should be offered.');
@@ -165,6 +180,9 @@ const assert = require('node:assert/strict');
     assert.equal(await page.locator('#extendedAncestorFields details').first().locator('summary').textContent(), 'Generation 4 · 8 ancestors');
     assert.ok(await page.locator('#detailVoiceStatus').isVisible(), 'The expanded pedigree editor must show its own voice-entry status.');
     assert.match(await page.locator('#detailDogContent').innerText(), /Tap any parent, grandparent, or deeper ancestor name field to speak/i);
+    // Open Generation 4 before testing its nested ancestor field; Playwright cannot click a collapsed section's hidden input.
+    await page.locator('#extendedAncestorFields details').first().locator('summary').click();
+    assert.equal(await page.locator('#extendedAncestorFields details').first().evaluate(el => el.open), true, 'Generation four must be expanded before testing its ancestor fields.');
     for (const [selector, transcript] of [
       ['#detailName_sire', 'Voice Entered Sire'],
       ['#detailName_dam', 'Voice Entered Dam'],

@@ -1,6 +1,7 @@
 name: K9 Archives health checks
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
   pull_request:
