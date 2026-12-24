@@ -79,6 +79,23 @@ const assert = require('node:assert/strict');
     });
     assert.match(await page.locator('#breedVoiceStatus').textContent(), /Review the text before saving|Updated field|Voice understood|Listening/i);
 
+    // Canine Search uses the same site-wide tap-to-speak handler.
+    await page.evaluate(() => { window.__speechTranscript = 'Canine Search Voice'; });
+    await page.locator('#homeSearch').click();
+    await page.waitForFunction(() => document.querySelector('#homeSearch')?.value === 'Canine Search Voice');
+
+    // Double-tap toggles guided mode even on the home search field.
+    await page.evaluate(() => {
+      window.SpeechRecognition = class {
+        start() {}
+        stop() { if (this.onend) this.onend(); }
+      };
+    });
+    await page.locator('#homeSearch').dblclick();
+    await page.waitForFunction(() => k9GuidedVoiceMode === true);
+    await page.locator('#homeSearch').dblclick();
+    await page.waitForFunction(() => k9GuidedVoiceMode === false);
+
     // Add a Dog defaults to voice; corrections never require switching to manual.
     await page.locator('nav [data-view="add"]').click();
     assert.equal(await page.locator('#voiceEntryMode').getAttribute('aria-pressed'), 'true');
