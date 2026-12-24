@@ -104,7 +104,7 @@ input:focus,select:focus,textarea:focus{border-color:#d0d8e0;box-shadow:0 0 0 3p
 footer{border-color:#424a53}
 @media(max-width:760px){.simple-home{padding:45px 0 40px;text-align:left}.home-panel .search{flex-direction:column}.home-panel .btn{width:100%}.home-panel.add{align-items:flex-start;flex-direction:column}.home-panel.add .btn{width:100%}}
 
-.breed-home-panel{cursor:pointer;position:relative}.breed-prompt{min-height:28px;color:#e0e5eb;font-size:15px;letter-spacing:.02em;padding:4px 0}.breed-rollodex{position:relative;z-index:2;margin-top:5px;padding:0;background:transparent;border:0;box-shadow:none}.breed-rollodex[hidden]{display:none}.breed-directory-list{display:flex;flex-direction:column;gap:0;max-height:290px;overflow-y:auto;overscroll-behavior:contain;background:transparent;scrollbar-width:thin;scrollbar-color:#8793a0 transparent}.breed-entry{display:block;width:100%;background:transparent;color:#e0e5eb;border:0;padding:8px 2px;text-align:left;font-size:15px;cursor:pointer}.breed-entry:hover,.breed-entry:focus{background:transparent;color:#fff;text-decoration:underline;outline:none}.breed-entry strong{font-weight:500}
+.breed-home-panel{cursor:pointer;position:relative;overflow:visible}.breed-prompt{min-height:28px;color:#e0e5eb;font-size:15px;letter-spacing:.02em;padding:4px 0}.breed-rollodex{display:block!important;position:relative;z-index:2;margin-top:10px;padding:8px 10px;background:rgba(7,10,14,.94);border:1px solid #65717e;border-radius:8px;box-shadow:inset 0 1px rgba(255,255,255,.04)}.breed-rollodex[hidden]{display:none!important}.breed-directory-list{display:flex;flex-direction:column;gap:0;height:auto;max-height:300px;overflow-y:auto;overscroll-behavior:contain;background:transparent;scrollbar-width:thin;scrollbar-color:#aeb8c3 #171c22}.breed-entry{display:block;flex:0 0 auto;width:100%;background:transparent;color:#e0e5eb;border:0;border-bottom:1px solid rgba(174,186,199,.14);padding:9px 7px;text-align:left;font-size:15px;line-height:1.35;cursor:pointer}.breed-entry:last-child{border-bottom:0}.breed-entry:hover,.breed-entry:focus{background:rgba(174,186,199,.12);color:#fff;text-decoration:none;outline:1px solid #8d9aa7;outline-offset:-1px}.breed-entry strong{font-weight:500}.canine-search-panel .home-search{align-items:stretch}.canine-search-panel .home-search input{min-width:0}.canine-search-panel .hint{display:block;margin-top:8px}.canine-search-panel input::-webkit-search-cancel-button{-webkit-appearance:none}
 .certificate-sheet{background:#f5f5f2;color:#171a1f;border:1px solid #aab1b8;padding:32px;max-width:900px;margin:20px auto;font-family:Georgia,serif}.certificate-head{text-align:center}.certificate-kicker,.certificate-grid small,.certificate-parents small,.certificate-foot{font:700 10px Inter,sans-serif;letter-spacing:.16em;color:#59636e}.certificate-head h2{font-size:30px;letter-spacing:.08em}.certificate-rule{height:2px;background:linear-gradient(90deg,transparent,#5c6670,transparent)}.certificate-grid{display:grid;grid-template-columns:1fr 1fr;border:1px solid #aab1b8;margin-top:25px}.certificate-grid>div{padding:13px;border:1px solid #d1d5d9;min-height:65px}.certificate-grid small,.certificate-parents small{display:block;margin-bottom:7px}.certificate-grid strong{font-size:15px}.certificate-lineage{margin-top:22px;border-top:1px solid #aab1b8;padding-top:8px}.certificate-lineage h3{text-align:center;letter-spacing:.15em}.certificate-parents{display:grid;grid-template-columns:1fr 1fr;gap:12px}.certificate-parents>div{padding:14px;border:1px solid #aab1b8;min-height:75px}.certificate-lineage p{font:11px/1.5 Inter,sans-serif;color:#59636e;margin-top:16px}.certificate-foot{text-align:center;margin-top:25px}@media print{body{background:white!important;color:#111!important}header,footer,.view:not(#certificate),#certificate>.eyebrow,#certificate>h1,#certificate>p,#certificate>.panel{display:none!important}main.shell{max-width:none;padding:0}#certificate{display:block!important;padding:0}.certificate-sheet{box-shadow:none;border:0;margin:0;max-width:none;padding:.4in}}@media(max-width:600px){.certificate-grid,.certificate-parents{grid-template-columns:1fr}.certificate-sheet{padding:16px}}
 
 /* Unified My Dogs & Pedigrees workspace */
@@ -969,16 +969,16 @@ input:focus,select:focus,textarea:focus{border-color:rgba(183,243,74,.62);box-sh
   <div class="home-dashboard">
    <div class="home-panel breed-home-panel" id="breedHomePanel" onclick="toggleBreedRollodex(event)">
     <label>BREED SEARCH</label>
-    <input id="breedSearchInput" type="search" autocomplete="off" placeholder="Type a breed name or tap to browse…" aria-label="Search breeds" onfocus="openBreedRollodex()" oninput="renderBreedDirectory(this.value)" onclick="event.stopPropagation();dictateInto('breedSearchInput')">
+    <input id="breedSearchInput" name="breed-directory-query" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Type a breed name or tap to browse…" aria-label="Search breeds" onfocus="openBreedRollodex()" oninput="renderBreedDirectory(this.value)" onclick="event.stopPropagation()">
     <div id="breedRollodex" class="breed-rollodex" onclick="event.stopPropagation()">
      <div id="breedDirectoryList" class="breed-directory-list" role="listbox" aria-label="Matching breeds"></div>
     </div>
     <span id="breedVoiceStatus" role="status" aria-live="polite" hidden></span>
    </div>
-   <div class="home-panel primary">
+   <div class="home-panel primary canine-search-panel">
     <label for="homeSearch">K9 SEARCH</label>
-    <div class="search home-search"><input id="homeSearch" placeholder="Enter registered dog name, kennel or ID..."><button class="btn" onclick="searchArchive()">Search Dogs</button></div>
-    <div class="hint">Search records already in the K9 database.</div>
+    <div class="search home-search"><input id="homeSearch" name="k9-archive-canine-query" type="search" inputmode="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" role="searchbox" aria-label="Search canine records" placeholder="Tap to speak or type a dog name, kennel or ID…" onclick="event.stopPropagation();dictateInto('homeSearch')" onkeydown="if(event.key==='Enter')searchArchive()"><button class="btn" type="button" onclick="searchArchive()">Search Dogs</button></div>
+    <span id="homeSearchVoiceStatus" class="hint" role="status" aria-live="polite" hidden></span>
    </div>
    <div class="home-panel add">
     <div><label>ADD DOG</label><p>Start a dog record and bring pedigree information into the archive.</p></div>
@@ -1110,7 +1110,7 @@ let k9Recognition=null;
 let k9RecognitionSession=0;
 let k9RecognitionTargetId=null;
 let pedigreeEntryMode='voice';
-function voiceStatusFor(target){if(target&&target.id==='breedSearchInput')return document.getElementById('breedVoiceStatus');const detail=target&&target.closest('#pedigreeDetailPanel');return detail?detail.querySelector('#detailVoiceStatus'):document.getElementById('voiceStatus')}
+function voiceStatusFor(target){if(target&&target.id==='homeSearch')return document.getElementById('homeSearchVoiceStatus');if(target&&target.id==='breedSearchInput')return document.getElementById('breedVoiceStatus');const detail=target&&target.closest('#pedigreeDetailPanel');return detail?detail.querySelector('#detailVoiceStatus'):document.getElementById('voiceStatus')}
 function setPedigreeEntryMode(mode){
  pedigreeEntryMode=mode==='manual'?'manual':'voice';
  if(pedigreeEntryMode==='manual')stopVoiceForManualTyping();
@@ -1193,7 +1193,8 @@ function applyK9VoiceValue(target,value){
 function dictateInto(id){
  const SR=voiceSupport(),target=document.getElementById(id),status=voiceStatusFor(target);
  if(!target||!status)return;
- if(!SR){status.textContent='Speech recognition is not supported in this browser. Use your keyboard microphone or switch to Manual Entry.';return}
+ status.hidden=false;
+ if(!SR){status.textContent='Voice input is unavailable in this browser. You can type here or use your keyboard microphone.';return}
  if(k9Recognition){status.textContent=k9RecognitionTargetId===id?'Already listening to this field. Finish speaking, or type to cancel voice input.':'The microphone is busy with another field. Wait for it to finish, then tap this field.';return}
  const session=++k9RecognitionSession;
  const startNew=async()=>{
