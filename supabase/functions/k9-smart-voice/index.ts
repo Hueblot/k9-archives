@@ -63,7 +63,16 @@ Deno.serve(async (req: Request) => {
         body: audioForm,
       });
       const transcriptionData = await transcriptionResponse.json().catch(() => ({}));
-      if (!transcriptionResponse.ok) return json({ error: "Audio transcription failed: " + (transcriptionData.error?.message || "OpenAI transcription service error.") }, 502);
+      if (!transcriptionResponse.ok) {
+        const detail = {
+          status: transcriptionResponse.status,
+          type: transcriptionData.error?.type || null,
+          code: transcriptionData.error?.code || null,
+          message: String(transcriptionData.error?.message || "OpenAI transcription service error.").slice(0, 500),
+        };
+        console.error("[k9-smart-voice] transcription upstream failure", detail);
+        return json({ error: "Audio transcription failed: " + detail.message }, 502);
+      }
       transcript = String(transcriptionData.text || "").trim();
     }
     if (!transcript) return json({ error: "No clear speech was received." }, 422);
@@ -89,7 +98,16 @@ Deno.serve(async (req: Request) => {
       }),
     });
     const correctionData = await correctionResponse.json().catch(() => ({}));
-    if (!correctionResponse.ok) return json({ error: "Contextual correction failed: " + (correctionData.error?.message || "OpenAI response service error."), transcript }, 502);
+    if (!correctionResponse.ok) {
+      const detail = {
+        status: correctionResponse.status,
+        type: correctionData.error?.type || null,
+        code: correctionData.error?.code || null,
+        message: String(correctionData.error?.message || "OpenAI response service error.").slice(0, 500),
+      };
+      console.error("[k9-smart-voice] contextual correction upstream failure", detail);
+      return json({ error: "Contextual correction failed: " + detail.message, transcript }, 502);
+    }
     const corrected = extractOutputText(correctionData);
     if (!corrected) return json({ error: "The AI did not return corrected text.", transcript }, 502);
     return json({ text: spellingSafeguard(corrected).replace(/^["'“”]+|["'“”]+$/g, "").trim(), transcript, field, transcription: audio instanceof File && audio.size > 0 ? "ai-audio" : "browser-fallback" });
