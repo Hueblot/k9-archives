@@ -969,11 +969,11 @@ input:focus,select:focus,textarea:focus{border-color:rgba(183,243,74,.62);box-sh
   <div class="home-dashboard">
    <div class="home-panel breed-home-panel" id="breedHomePanel" onclick="toggleBreedRollodex(event)">
     <label>BREED SEARCH</label>
-    <input id="breedSearchInput" type="search" autocomplete="off" placeholder="Tap and speak a breed, type, or scroll below…" aria-label="Search breeds" onfocus="openBreedRollodex()" oninput="renderBreedDirectory(this.value)" onclick="event.stopPropagation();dictateInto('breedSearchInput')">
+    <input id="breedSearchInput" type="search" autocomplete="off" placeholder="Type a breed name or tap to browse…" aria-label="Search breeds" onfocus="openBreedRollodex()" oninput="renderBreedDirectory(this.value)" onclick="event.stopPropagation();dictateInto('breedSearchInput')">
     <div id="breedRollodex" class="breed-rollodex" onclick="event.stopPropagation()">
      <div id="breedDirectoryList" class="breed-directory-list" role="listbox" aria-label="Matching breeds"></div>
     </div>
-    <div class="hint" id="breedSearchHint">Tap the field to speak a breed, type to filter, or scroll the alphabetical directory. If voice is unavailable, typing and browsing still work.</div><div class="hint" id="breedVoiceStatus" role="status" aria-live="polite">Voice is idle. Tap the field to speak; your microphone is not active until you tap.</div>
+    <span id="breedVoiceStatus" role="status" aria-live="polite" hidden></span>
    </div>
    <div class="home-panel primary">
     <label for="homeSearch">K9 SEARCH</label>
