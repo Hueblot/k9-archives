@@ -358,6 +358,23 @@ input:focus,select:focus,textarea:focus{border-color:rgba(183,243,74,.62);box-sh
 .k9-tree-square input{box-sizing:border-box!important;width:100%!important;min-width:0!important}
 .k9-tree-link{flex:0 0 16px!important;align-self:center!important;text-align:center}
 @media(max-width:680px){.k9-tree-column{width:158px!important;min-width:158px!important}.k9-tree-square{min-height:74px!important}}
+
+/* Responsive pedigree viewing: fit, zoom, and pan without changing lineage data. */
+#add .k9-tree-view-controls{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
+#add .k9-tree-view-controls .btn{min-width:38px;padding:7px 10px;font-size:11px;line-height:1.2}
+#add #k9PedigreeZoomLabel{min-width:42px;text-align:center;color:#34414b;font-size:11px;font-weight:800;font-variant-numeric:tabular-nums}
+#add .k9-tree-scroll{max-width:100%;overflow:auto;touch-action:pan-x pan-y pinch-zoom;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+#add .k9-tree-layout{zoom:1;transform-origin:top left}
+@media(max-width:680px){
+ #add .k9-entry-tree-head{align-items:flex-start}
+ #add .k9-tree-view-controls{justify-content:flex-start;width:100%}
+ #add .k9-tree-view-controls .btn{padding:8px 11px}
+ #add .k9-tree-note{font-size:10px;line-height:1.45}
+}
+@media print{
+ #add .k9-tree-view-controls{display:none!important}
+ #add .k9-tree-layout{zoom:1!important}
+}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 
@@ -1029,9 +1046,28 @@ function buildPedigreeEntryTree(){
   }
   html+='</div></section>';
  }
- html+='</div></div></div><div class="k9-tree-note">Scroll horizontally to view later generations. Each branch follows the traditional sire-above, dam-below pedigree order.</div>';
+ html+='</div></div></div><div class="k9-tree-note">Use Fit to screen to see more generations at once. Zoom in for names, or pan across the chart when viewing deeper pedigrees.</div>';
  Object.values(ids).forEach(id=>{const field=document.getElementById(id);if(field&&!host.contains(field)&&field.closest('.field'))field.closest('.field').style.display='none'});
  host.innerHTML=html;
+ const zoomBar=document.createElement('div');zoomBar.className='k9-tree-view-controls';zoomBar.innerHTML='<button type="button" class="btn secondary" onclick="adjustPedigreeZoom(-0.1)" aria-label="Zoom out">−</button><span id="k9PedigreeZoomLabel">Fit</span><button type="button" class="btn secondary" onclick="adjustPedigreeZoom(0.1)" aria-label="Zoom in">+</button><button type="button" class="btn secondary" onclick="fitPedigreeToScreen()">FIT TO SCREEN</button><button type="button" class="btn secondary" onclick="resetPedigreeZoom()">100%</button>';
+ host.querySelector('.k9-entry-tree-head').appendChild(zoomBar);
+ window.k9PedigreeZoom=1;
+ window.fitPedigreeToScreen=function(){
+  const sc=host.querySelector('.k9-tree-scroll'),lay=host.querySelector('.k9-tree-layout');if(!sc||!lay)return;
+  lay.style.zoom='1';const natural=lay.scrollWidth||lay.getBoundingClientRect().width;
+  const fit=Math.min(1,Math.max(.5,(sc.clientWidth-12)/natural));
+  window.k9PedigreeZoom=fit;lay.style.zoom=String(fit);
+  const label=host.querySelector('#k9PedigreeZoomLabel');if(label)label.textContent=Math.round(fit*100)+'%';
+  requestAnimationFrame(()=>{if(window.k9RedrawPedigreeConnectors)window.k9RedrawPedigreeConnectors()});
+ };
+ window.adjustPedigreeZoom=function(delta){
+  const lay=host.querySelector('.k9-tree-layout');if(!lay)return;
+  window.k9PedigreeZoom=Math.max(.5,Math.min(1.5,(window.k9PedigreeZoom||1)+delta));
+  lay.style.zoom=String(window.k9PedigreeZoom);
+  const label=host.querySelector('#k9PedigreeZoomLabel');if(label)label.textContent=Math.round(window.k9PedigreeZoom*100)+'%';
+  requestAnimationFrame(()=>{if(window.k9RedrawPedigreeConnectors)window.k9RedrawPedigreeConnectors()});
+ };
+ window.resetPedigreeZoom=function(){const lay=host.querySelector('.k9-tree-layout');if(!lay)return;window.k9PedigreeZoom=1;lay.style.zoom='1';const label=host.querySelector('#k9PedigreeZoomLabel');if(label)label.textContent='100%';requestAnimationFrame(()=>{if(window.k9RedrawPedigreeConnectors)window.k9RedrawPedigreeConnectors()})};
  const drawConnectors=()=>{
   const layout=host.querySelector('.k9-tree-layout'),svg=host.querySelector('.k9-tree-connectors');if(!layout||!svg)return;
   const bounds=layout.getBoundingClientRect();svg.setAttribute('width',layout.scrollWidth);svg.setAttribute('height',layout.scrollHeight);svg.setAttribute('viewBox','0 0 '+layout.scrollWidth+' '+layout.scrollHeight);svg.innerHTML='';
@@ -1049,7 +1085,8 @@ function buildPedigreeEntryTree(){
    });
   }
  };
- requestAnimationFrame(()=>{drawConnectors();requestAnimationFrame(drawConnectors)});
+ window.k9RedrawPedigreeConnectors=drawConnectors;
+ requestAnimationFrame(()=>{if(depth<=5)window.fitPedigreeToScreen();drawConnectors();requestAnimationFrame(drawConnectors)});
  if(host._pedigreeResizeObserver)host._pedigreeResizeObserver.disconnect();
  if(window.ResizeObserver){host._pedigreeResizeObserver=new ResizeObserver(drawConnectors);host._pedigreeResizeObserver.observe(host)}
  const scroller=host.querySelector('.k9-tree-scroll');if(scroller)scroller.addEventListener('scroll',drawConnectors,{passive:true});
