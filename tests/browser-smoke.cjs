@@ -84,7 +84,7 @@ const assert = require('node:assert/strict');
     ]) {
       await page.evaluate(value => { window.__speechTranscript = value; }, transcript);
       await voiceField.click();
-      await page.waitForFunction(() => document.querySelector('#k9Tree_dog').value.length > 0);
+      await page.waitForFunction(expected => document.querySelector('#k9Tree_dog').value === expected, expected);
       await page.waitForTimeout(30);
       assert.equal(await voiceField.inputValue(), expected, 'Voice possessive normalization: ' + transcript);
     }
@@ -143,6 +143,21 @@ const assert = require('node:assert/strict');
     assert.equal(await page.locator('#detailDogTitle').textContent(), 'Pedigree Smoke Test');
     assert.equal(await page.locator('.pedigree-heritage').count(), 1, 'Every opened dog record should show the natural pedigree library template.');
     assert.match(await page.locator('.pedigree-heritage').innerText(), /K9 ARCHIVES · PEDIGREE/);
+    // Every depth offered by the builder must also render in the saved pedigree.
+    for (const depth of [3, 4, 5, 6, 7, 8, 9, 10]) {
+      await page.evaluate(depth => {
+        state.dogs[0].pedigree_data.requested_generations = depth;
+        openDogRecord(0);
+      }, depth);
+      assert.equal(await page.locator('.pedigree-heritage .pedigree-generation').count(), depth,
+        `Saved pedigree should render all ${depth} generations.`);
+      assert.equal(await page.locator('.pedigree-heritage .pedigree-generation-label').count(), depth,
+        `Saved pedigree should show all ${depth} generation headings.`);
+    }
+    await page.evaluate(() => {
+      state.dogs[0].pedigree_data.requested_generations = 5;
+      openDogRecord(0);
+    });
     const printLock = page.locator('.pedigree-heritage-actions').getByRole('button', { name: 'PAID PRINT COPY · LOCKED' });
     assert.equal(await printLock.count(), 1, 'The pedigree print action must remain visibly locked until secure paid generation is available.');
     await printLock.click();
