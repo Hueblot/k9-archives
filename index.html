@@ -952,8 +952,30 @@ input:focus,select:focus,textarea:focus{border-color:rgba(183,243,74,.62);box-sh
   <div class="home-footnote">DISCOVER · RESEARCH · PRESERVE</div>
  </div></section>
 
-<section id="archives" class="view"><div class="eyebrow">THE RECORD COLLECTION</div><h1>Explore the Archives</h1><p class="muted">Search the growing collection of canine records.</p><div class="search" style="max-width:850px"><input id="archiveSearch" placeholder="Dog name, breed, kennel or registration"><button class="btn" onclick="searchArchive(true)">Search K9 Archives</button><button class="btn secondary" onclick="show(&quot;breeding&quot;)">Breeding Room</button></div><div id="searchResults" class="empty" style="margin-top:20px">Search your private archive and approved shared K9 Archives records, or use Worldwide Search to research public websites. External results are not verified K9 Archives records.</div><div id="worldResults" class="panel" style="display:none;margin-top:16px"></div></section>
-<section id="breeding" class="view"><div class="eyebrow">K9 ARCHIVES · BREEDING INTELLIGENCE</div><h1>Breeding Room</h1><p class="muted">Worldwide pedigree research and source discovery, together with tools for comparing bloodlines.</p><div class="panel"><div class="eyebrow">WORLDWIDE SEARCH</div><h2>Find dogs and pedigree pages</h2><div class="search" style="max-width:850px"><input id="breedingSearchInput" placeholder="Dog name, kennel, registry, or pedigree site"><button class="btn" type="button" onclick="searchWorldwide()">Search Worldwide</button></div><p class="muted small">Search public websites for the dog’s pedigree page. External results are research sources, not verified K9 Archives records.</p><div id="worldResults" class="panel" style="display:none;margin-top:16px"></div></div><div class="panel" style="margin-top:18px"><div class="eyebrow">UNIVERSAL URL READER · NEXT BUILD STAGE</div><h2>Import a pedigree source</h2><p class="muted">The next step is connecting a reader that retrieves the selected page and reconstructs its visible pedigree and parent-child relationships. A URL is not imported pedigree data until the source is actually read and checked.</p></div><div class="panel" style="margin-top:18px"><div class="eyebrow">ANALYSIS ROOM · NEXT BUILD STAGE</div><h2>Pedigree and pairing analysis</h2><p class="muted">Common ancestors, Wright’s COI, linebreeding, multiple-sire comparisons, and saved temporary scenarios will follow after reliable pedigree import is connected.</p></div></section><section id="creditcenter" class="view credit-center-view"><div class="credit-hero"><div class="credit-hero-top"><span class="eyebrow">K9 ARCHIVES · MEMBER CREDIT CENTER</span><span class="credit-seal">RECORDS · BLOODLINES · HISTORY</span></div><div class="credit-hero-copy"><h1>Preserve the Bloodline.<br><em>Build the Record.</em></h1><p>Credits give you access to the tools that document, connect, and preserve canine history. Choose a package that fits the work ahead.</p></div><div class="credit-hero-foot"><span>YOUR ARCHIVE. YOUR RECORDS. YOUR HISTORY.</span><span>EST. K9 ARCHIVES</span></div></div>
+<section id="archives" class="view"><div class="eyebrow">THE RECORD COLLECTION</div><h1>Explore the Archives</h1><p class="muted">Search the growing collection of canine records.</p><div class="search" style="max-width:850px"><input id="archiveSearch" placeholder="Dog name, breed, kennel or registration"><button class="btn" onclick="searchArchive(true)">Search K9 Archives</button><button class="btn secondary" onclick="show(&quot;breeding&quot;)">Breeding Room</button></div><div id="searchResults" class="empty" style="margin-top:20px">Search your private archive and approved shared K9 Archives records, or use Worldwide Search to research public websites. External results are not verified K9 Archives records.</div><div id="archiveWorldResults" class="panel" style="display:none;margin-top:16px"></div></section>
+<section id="breeding" class="view">
+<div class="eyebrow">K9 ARCHIVES · BREEDING INTELLIGENCE</div><h1>Breeding Room</h1>
+<p class="muted">Find outside pedigrees, read their source pages, and collect imported dogs in a temporary workspace for comparison.</p>
+<div class="panel">
+ <div class="eyebrow">WORLDWIDE SEARCH</div><h2>Find dogs and pedigree pages</h2>
+ <div class="search" style="max-width:850px"><input id="breedingSearchInput" placeholder="Dog name, kennel, registry, or pedigree site" onkeydown="if(event.key==='Enter')searchWorldwide()"><button class="btn" type="button" onclick="searchWorldwide()">Search Worldwide</button></div>
+ <p class="muted small">Searches open public web results. Choose a dog's actual pedigree page, copy its address, and paste it into the reader below.</p>
+ <div id="worldResults" class="panel" style="display:none;margin-top:16px"></div>
+</div>
+<div class="panel" style="margin-top:18px">
+ <div class="eyebrow">UNIVERSAL URL READER</div><h2>Read an outside pedigree</h2>
+ <p class="muted">Paste a pedigree page URL. The reader retrieves accessible HTML, structured data, tables, visible text, and pedigree-related images. It then identifies possible dog and parent records for review.</p>
+ <div class="field"><label for="pedigreeSourceUrl">PEDIGREE PAGE URL</label><input id="pedigreeSourceUrl" type="url" inputmode="url" autocomplete="url" placeholder="https://website.com/dog/pedigree" onkeydown="if(event.key==='Enter')readPedigreeUrl()"></div>
+ <div class="row" style="justify-content:flex-start;flex-wrap:wrap;margin-top:12px"><button class="btn" id="readPedigreeBtn" type="button" onclick="readPedigreeUrl()">Read This URL</button><button class="btn secondary" type="button" onclick="pastePedigreeUrl()">Paste Link</button></div>
+ <p id="pedigreeReaderStatus" class="muted small" aria-live="polite">No source loaded yet. Imported pedigrees remain temporary until you choose to save them.</p>
+ <div id="pedigreeReaderResult" style="margin-top:16px"></div>
+</div>
+<div class="panel" style="margin-top:18px">
+ <div class="eyebrow">ANALYSIS ROOM · TEMPORARY IMPORTS</div><h2>Imported pedigrees</h2>
+ <p class="muted small">Imported dogs are kept in this browser's temporary Breeding Room workspace. They do not automatically become permanent approved archive records.</p>
+ <div id="breedingImports"><p class="muted small">No pedigrees imported yet.</p></div>
+</div>
+</section><section id="creditcenter" class="view credit-center-view"><div class="credit-hero"><div class="credit-hero-top"><span class="eyebrow">K9 ARCHIVES · MEMBER CREDIT CENTER</span><span class="credit-seal">RECORDS · BLOODLINES · HISTORY</span></div><div class="credit-hero-copy"><h1>Preserve the Bloodline.<br><em>Build the Record.</em></h1><p>Credits give you access to the tools that document, connect, and preserve canine history. Choose a package that fits the work ahead.</p></div><div class="credit-hero-foot"><span>YOUR ARCHIVE. YOUR RECORDS. YOUR HISTORY.</span><span>EST. K9 ARCHIVES</span></div></div>
 <div class="credit-section-heading"><div><div class="eyebrow">THE CREDIT COLLECTION</div><h2>Choose Your Credit Package</h2><p class="muted">Straightforward pricing. More credits mean a lower cost per credit.</p></div></div>
 <div class="credit-package-grid"><article class="credit-package"><span class="credit-package-kicker">SINGLE</span><div class="credit-package-amount">$1<span>.00</span></div><h3>1 Credit</h3><p>$1.00 per credit</p><div class="credit-package-rule"></div><span class="credit-package-detail">A simple way to begin.</span></article><article class="credit-package"><span class="credit-package-kicker">VALUE PACK</span><div class="credit-package-amount">$4<span>.00</span></div><h3>5 Credits</h3><p>$0.80 per credit <b>· Save $1</b></p><div class="credit-package-rule"></div><span class="credit-package-detail">More room for ongoing records.</span></article><article class="credit-package featured"><span class="credit-package-kicker">BEST VALUE</span><div class="credit-package-amount">$10<span>.00</span></div><h3>15 Credits</h3><p>About $0.67 per credit <b>· Save $5</b></p><div class="credit-package-rule"></div><span class="credit-package-detail">Built for serious archive work.</span><span class="credit-feature-mark">MOST CREDIT FOR YOUR MONEY</span></article></div>
 <div class="credit-section-heading"><div><div class="eyebrow">WHAT YOUR CREDITS UNLOCK</div><h2>Pedigree Creation</h2></div></div>
@@ -1553,7 +1575,7 @@ function searchWorldwideHome(){const q=document.getElementById('worldHomeSearch'
 async function searchArchive(fromArchive=false){
  let q=(fromArchive?document.getElementById('archiveSearch').value:document.getElementById('homeSearch').value).trim();
  show('archives');document.getElementById('archiveSearch').value=q;
- const box=document.getElementById('searchResults'), world=document.getElementById('worldResults');
+ const box=document.getElementById('searchResults'), world=document.getElementById('archiveWorldResults');
  world.style.display='none';world.innerHTML='';
  if(!q){box.className='empty';box.textContent='Enter a dog name, breed, kennel or registration number to search.';return}
  const matches=(state.dogs||[]).filter(d=>[d.name,d.breed,d.kennel,d.registration,d.sire_name,d.dam_name].some(v=>String(v||'').toLowerCase().includes(q.toLowerCase())));
@@ -1574,7 +1596,7 @@ function googleSearchUrl(q,mode='web'){
  return 'https://www.google.com/search?'+(mode==='images'?'tbm=isch&':'')+'q='+encodeURIComponent(terms);
 }
 function openWorldSearch(mode){
- const q=(document.getElementById('archiveSearch').value||document.getElementById('homeSearch').value).trim();
+ const q=(document.getElementById('breedingSearchInput')?.value||'').trim();
  if(!q){alert('Enter a dog name or identifying detail first.');return}
  const url=googleSearchUrl(q,mode);
  window.open(url,'_blank','noopener');
@@ -1624,6 +1646,45 @@ function renderK9Calendar(year,month){const p=document.getElementById('k9Calenda
 function openK9DatePicker(id){const input=document.getElementById(id);if(!input)return;try{if(typeof input.showPicker==='function')input.showPicker();else{input.focus();input.click()}}catch(e){input.focus();input.click()}}
 function setK9DateToday(id){const input=document.getElementById(id);if(!input)return;const now=new Date(),local=new Date(now.getTime()-now.getTimezoneOffset()*60000);input.value=local.toISOString().slice(0,10);syncK9DateToParts(input.value);input.dispatchEvent(new Event('change',{bubbles:true}))}
 function clearK9Date(id){const input=document.getElementById(id);if(!input)return;input.value='';const display=document.getElementById('dogDobDisplay');if(display)display.value='';input.dispatchEvent(new Event('change',{bubbles:true}))}
+
+const K9_READER_FUNCTION='https://fbijmancwvkkvkewtrcc.supabase.co/functions/v1/k9-pedigree-reader';
+let k9LastPedigreeRead=null;
+function getBreedingImports(){try{return JSON.parse(localStorage.getItem('k9breedingimports')||'[]')}catch(e){return []}}
+function renderBreedingImports(){
+ const root=document.getElementById('breedingImports');if(!root)return;const rows=getBreedingImports();
+ if(!rows.length){root.innerHTML='<p class="muted small">No pedigrees imported yet.</p>';return}
+ root.innerHTML=rows.map((r,i)=>'<div class="dogrow"><div class="row" style="align-items:flex-start"><div style="min-width:0"><strong>'+esc(r.dogName||r.title||'Imported pedigree')+'</strong><div class="muted small">'+esc(r.sourceHost||r.sourceUrl||'Source not recorded')+' · '+esc(r.importedAt||'')+'</div><div class="muted small">'+(r.relationships?.length||0)+' extracted parent relationship(s) · '+(r.candidates?.length||0)+' possible name(s)</div><span class="status">Temporary import · verify against source</span></div><button class="btn dark" type="button" onclick="removeBreedingImport('+i+')">Remove</button></div></div>').join('');
+}
+function removeBreedingImport(i){const rows=getBreedingImports();rows.splice(i,1);localStorage.setItem('k9breedingimports',JSON.stringify(rows));renderBreedingImports()}
+async function pastePedigreeUrl(){const status=document.getElementById('pedigreeReaderStatus');try{const value=await navigator.clipboard.readText();if(!value.trim())throw Error('Clipboard is empty.');document.getElementById('pedigreeSourceUrl').value=value.trim();status.textContent='Link pasted. Tap Read This URL to import it.'}catch(e){status.textContent='Clipboard access was unavailable. Paste the link into the URL field.';document.getElementById('pedigreeSourceUrl').focus()}}
+function pedigreeResultMarkup(d){
+ const rel=(d.relationships||[]).map(x=>'<div class="dogrow"><strong>'+esc(x.child||'Dog')+'</strong><div class="muted small">'+esc(x.role||'Parent')+': '+esc(x.parent||'Not identified')+'</div></div>').join('');
+ const candidates=(d.candidates||[]).slice(0,80).map(x=>'<span style="display:inline-block;border:1px solid #58636e;border-radius:6px;padding:4px 8px;margin:3px;font-size:12px">'+esc(x.name||x)+'</span>').join('');
+ const imgs=(d.images||[]).slice(0,8).map(x=>'<a href="'+esc(x.url)+'" target="_blank" rel="noopener"><img src="'+esc(x.url)+'" alt="Image from pedigree source" loading="lazy" style="max-width:100%;max-height:210px;object-fit:contain;border:1px solid #59636e;border-radius:8px;margin:5px"></a>').join('');
+ return '<div class="panel"><div class="row"><div><div class="eyebrow">SOURCE READ COMPLETE</div><h3 style="margin:5px 0">'+esc(d.title||'Untitled source page')+'</h3><div class="muted small">'+esc(d.finalUrl||d.sourceUrl||'')+'</div></div><span class="status">'+esc(d.readStatus||'Read')+'</span></div><p class="muted small">'+esc(d.summary||'Source content retrieved. Review extracted fields before analysis.')+'</p><div class="notice">'+esc(d.extractionNote||'Extracted data is provisional. Confirm each relationship against the source page before relying on calculations.')+'</div><div class="row" style="justify-content:flex-start;flex-wrap:wrap"><a class="btn secondary" href="'+esc(d.finalUrl||d.sourceUrl||'#')+'" target="_blank" rel="noopener">Open Original Source</a><button class="btn" type="button" onclick="saveCurrentPedigreeImport()">Add to Analysis Room</button></div><h3>Possible dog and ancestor names</h3><div>'+ (candidates||'<p class="muted small">No reliable name candidates were detected automatically.</p>')+'</div><h3>Detected parent relationships</h3>'+ (rel||'<p class="muted small">No parent links could be confirmed automatically. The source content is retained below for manual review.</p>')+(imgs?'<h3>Pedigree-related source images</h3><div>'+imgs+'</div>':'')+'<details style="margin-top:14px"><summary>View source text extracted from page</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto;background:#0c0e11;padding:12px;border-radius:8px;font:12px/1.5 ui-monospace,monospace">'+esc((d.pageText||'').slice(0,24000))+'</pre></details></div>';
+}
+async function readPedigreeUrl(){
+ const field=document.getElementById('pedigreeSourceUrl'),status=document.getElementById('pedigreeReaderStatus'),result=document.getElementById('pedigreeReaderResult'),btn=document.getElementById('readPedigreeBtn');
+ let url='';try{const u=new URL(field.value.trim());if(!['http:','https:'].includes(u.protocol))throw Error();url=u.href}catch(e){status.textContent='Enter a complete website link beginning with https:// or http://.';return}
+ btn.disabled=true;btn.textContent='Reading source…';status.textContent='Connecting to the source website and inspecting its available page data…';result.innerHTML='';
+ try{
+  const response=await fetch(K9_READER_FUNCTION,{method:'POST',headers:{'Content-Type':'application/json','apikey':K9_PUBLIC_DB.key},body:JSON.stringify({url})});
+  const payload=await response.json().catch(()=>({error:'The reader returned an unreadable response.'}));
+  if(!response.ok)throw Error(payload.error||('Reader request failed (HTTP '+response.status+').'));
+  k9LastPedigreeRead=payload;result.innerHTML=pedigreeResultMarkup(payload);status.textContent=payload.readStatus==='partial'?'Page retrieved with limitations. Review the source and extraction notes.':'Source retrieved. Check the extracted names and relationships before saving.';
+ }catch(e){status.textContent='Could not read this source: '+(e.message||'Unknown error')+'. The website may block automated access or require a sign-in. Try its public pedigree page, a direct image/PDF URL, or a screenshot upload in a later reader update.'}
+ finally{btn.disabled=false;btn.textContent='Read This URL'}
+}
+function saveCurrentPedigreeImport(){
+ const d=k9LastPedigreeRead;if(!d){alert('Read a pedigree source first.');return}
+ const rows=getBreedingImports();const sourceUrl=d.finalUrl||d.sourceUrl;
+ if(rows.some(x=>x.sourceUrl===sourceUrl)){alert('This source is already in your temporary Analysis Room.');return}
+ rows.unshift({sourceUrl,sourceHost:(()=>{try{return new URL(sourceUrl).hostname}catch(e){return ''}})(),title:d.title,dogName:d.dog?.name||d.title,candidates:d.candidates||[],relationships:d.relationships||[],pageText:d.pageText||'',images:d.images||[],raw:d,importedAt:new Date().toLocaleString()});
+ try{localStorage.setItem('k9breedingimports',JSON.stringify(rows));renderBreedingImports();document.getElementById('breedingImports').scrollIntoView({behavior:'smooth',block:'nearest'});document.getElementById('pedigreeReaderStatus').textContent='Added to this browser’s temporary Analysis Room. Verify the relationships before using the data in breeding calculations.'}
+ catch(e){alert('This import is too large for temporary browser storage. Keep the source open and try a smaller pedigree page.')}
+}
+renderBreedingImports();
+
 load();
 const cfgOnStart=getDbConfig();if(cfgOnStart.url&&cfgOnStart.key)initAccount();else{const nav=document.getElementById('adminNav');if(nav)nav.hidden=true;}
 </script>
