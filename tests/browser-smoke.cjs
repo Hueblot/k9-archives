@@ -125,6 +125,8 @@ const assert = require('node:assert/strict');
         }
         stop() { if (this.onend) this.onend(); }
       };
+      // This UI test checks dictation and field normalization, not the signed-in AI correction API.
+      window.k9SmartVoiceResult = async text => ({ text: normalizeSpokenSpelling(text), smart: false });
     });
 
     // Add a Dog defaults to voice; corrections never require switching to manual.
