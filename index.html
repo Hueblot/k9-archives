@@ -738,19 +738,24 @@ function pedigreeNode(name,role,featured=false){
 function renderPedigreeLibraryTemplate(d,pd){
  const a=pd.ancestors||{},p=pd.pedigree||{},depth=[3,4,5,8,10].includes(Number(pd.requested_generations))?Number(pd.requested_generations):3;
  const sire=d.sire_name||p.sire||'',dam=d.dam_name||p.dam||'';
+ const alignedLineage=depth<=5,gridRows=Math.pow(2,depth-1);
  let html='<div class="pedigree-heritage"><div class="pedigree-heritage-head"><div class="pedigree-heritage-kicker">K9 ARCHIVES · PEDIGREE</div><h2>'+esc(d.name||'Unnamed Dog')+'</h2><div class="pedigree-heritage-meta">'+esc(d.breed||'Breed not recorded')+' · '+esc(d.sex||'Sex not recorded')+' · '+esc(d.date_of_birth||'Whelp not recorded')+'</div></div><div class="pedigree-heritage-tree">';
  let paths=[];
  for(let gen=1;gen<=depth;gen++){
   let names,roles;
   if(gen===1){names=[d.name];roles=['Foundation dog']}
-  else if(gen===2){names=[sire,dam];roles=['Sire','Dam']}
+  else if(gen===2){names=[sire,dam];roles=['Sire · father','Dam · mother']}
   else if(gen===3){paths=['sire_sire','sire_dam','dam_sire','dam_dam'];names=paths.map(path=>a[path]||'');roles=paths.map(path=>path.replace(/_/g,' · '))}
   else {paths=paths.flatMap(path=>[path+'_sire',path+'_dam']);names=paths.map(path=>a[path]||'');roles=paths.map(path=>path.replace(/_/g,' · '))}
-  html+='<div class="pedigree-generation pedigree-column"><div class="pedigree-generation-label">GENERATION '+gen+'</div>';
-  for(let i=0;i<names.length;i++)html+=pedigreeNode(names[i],roles[i],gen===1);
+  const rowSpan=Math.pow(2,depth-gen);
+  html+='<div class="pedigree-generation pedigree-column'+(alignedLineage?' pedigree-lineage-column':'')+'"'+(alignedLineage?' style="--pedigree-rows:'+gridRows+'"':'')+'><div class="pedigree-generation-label">GENERATION '+gen+'</div>';
+  for(let i=0;i<names.length;i++){
+   const node=pedigreeNode(names[i],roles[i],gen===1);
+   html+=alignedLineage?'<div class="pedigree-node-slot" style="--node-row-span:'+rowSpan+'">'+node+'</div>':node;
+  }
   html+='</div>'+(gen<depth?'<div class="pedigree-column-link" aria-hidden="true">›</div>':'');
  }
- html+='</div><div class="pedigree-heritage-foot">'+depth+' generations · A living record of lineage</div></div><div class="pedigree-heritage-actions"><button class="btn" type="button" onclick="openPedigreeAnalysisById(\''+esc(d.id)+'\')">ANALYZE PEDIGREE</button><button class="btn secondary" type="button" onclick="show(&quot;certificate&quot;)">PAID PRINT COPY · LOCKED</button></div>';
+ html+='</div><div class="pedigree-heritage-foot">'+depth+' generations · Sire and dam lines remain distinct from foundation dog through each ancestor generation.</div></div><div class="pedigree-heritage-actions"><button class="btn" type="button" onclick="openPedigreeAnalysisById(\''+esc(d.id)+'\')">ANALYZE PEDIGREE</button><button class="btn secondary" type="button" onclick="show(&quot;certificate&quot;)">PAID PRINT COPY · LOCKED</button></div>';
  return html;
 }
 function openPedigreeAnalysisById(id){
@@ -1105,4 +1110,44 @@ const cfgOnStart=getDbConfig();if(cfgOnStart.url&&cfgOnStart.key)initAccount();e
 .analysis-caveat{border-left:3px solid #a8c77b;padding:12px 14px;background:rgba(150,190,99,.07);color:#c4cdd2;font-size:11px;line-height:1.65;border-radius:0 8px 8px 0;margin-top:14px}
 .analysis-footer{color:#83909a;font-size:10px;letter-spacing:.08em;margin:18px 2px}
 @media(max-width:760px){.analysis-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.analysis-grid{grid-template-columns:1fr}.analysis-hero{padding:22px 18px}.analysis-stat{padding:14px}.analysis-stat strong{font-size:25px}}
+
+/* Five-generation lineage alignment: each ancestor occupies its true branch position. */
+.pedigree-generation.pedigree-lineage-column{
+ display:grid!important;
+ grid-template-rows:repeat(var(--pedigree-rows),minmax(48px,1fr));
+ align-content:stretch;
+ justify-content:initial!important;
+ gap:4px!important;
+ min-height:calc(var(--pedigree-rows)*58px);
+ flex:0 0 170px!important;
+ width:170px!important;
+ min-width:170px!important;
+}
+.pedigree-node-slot{
+ grid-row:span var(--node-row-span);
+ display:flex;
+ align-items:center;
+ min-height:0;
+ padding:2px 0;
+}
+.pedigree-node-slot>.pedigree-node{
+ width:100%;
+ min-height:58px;
+}
+.pedigree-node-slot>.pedigree-node.featured{
+ min-height:90px;
+}
+.pedigree-lineage-column .pedigree-generation-label{
+ grid-row:1;
+ margin:0 0 2px;
+}
+@media(max-width:680px){
+ .pedigree-generation.pedigree-lineage-column{
+  flex-basis:148px!important;
+  width:148px!important;
+  min-width:148px!important;
+ }
+ .pedigree-node-slot>.pedigree-node{min-height:54px}
+}
+
 </style>
