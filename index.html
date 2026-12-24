@@ -724,6 +724,39 @@ input:focus,select:focus,textarea:focus{border-color:rgba(183,243,74,.62);box-sh
 #add .k9-tree-square.root{border:2px solid #27333d!important;background:rgba(255,255,255,.97)!important}
 #add .k9-tree-square input{display:block;width:100%;height:38px;min-width:0;padding:7px 6px;text-align:center!important;font-size:12px;font-weight:650;color:#18232c!important;background:rgba(255,255,255,.96)!important;border:1px solid #aab3ba!important;border-radius:4px}
 #add .k9-tree-square:before{top:7px!important;bottom:7px!important}
+ 
+/* Premium compact pedigree finish: crisp pearl cards, restrained chrome, tighter rhythm. */
+#add .k9-entry-tree{padding:clamp(9px,2vw,16px)!important;border-radius:14px!important;background:linear-gradient(145deg,#f4f7f9 0%,#e4eaee 48%,#f7f9fa 100%)!important;border:1px solid #aebbc4!important;box-shadow:inset 0 1px 0 #fff,0 10px 28px rgba(26,43,56,.13)!important}
+#add .k9-entry-tree-head{align-items:center!important;gap:8px!important;margin:0 0 9px!important;padding:0 2px 8px!important;border-bottom:1px solid rgba(57,76,91,.18)}
+#add .k9-entry-tree-head strong{font-size:11px!important;letter-spacing:.15em!important;color:#243746!important;text-shadow:none!important}
+#add .k9-entry-tree-head small{font-size:10px!important;line-height:1.35!important;color:#5a6b77!important}
+#add .k9-entry-tree .record-tag{padding:5px 8px!important;border-radius:5px!important;background:#344957!important;border:1px solid #263b49!important;color:#f6f9fb!important;font-size:9px!important;letter-spacing:.1em!important;white-space:nowrap}
+#add .k9-tree-scroll{border-radius:8px!important;overscroll-behavior-x:contain}
+#add .k9-tree-columns{align-items:stretch!important;padding:5px 2px 8px!important}
+#add .k9-tree-column{padding:6px 5px!important;border-radius:9px!important;border:1px solid rgba(91,113,128,.25)!important;background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(231,238,243,.64))!important;box-shadow:inset 0 1px 0 #fff,0 2px 6px rgba(48,67,81,.06)!important}
+#add .k9-tree-generation{height:23px!important;min-height:23px!important;margin:0 0 3px!important;padding:3px 0 5px!important;border-bottom:1px solid rgba(58,79,94,.17)!important;color:#536977!important;font-size:8px!important;letter-spacing:.11em!important;font-weight:850!important}
+#add .k9-tree-grid{grid-auto-rows:66px!important}
+#add .k9-tree-square,#add .k9-tree-square.root{height:48px!important;min-height:48px!important;max-height:48px!important;padding:3px!important;border:1px solid #879aa7!important;border-radius:7px!important;background:linear-gradient(155deg,#fff 0%,#edf2f5 100%)!important;box-shadow:inset 0 1px 0 #fff,0 2px 4px rgba(35,53,66,.11)!important}
+#add .k9-tree-square.root{border:1.5px solid #405866!important;background:linear-gradient(155deg,#fff 0%,#e6edf1 100%)!important;box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(64,88,102,.08),0 3px 7px rgba(35,53,66,.12)!important}
+#add .k9-tree-square input{height:34px!important;min-height:0!important;padding:5px 2px!important;border:0!important;border-radius:4px!important;background:transparent!important;box-shadow:none!important;color:#1d2c36!important;font-family:Inter,Arial,sans-serif!important;font-size:clamp(9px,1.05vw,11px)!important;font-weight:700!important;letter-spacing:-.025em!important;line-height:1.15!important;text-align:center!important}
+#add .k9-tree-square input::placeholder{color:#71818b!important;font-weight:500!important;opacity:1}
+#add .k9-tree-square input:focus{outline:1px solid #668293!important;outline-offset:1px!important;background:rgba(255,255,255,.7)!important}
+#add .k9-tree-square.sex-sire:before,#add .k9-tree-square.sex-dam:before{left:-1px!important;top:8px!important;bottom:8px!important;width:2px!important;opacity:.8}
+#add .k9-tree-square.sex-sire:before{background:#607f96!important}
+#add .k9-tree-square.sex-dam:before{background:#a17e86!important}
+#add .k9-tree-square.sex-subject:before{background:#344b59!important}
+#add .k9-tree-connectors path{stroke:#637987!important;stroke-width:1.55!important;opacity:.9}
+#add .k9-tree-note{margin-top:6px!important;color:#586b78!important;font-size:9px!important;line-height:1.4!important}
+@media(max-width:680px){
+ #add .k9-entry-tree{padding:7px!important}
+ #add .k9-entry-tree-head{margin-bottom:6px!important;padding-bottom:6px!important}
+ #add .k9-entry-tree-head small{font-size:9px!important}
+ #add .k9-tree-column{padding:4px 3px!important}
+ #add .k9-tree-generation{font-size:7px!important;letter-spacing:.07em!important}
+ #add .k9-tree-square input{font-size:9px!important;letter-spacing:-.04em!important}
+ #add .k9-tree-grid{grid-auto-rows:62px!important}
+ #add .k9-tree-square,#add .k9-tree-square.root{height:44px!important;min-height:44px!important;max-height:44px!important}
+}
 </style>
 
 </head>
@@ -1045,13 +1078,13 @@ function buildPedigreeEntryTree(){
   }
   html+='</div></section>';
  }
- html+='</div></div></div><div class="k9-tree-note">Use Fit to screen to see more generations at once. Zoom in for names, or pan across the chart when viewing deeper pedigrees.</div>';
+ html+='</div></div></div><div class="k9-tree-note">Names are shown in traditional sire-and-dam lineage order. Swipe across to explore deeper generations.</div>';
  Object.values(ids).forEach(id=>{const field=document.getElementById(id);if(field&&!host.contains(field)&&field.closest('.field'))field.closest('.field').style.display='none'});
  host.innerHTML=html;
  const scroller=host.querySelector('.k9-tree-scroll'),treeColumns=host.querySelector('.k9-tree-columns');
  const applyNaturalLayout=()=>{
   if(!scroller||!treeColumns)return;
-  const available=Math.max(280,scroller.clientWidth-28),gap=depth<=5?8:12,minWidth=depth<=5?66:126;
+  const available=Math.max(280,scroller.clientWidth-24),gap=depth<=5?6:9,minWidth=depth<=5?58:112;
   const width=Math.max(minWidth,Math.min(174,(available-(depth-1)*gap)/depth));
   treeColumns.style.gap=gap+'px';
   treeColumns.querySelectorAll('.k9-tree-column').forEach(col=>{col.style.width=width+'px';col.style.minWidth=width+'px'});
