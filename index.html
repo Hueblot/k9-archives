@@ -969,7 +969,7 @@ input:focus,select:focus,textarea:focus{border-color:rgba(183,243,74,.62);box-sh
    </div>
    <div class="home-panel primary canine-search-panel">
     <label for="homeSearch">K9 SEARCH</label>
-    <div class="search home-search"><input id="homeSearch" name="k9-archive-canine-query" type="search" inputmode="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" role="searchbox" aria-label="Search canine records" placeholder="Tap to speak or type a dog name, kennel or ID…" onclick="event.stopPropagation();dictateInto('homeSearch')" onkeydown="if(event.key==='Enter')searchArchive()"><button class="btn" type="button" onclick="searchArchive()">Search Dogs</button></div>
+    <div class="search home-search"><input id="homeSearch" name="k9-archive-canine-query" type="search" inputmode="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" role="searchbox" aria-label="Search canine records" placeholder="Tap to speak or type a dog name, kennel or ID…" onkeydown="if(event.key==='Enter')searchArchive()"><button class="btn" type="button" onclick="searchArchive()">Search Dogs</button></div>
     <span id="homeSearchVoiceStatus" class="hint" role="status" aria-live="polite" hidden></span>
    </div>
    <div class="home-panel add">
@@ -1817,15 +1817,17 @@ function advanceK9GuidedVoice(from){
 }
 document.addEventListener('click',e=>{
  const field=e.target?.closest?.('input,textarea');if(!k9VoiceEligibleField(field))return;
+ const inlineVoice=field.getAttribute('onclick')||'';
+ if(/\b(?:dictateInto|maybeDictateField|dictateWhelpDate)\s*\(/.test(inlineVoice))return;
  if(k9FieldTapTimer)clearTimeout(k9FieldTapTimer);
  k9FieldTapTimer=setTimeout(()=>{k9FieldTapTimer=null;if(!k9GuidedVoiceMode)dictateInto(field.id)},260);
-});
+},true);
 document.addEventListener('dblclick',e=>{
  const field=e.target?.closest?.('input,textarea');if(!k9VoiceEligibleField(field))return;
  if(k9FieldTapTimer)clearTimeout(k9FieldTapTimer);k9FieldTapTimer=null;
  k9GuidedVoiceMode=!k9GuidedVoiceMode;
  const st=voiceStatusFor(field);if(st)st.textContent=k9GuidedVoiceMode?'Guided voice entry is on. Speak each field; after each accepted value, the next field will listen. Double-tap any field to turn guided mode off.':'Guided voice entry is off. Tap a field to dictate.';
  if(k9GuidedVoiceMode)dictateInto(field.id);else if(k9Recognition){k9RecognitionSession++;try{k9Recognition.stop()}catch(_){}k9Recognition=null;k9RecognitionTargetId=null}
-});
+,true);
 </script>
 </body></html>
