@@ -79,10 +79,23 @@ const assert = require('node:assert/strict');
     await page.evaluate(() => show('home'));
     await page.evaluate(() => { window.__speechTranscript = 'American Bulldog'; });
     await page.locator('#breedSearchInput').click();
-    await page.waitForFunction(() => {
-      const input = document.querySelector('#breedSearchInput');
-      return input && input.value === 'American Bulldog';
-    });
+    try {
+      await page.waitForFunction(() => {
+        const input = document.querySelector('#breedSearchInput');
+        return input && input.value === 'American Bulldog';
+      }, { timeout: 5000 });
+    } catch (error) {
+      const state = await page.evaluate(() => ({
+        value: document.querySelector('#breedSearchInput')?.value,
+        status: document.querySelector('#breedVoiceStatus')?.textContent,
+        statusHidden: document.querySelector('#breedVoiceStatus')?.hidden,
+        recognitionActive: !!window.k9Recognition,
+        recognitionTarget: window.k9RecognitionTargetId,
+        speechSupported: !!(window.SpeechRecognition || window.webkitSpeechRecognition),
+        rollodexHidden: document.querySelector('#breedRollodex')?.hidden
+      }));
+      throw new Error('Public breed voice did not populate the field. State: ' + JSON.stringify(state) + '; page errors: ' + JSON.stringify(pageErrors) + '; original: ' + error.message);
+    }
     assert.match(await page.locator('#breedVoiceStatus').textContent(), /Breed understood|Heard:|Understanding your speech|Listening/i);
 
     // Canine Search uses its own intelligent public voice path and never opens member authentication.
