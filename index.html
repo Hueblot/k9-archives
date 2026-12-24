@@ -1576,7 +1576,6 @@ function parseK9SpokenDate(raw){
 function dictateWhelpDate(){
  const SR=voiceSupport(),target=document.getElementById('dogDob'),status=document.getElementById('voiceStatus');
  if(!target||!status)return;
- if(pedigreeEntryMode==='manual'){status.textContent='Manual entry is selected. Switch to Voice-assisted entry to speak the date.';return}
  if(!SR){status.textContent='Speech recognition is unavailable. Use the calendar or type the date.';return}
  if(k9Recognition){status.textContent='The microphone is already active for another field. Let it finish first.';return}
  const session=++k9RecognitionSession;let rec;try{rec=new SR()}catch(e){status.textContent='Could not prepare the microphone. Use the calendar or type the date.';return}
