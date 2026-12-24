@@ -1128,35 +1128,84 @@ function normalizeSpokenSpelling(transcript){
  }else if(tokens.length>=2&&/^[A-Z]{3,}$/.test(tokens[tokens.length-1])&&/^[A-Z]?[a-z][A-Za-z'’]*$/.test(tokens[tokens.length-2])&&!/[’']$/.test(tokens[tokens.length-2])){tokens.splice(tokens.length-2,2,tokens[tokens.length-1]);value=tokens.join(' ')}
  return value.trim();
 }
+async function startK9AudioCapture(){
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return null;
+ let stream=null;
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  const mime=['audio/webm;codecs=opus','audio/webm','audio/mp4'].find(t=>MediaRecorder.isTypeSupported(t));
+  const recorder=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream);
+  const chunks=[];recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  recorder.start(250);
+  return {recorder,stream,chunks};
+ }catch(e){if(stream)stream.getTracks().forEach(t=>t.stop());return null}
+}
+function stopK9AudioCapture(capture){
+ if(!capture)return Promise.resolve(null);
+ const {recorder,stream,chunks}=capture;
+ return new Promise(resolve=>{
+  const finish=()=>{stream.getTracks().forEach(t=>t.stop());const type=recorder.mimeType||'audio/webm';resolve(chunks.length?new Blob(chunks,{type}):null)};
+  if(recorder.state==='inactive'){finish();return}
+  recorder.addEventListener('stop',finish,{once:true});
+  try{recorder.stop()}catch(e){finish()}
+ });
+}
+async function k9SmartVoiceResult(fallbackText,fieldId,audioBlob){
+ const fallback=normalizeSpokenSpelling(fallbackText);
+ const auth=await ensureAuthSession(),cfg=getDbConfig();
+ if(!auth?.access_token||!cfg?.url||!cfg?.key)return {text:fallback,smart:false};
+ try{
+  const body=new FormData();body.append('transcript',String(fallbackText||''));body.append('field',String(fieldId||'general').slice(0,80));
+  if(audioBlob&&audioBlob.size>500)body.append('audio',audioBlob,'k9-voice.webm');
+  const response=await fetch(cfg.url+'/functions/v1/k9-smart-voice',{method:'POST',headers:{apikey:cfg.key,Authorization:'Bearer '+auth.access_token},body});
+  const data=await response.json().catch(()=>({error:'The voice service returned an unreadable response.'}));
+  if(!response.ok)throw Error(data.error||('Smart voice failed (HTTP '+response.status+').'));
+  return {text:String(data.text||fallback).trim(),smart:true,transcript:data.transcript||fallbackText};
+ }catch(e){console.warn('K9 smart voice fallback:',e);return {text:fallback,smart:false,error:e.message||'AI voice correction unavailable.'}}
+}
+function applyK9VoiceValue(target,value){
+ if(!target)return;
+ target.value=value;target.dispatchEvent(new Event('input',{bubbles:true}));target.dispatchEvent(new Event('change',{bubbles:true}));
+}
 function dictateInto(id){
  const SR=voiceSupport(),target=document.getElementById(id),status=voiceStatusFor(target);
  if(!target||!status)return;
  if(!SR){status.textContent='Speech recognition is not supported in this browser. Use your keyboard microphone or switch to Manual Entry.';return}
  if(k9Recognition){status.textContent=k9RecognitionTargetId===id?'Already listening to this field. Finish speaking, or type to cancel voice input.':'The microphone is busy with another field. Wait for it to finish, then tap this field.';return}
- const session=++k9RecognitionSession;let started=false;
- const startNew=()=>{
-  if(started||session!==k9RecognitionSession)return;started=true;
-  let rec;try{rec=new SR()}catch(e){status.textContent='Could not prepare the microphone. Check browser support and try again.';return}
+ const session=++k9RecognitionSession;
+ const startNew=async()=>{
+  if(session!==k9RecognitionSession)return;
+  const capture=await startK9AudioCapture();
+  if(session!==k9RecognitionSession){if(capture)await stopK9AudioCapture(capture);return}
+  let rec;try{rec=new SR()}catch(e){if(capture)await stopK9AudioCapture(capture);status.textContent='Could not prepare the microphone. Check browser support and try again.';return}
   k9Recognition=rec;k9RecognitionTargetId=id;rec.lang='en-US';rec.continuous=false;rec.interimResults=true;rec.maxAlternatives=3;
-  status.textContent='Listening for this field…';let finalText='',errorText='';
+  status.textContent=capture?'Listening with enhanced voice recognition…':'Listening for this field…';let finalText='',errorText='';
   rec.onresult=e=>{
    if(session!==k9RecognitionSession||k9Recognition!==rec)return;
    let interim='';
-   for(let i=e.resultIndex;i<e.results.length;i++){const item=e.results[i];if(item.isFinal){finalText+=item[0].transcript;if(item[0].confidence&&item[0].confidence<.72)errorText='Recognition confidence is low. Check the spelling.'}else interim+=item[0].transcript}
+   for(let i=e.resultIndex;i<e.results.length;i++){const item=e.results[i];if(item.isFinal){finalText+=item[0].transcript;if(item[0].confidence&&item[0].confidence<.72)errorText='Recognition confidence is low. Review the spelling.'}else interim+=item[0].transcript}
    if(interim)status.textContent='Hearing: '+interim;
   };
   rec.onerror=e=>{
    if(session!==k9RecognitionSession||k9Recognition!==rec)return;
-   const messages={'not-allowed':'Microphone permission was denied. Allow access in browser settings or type the name.','service-not-allowed':'Speech recognition service is unavailable. Type the name instead.','no-speech':'No speech was detected. Tap the field to try again.','audio-capture':'No microphone was detected. Check your device microphone.','network':'Speech recognition connection failed. Check your connection.'};
+   const messages={'not-allowed':'Microphone permission was denied. Allow access in browser settings or type the name.','service-not-allowed':'Speech recognition service is unavailable. Type the name instead.','no-speech':'No speech was detected. Tap the field to try again.','audio-capture':'No microphone was detected. Check your device microphone.','network':'Recognition connection failed. Check your connection.'};
    errorText=messages[e.error]||('Voice input stopped ('+e.error+'). Retry or type instead.');
   };
-  rec.onend=()=>{
+  rec.onend=async()=>{
    if(session!==k9RecognitionSession||k9Recognition!==rec)return;
-   if(finalText.trim()){const value=normalizeSpokenSpelling(finalText);target.value=value;target.dispatchEvent(new Event('input',{bubbles:true}));target.dispatchEvent(new Event('change',{bubbles:true}));status.textContent=(errorText||'Voice entry captured.')+' Review the text before saving.'}
-   else status.textContent=errorText||'Microphone is idle. No clear speech was captured; tap the field to try again.';
+   const audio=await stopK9AudioCapture(capture);
+   if(session!==k9RecognitionSession||k9Recognition!==rec)return;
+   if(finalText.trim()){
+    status.textContent='Interpreting your words and checking names…';
+    const result=await k9SmartVoiceResult(finalText,id,audio);
+    if(session!==k9RecognitionSession||k9Recognition!==rec)return;
+    applyK9VoiceValue(target,result.text);
+    status.textContent=(result.smart?'AI voice correction applied. ':'Voice entry captured. ')+(errorText||'Review the text before saving.');
+    if(result.error)status.textContent+=' AI service unavailable; browser recognition was used.';
+   }else status.textContent=errorText||'Microphone is idle. No clear speech was captured; tap the field to try again.';
    k9Recognition=null;k9RecognitionTargetId=null;
   };
-  try{rec.start()}catch(e){if(session===k9RecognitionSession){k9Recognition=null;k9RecognitionTargetId=null;status.textContent='Could not start listening. Check microphone permission and try again.'}}
+  try{rec.start()}catch(e){if(capture)await stopK9AudioCapture(capture);if(session===k9RecognitionSession){k9Recognition=null;k9RecognitionTargetId=null;status.textContent='Could not start listening. Check microphone permission and try again.'}}
  };
  startNew();
 }
