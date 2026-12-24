@@ -57,6 +57,12 @@ const assert = require('node:assert/strict');
     // Every tap on the same focused field must start a fresh voice session.
     await page.evaluate(() => {
       window.__speechTranscript = '';
+      if (navigator.mediaDevices?.getUserMedia) {
+        Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+          value: () => Promise.reject(new Error('No physical microphone in the browser test.')),
+          configurable: true
+        });
+      }
       window.SpeechRecognition = class {
         start() {
           const transcript = window.__speechTranscript;
