@@ -415,7 +415,16 @@ input:focus,select:focus,textarea:focus{border-color:rgba(183,243,74,.62);box-sh
 .k9-reader-drawer .panel{background:rgba(6,9,13,.45);border-color:#48535e}
 @media(max-width:650px){.k9-world-heading{display:block}.k9-world-mark{display:inline-block;margin-top:15px}.k9-world-searchbar{flex-direction:column;padding:9px}.k9-world-searchbar .btn{width:100%;min-height:47px}.k9-world-foot{gap:8px 13px;font-size:9px}.k9-result-card{grid-template-columns:1fr;gap:10px}.k9-result-actions{justify-content:flex-start}.k9-reader-drawer{padding:13px}}
 
-.k9-world-voice{min-width:105px;white-space:nowrap}.k9-world-voice[aria-pressed="true"]{border-color:#d7e0e8;background:#465361;color:#fff;box-shadow:0 0 0 2px rgba(215,224,232,.12)}#worldVoiceStatus{margin:8px 3px 0;min-height:18px}@media(max-width:650px){.k9-world-voice{width:100%;min-height:44px}}\n</style>
+.k9-world-voice{min-width:105px;white-space:nowrap}.k9-world-voice[aria-pressed="true"]{border-color:#d7e0e8;background:#465361;color:#fff;box-shadow:0 0 0 2px rgba(215,224,232,.12)}#worldVoiceStatus{margin:8px 3px 0;min-height:18px}@media(max-width:650px){.k9-world-voice{width:100%;min-height:44px}}\n
+/* K9 site-wide voice assistant */
+#k9VoiceLauncher{position:fixed;right:18px;bottom:18px;z-index:10020;border:1px solid #d5dde5;border-radius:999px;padding:13px 18px;background:linear-gradient(135deg,#e3e9ef,#84919e);color:#10151a;font-weight:800;box-shadow:0 12px 35px #0009;display:flex;align-items:center;gap:9px}
+#k9VoiceLauncher .k9-vmic{font-size:18px}
+#k9VoicePanel{position:fixed;right:18px;bottom:82px;z-index:10021;width:min(410px,calc(100vw - 28px));max-height:min(72vh,650px);overflow:auto;border:1px solid #75818d;border-radius:16px;background:linear-gradient(145deg,#20262d,#0d1116);color:#eef2f6;box-shadow:0 24px 70px #000d;padding:18px}
+#k9VoicePanel[hidden]{display:none}
+.k9-voice-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.k9-voice-head strong{font-size:16px;letter-spacing:.04em}.k9-voice-close{background:transparent;border:1px solid #58636e;color:#e8edf2;border-radius:8px;padding:6px 10px}
+.k9-voice-sub{color:#aeb8c2;font-size:12px;margin:7px 0 14px}.k9-voice-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.k9-voice-actions button{flex:1;min-width:110px}.k9-voice-status{font-size:12px;color:#c3ced8;min-height:20px;margin:9px 0}.k9-voice-transcript{min-height:92px;resize:vertical;background:#090d11;border-color:#63707c}.k9-voice-examples{font-size:11px;color:#9faab5;line-height:1.7;margin-top:10px}.k9-voice-live{display:inline-flex;align-items:center;gap:7px;color:#e5edf5;font-size:12px}.k9-voice-dot{width:8px;height:8px;border-radius:50%;background:#d85b5b;box-shadow:0 0 12px #d85b5b}
+@media(max-width:600px){#k9VoiceLauncher{right:12px;bottom:12px;padding:12px 15px}#k9VoicePanel{right:10px;bottom:72px;width:calc(100vw - 20px)}}
+</style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <style>
@@ -1055,7 +1064,20 @@ input:focus,select:focus,textarea:focus{border-color:rgba(183,243,74,.62);box-sh
 <section id="admin" class="view"><div class="eyebrow">PRIVATE CONTROL LAYER</div><h1>Administrator</h1><p class="muted">This area is available only to an authenticated account authorized by K9 Archives.</p><div class="panel"><div class="row"><div><h3 style="margin:0">Dog records and approvals</h3><p class="muted small">Review submissions and maintain archive records.</p></div><button class="btn secondary" onclick="loadAdminDashboard()">Refresh records</button></div><p id="adminStatus" class="muted small">Loading administrator access…</p><div id="adminRecords"></div></div></section>
 </main>
 <footer><div class="shell row"><span>© 2026 K9 Archives · The Home of K9 Legacies</span><span>CANINE PEDIGREE DATABASE</span></div></footer>
-<script>
+
+<button id="k9VoiceLauncher" type="button" aria-haspopup="dialog" aria-expanded="false" onclick="toggleK9VoicePanel()"><span class="k9-vmic" aria-hidden="true">🎙</span><span>Voice Assist</span></button>
+<section id="k9VoicePanel" role="dialog" aria-modal="false" aria-labelledby="k9VoiceTitle" hidden>
+ <div class="k9-voice-head"><strong id="k9VoiceTitle">K9 Archives Voice Assist</strong><button class="k9-voice-close" type="button" onclick="closeK9VoicePanel()" aria-label="Close voice assistant">Close</button></div>
+ <p class="k9-voice-sub">Speak naturally. Give a website command, dictate into the field you were using, or spell a name aloud. Your microphone is active only while recording.</p>
+ <div class="k9-voice-live" id="k9VoiceLive" hidden><span class="k9-voice-dot"></span> Recording — tap Stop when finished</div>
+ <div class="k9-voice-actions"><button class="btn" id="k9VoiceRecord" type="button" onclick="startK9SiteVoice()">🎙 Start speaking</button><button class="btn dark" id="k9VoiceStop" type="button" onclick="stopK9SiteVoice()" disabled>Stop</button></div>
+ <div class="k9-voice-status" id="k9VoiceStatus" aria-live="polite">Ready. Tap Start speaking.</div>
+ <label for="k9VoiceTranscript" class="small muted">Review or correct what I heard</label>
+ <textarea id="k9VoiceTranscript" class="k9-voice-transcript" placeholder="Your recognized words will appear here. You can edit them before applying." rows="4"></textarea>
+ <div class="k9-voice-actions"><button class="btn" type="button" onclick="applyK9SiteVoice()">Apply / Run</button><button class="btn dark" type="button" onclick="clearK9SiteVoice()">Clear</button></div>
+ <div class="k9-voice-examples">Try: “Open Breeding Room.” · “Go to My Dogs.” · “Find pedigree Koncealed Carry Kennels.” · “Koncealed, K-O-N-C-E-A-L-E-D, Carry Kennels.” · “May 14, 2022.”</div>
+</section>
+\n<script>
 const state={dogs:[],slots5:0,slots10:0};
 function render(){renderDogs()}
 function load(){try{const saved=JSON.parse(localStorage.getItem('k9demo')||'{}');state.slots5=Number(saved.slots5)||0;state.slots10=Number(saved.slots10)||0}catch(e){}state.dogs=[];render()}
@@ -1824,5 +1846,75 @@ renderBreedingImports();
 
 load();
 const cfgOnStart=getDbConfig();if(cfgOnStart.url&&cfgOnStart.key)initAccount();else{const nav=document.getElementById('adminNav');if(nav)nav.hidden=true;}
-</script>
+
+/* K9 Archives site-wide voice assistant — audio-first, independent of browser SpeechRecognition */
+let k9SiteVoiceCapture=null,k9SiteVoiceBlob=null,k9SiteVoiceFieldId=null,k9SiteVoiceBusy=false,k9SiteVoiceTimer=null;
+function toggleK9VoicePanel(){const p=document.getElementById('k9VoicePanel'),b=document.getElementById('k9VoiceLauncher');if(!p)return;const open=p.hidden;p.hidden=!open;b?.setAttribute('aria-expanded',String(open));if(open){const active=document.activeElement;if(active&&active!==b&&active!==document.body&&active.matches?.('input,textarea,select')&&active.id)k9SiteVoiceFieldId=active.id;document.getElementById('k9VoiceStatus').textContent=k9SiteVoiceFieldId?'Ready to dictate into '+k9SiteVoiceFieldId+'. You can also speak a command.':'Ready. Speak a command or dictate naturally.'}}
+function closeK9VoicePanel(){if(k9SiteVoiceCapture)stopK9SiteVoice();const p=document.getElementById('k9VoicePanel');if(p)p.hidden=true;document.getElementById('k9VoiceLauncher')?.setAttribute('aria-expanded','false')}
+async function startK9SiteVoice(){
+ if(k9SiteVoiceBusy||k9SiteVoiceCapture)return;
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){document.getElementById('k9VoiceStatus').textContent='This browser cannot record audio here. Check microphone permissions or use the device keyboard microphone.';return}
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  const mime=['audio/webm;codecs=opus','audio/webm','audio/mp4'].find(x=>MediaRecorder.isTypeSupported(x));
+  const recorder=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream);const chunks=[];
+  recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};
+  recorder.onstop=()=>{stream.getTracks().forEach(t=>t.stop());k9SiteVoiceBlob=chunks.length?new Blob(chunks,{type:recorder.mimeType||'audio/webm'}):null;k9SiteVoiceCapture=null;clearTimeout(k9SiteVoiceTimer);document.getElementById('k9VoiceRecord').disabled=false;document.getElementById('k9VoiceStop').disabled=true;document.getElementById('k9VoiceLive').hidden=true;document.getElementById('k9VoiceStatus').textContent=k9SiteVoiceBlob?'Recording ready. Transcribing and interpreting…':'No audio was captured.';if(k9SiteVoiceBlob)processK9SiteVoiceAudio()};
+  k9SiteVoiceCapture={recorder,stream,chunks};recorder.start(250);document.getElementById('k9VoiceRecord').disabled=true;document.getElementById('k9VoiceStop').disabled=false;document.getElementById('k9VoiceLive').hidden=false;document.getElementById('k9VoiceStatus').textContent='Listening. Speak naturally, then tap Stop.';k9SiteVoiceTimer=setTimeout(()=>stopK9SiteVoice(),30000);
+ }catch(e){document.getElementById('k9VoiceStatus').textContent=e?.name==='NotAllowedError'?'Microphone permission was denied. Allow microphone access for this site and try again.':'Could not start the microphone: '+(e?.message||'unknown error')+'. You can still type in the review box.'}
+}
+function stopK9SiteVoice(){const c=k9SiteVoiceCapture;if(!c)return;try{if(c.recorder.state!=='inactive')c.recorder.stop();else{c.stream.getTracks().forEach(t=>t.stop());k9SiteVoiceCapture=null}}catch(e){c.stream.getTracks().forEach(t=>t.stop());k9SiteVoiceCapture=null}}
+async function processK9SiteVoiceAudio(){
+ if(k9SiteVoiceBusy||!k9SiteVoiceBlob)return;k9SiteVoiceBusy=true;const status=document.getElementById('k9VoiceStatus');
+ try{
+  const auth=await ensureAuthSession(),cfg=getDbConfig();if(!cfg?.url||!cfg?.key)throw Error('K9 Archives voice service is not configured.');
+  const body=new FormData();body.append('transcript','');body.append('field',k9SiteVoiceFieldId||'site-command');body.append('audio',k9SiteVoiceBlob,'k9-voice.webm');
+  const token=auth?.access_token||cfg.key;
+  const response=await fetch(cfg.url+'/functions/v1/k9-smart-voice',{method:'POST',headers:{apikey:cfg.key,Authorization:'Bearer '+token},body});
+  const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||('Voice service returned HTTP '+response.status+'.'));
+  document.getElementById('k9VoiceTranscript').value=String(data.text||'').trim();status.textContent='Voice understood. Review the words, then tap Apply / Run.';k9SiteVoiceBlob=null;
+ }catch(e){status.textContent='Voice processing failed: '+(e.message||'unknown error')+'. You can type or correct the words in the box and still use Apply / Run.'}
+ finally{k9SiteVoiceBusy=false}
+}
+function clearK9SiteVoice(){document.getElementById('k9VoiceTranscript').value='';document.getElementById('k9VoiceStatus').textContent='Cleared. Ready for another command.';k9SiteVoiceBlob=null}
+function k9SetVoiceStatus(message){const e=document.getElementById('k9VoiceStatus');if(e)e.textContent=message}
+function k9VoiceSearchWorldwide(query){const input=document.getElementById('breedingSearchInput');if(!input){show('breeding');k9SetVoiceStatus('Opened Breeding Room. Enter or speak the dog name in Worldwide Pedigree Finder.');return}show('breeding');input.value=query;input.dispatchEvent(new Event('input',{bubbles:true}));searchWorldwide();k9SetVoiceStatus('Searching Worldwide Pedigree Finder for “'+query+'”.')}
+function k9VoiceSearchArchive(query){const input=document.getElementById('homeSearch');if(input)input.value=query;searchArchive(false);k9SetVoiceStatus('Searching the K9 Archives for “'+query+'”.')}
+function runK9VoiceCommand(raw){
+ const text=String(raw||'').trim();if(!text)return false;
+ const lower=text.toLowerCase().replace(/[.!?]+$/,'').trim();
+ const routes=[
+  {re:/^(?:open|go to|show me|take me to)\s+(?:the\s+)?(?:home|homepage)$/i,fn:()=>{window.scrollTo({top:0,behavior:'smooth'});k9SetVoiceStatus('Returned to the K9 Archives home page.')}},
+  {re:/^(?:open|go to|show me|take me to)\s+(?:the\s+)?(?:breeding room|breeding workspace)$/i,fn:()=>{show('breeding');k9SetVoiceStatus('Breeding Room opened.')}},
+  {re:/^(?:open|go to|show me|take me to)\s+(?:my dogs|my records|dog records)$/i,fn:()=>{show('mydogs');k9SetVoiceStatus('My Dogs opened.')}},
+  {re:/^(?:open|go to|show me|take me to)\s+(?:add dog|add a dog|new dog|dog entry)$/i,fn:()=>{show('add');k9SetVoiceStatus('Add Dog opened.')}},
+  {re:/^(?:open|go to|show me|take me to)\s+(?:pedigree analysis|analysis room|analysis)$/i,fn:()=>{show('pedigreeanalysis');k9SetVoiceStatus('Pedigree Analysis opened.')}},
+  {re:/^(?:open|go to|show me|take me to)\s+(?:worldwide search|worldwide pedigree finder)$/i,fn:()=>{show('breeding');document.getElementById('breedingSearchInput')?.focus();k9SetVoiceStatus('Worldwide Pedigree Finder opened.')}},
+  {re:/^(?:open|go to|show me|take me to)\s+(?:archives|archive search|my archive)$/i,fn:()=>{show('archives');k9SetVoiceStatus('Archives opened.')}},
+  {re:/^(?:open|go to|show me|take me to)\s+(?:account|sign in|login)$/i,fn:()=>{show('account');k9SetVoiceStatus('Account opened.')}},
+  {re:/^(?:open|go to|show me|take me to)\s+(?:certificate|pedigree certificate)$/i,fn:()=>{show('certificate');k9SetVoiceStatus('Certificate workspace opened.')}}
+ ];
+ const route=routes.find(x=>x.re.test(text));if(route){route.fn();return true}
+ let m=text.match(/^(?:search|find)\s+(?:the\s+)?(?:worldwide\s+)?(?:pedigree|dog)\s+(?:for\s+)?(.+)$/i)||text.match(/^find\s+(.+?)\s+(?:pedigree|worldwide)$/i);
+ if(m?.[1]){k9VoiceSearchWorldwide(m[1].trim());return true}
+ m=text.match(/^(?:search|find)\s+(?:the\s+)?(?:k9\s+)?archive\s+(?:for\s+)?(.+)$/i);
+ if(m?.[1]){k9VoiceSearchArchive(m[1].trim());return true}
+ m=text.match(/^(?:search|find)\s+(.+)$/i);
+ if(m?.[1]){k9VoiceSearchWorldwide(m[1].trim());return true}
+ m=text.match(/^(?:read|open)\s+(?:this\s+)?(?:pedigree\s+)?url\s+(https?:\/\/\S+)$/i);
+ if(m?.[1]){show('breeding');const u=document.getElementById('pedigreeSourceUrl');if(u){u.value=m[1];readPedigreeUrl();k9SetVoiceStatus('Reading the pedigree URL you supplied.')}else k9SetVoiceStatus('Pedigree URL reader is not available in this view.');return true}
+ return false;
+}
+function applyK9SiteVoice(){
+ const box=document.getElementById('k9VoiceTranscript'),value=box?.value.trim();if(!value){k9SetVoiceStatus('There is no recognized text to apply.');return}
+ const target=k9SiteVoiceFieldId&&document.getElementById(k9SiteVoiceFieldId);
+ if(target&&target.isConnected&&target.matches('input:not([type=button]):not([type=submit]),textarea')){
+  target.value=value;target.dispatchEvent(new Event('input',{bubbles:true}));target.dispatchEvent(new Event('change',{bubbles:true}));k9SetVoiceStatus('Entered the text into '+(target.getAttribute('aria-label')||target.name||target.id)+'. Review it before saving.');k9SiteVoiceFieldId=null;return;
+ }
+ if(runK9VoiceCommand(value))return;
+ k9SetVoiceStatus('I heard the words, but I could not safely match them to a website command. Edit the text, or tap a field and use Voice Assist to dictate there. Nothing was saved or changed.');
+}
+document.addEventListener('focusin',e=>{if(e.target?.matches?.('input:not([type=button]):not([type=submit]),textarea')&&!e.target.closest('#k9VoicePanel'))k9SiteVoiceFieldId=e.target.id||null});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('k9VoicePanel')?.hidden)closeK9VoicePanel()});
+\n</script>
 </body></html>
