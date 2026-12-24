@@ -164,7 +164,9 @@ const assert = require('node:assert/strict');
     assert.equal(await page.locator('#extendedAncestorFields details').count(), 2, 'A five-generation pedigree should expose generations four and five.');
     assert.equal(await page.locator('#extendedAncestorFields details').first().locator('summary').textContent(), 'Generation 4 · 8 ancestors');
     assert.ok(await page.locator('#detailVoiceStatus').isVisible(), 'The expanded pedigree editor must show its own voice-entry status.');
+    assert.equal(await page.locator('#photoAction_sire_sire').isVisible(), false, 'Grandparent photo actions should start hidden until that ancestor is selected.');
     assert.match(await page.locator('#detailDogContent').innerText(), /Tap any parent, grandparent, or deeper ancestor name field to speak/i);
+    await page.locator('#extendedAncestorFields details').first().locator('summary').click();
     for (const [selector, transcript] of [
       ['#detailName_sire', 'Voice Entered Sire'],
       ['#detailName_dam', 'Voice Entered Dam'],
@@ -175,8 +177,9 @@ const assert = require('node:assert/strict');
       await page.locator(selector).click();
       await page.waitForFunction(({selector, transcript}) => document.querySelector(selector)?.value === transcript, {selector, transcript});
     }
-    assert.match(await page.locator('#detailVoiceStatus').textContent(), /Updated field to/);
+    assert.match(await page.locator('#detailVoiceStatus').textContent(), /Voice entry captured\. Review the text before saving\./);
     await page.locator('#detailGeneration').selectOption('8');
+    await page.locator('#extendedAncestorFields details').last().locator('summary').click();
     const generationEightPath = '#ancestorPath_sire_sire_sire_sire_sire_sire_sire';
     assert.equal(await page.locator(generationEightPath).count(), 1, 'Eight-generation ancestor positions must be available for voice entry.');
     await page.evaluate(value => { window.__speechTranscript = value; }, 'Voice Entered Generation Eight Ancestor');
@@ -184,7 +187,6 @@ const assert = require('node:assert/strict');
     await page.waitForFunction(({selector, transcript}) => document.querySelector(selector)?.value === transcript, {selector: generationEightPath, transcript: 'Voice Entered Generation Eight Ancestor'});
     assert.equal(await page.locator('#detailPhoto_dog').getAttribute('type'), 'file');
     assert.equal(await page.locator('#detailPhoto_dog').isVisible(), false, 'Photo pickers must stay out of the pedigree interface until requested.');
-    assert.equal(await page.locator('#photoAction_sire_sire').isVisible(), false, 'Grandparent photo actions must remain tucked away until that ancestor is selected.');
     await page.locator('#detailName_sire_sire').focus();
     assert.equal(await page.locator('#photoAction_sire_sire').isVisible(), true, 'Selecting an ancestor name should reveal its optional photo action.');
     assert.equal(await page.locator('#detailDogContent').getByRole('button', { name: '＋ Add photo (optional)' }).count(), 7, 'Only the selected ancestor should reveal a photo action; other photo actions stay hidden.');
