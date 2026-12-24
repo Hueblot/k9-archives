@@ -1665,15 +1665,31 @@ function startWorldwideVoiceSearch(){
  if(!target||!status||!button)return;
  if(!SR){status.textContent='Voice search is not supported in this browser. Type the dog name instead, or use your keyboard microphone.';return}
  if(k9Recognition){status.textContent='Another voice entry is using the microphone. Let it finish before starting Worldwide Search voice input.';return}
- const session=++k9RecognitionSession;let rec;
- try{rec=new SR()}catch(e){status.textContent='Could not start the microphone. Check browser permission or type the name.';return}
- k9Recognition=rec;k9RecognitionTargetId='worldwide-search';rec.lang='en-US';rec.continuous=false;rec.interimResults=true;rec.maxAlternatives=3;
- button.setAttribute('aria-pressed','true');button.textContent='Listening…';status.textContent='Listening. Say the dog’s registered name, call name, or registration number.';
- let finalText='',submitted=false;
- rec.onresult=e=>{if(session!==k9RecognitionSession||k9Recognition!==rec)return;let interim='';for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)finalText+=e.results[i][0].transcript;else interim+=e.results[i][0].transcript}if(interim)status.textContent='Hearing: '+interim};
- rec.onerror=e=>{if(session!==k9RecognitionSession||k9Recognition!==rec)return;const msg=e.error==='not-allowed'?'Microphone permission was denied. Allow microphone access or type the name.':e.error==='no-speech'?'No speech was detected. Tap Speak to try again, or type the name.':'Voice search stopped ('+e.error+'). You can type the name instead.';status.textContent=msg};
- rec.onend=()=>{if(session!==k9RecognitionSession||k9Recognition!==rec)return;k9Recognition=null;k9RecognitionTargetId=null;button.removeAttribute('aria-pressed');button.innerHTML='<span aria-hidden="true">🎙</span> Speak';const value=normalizeSpokenSpelling(finalText);if(value){target.value=value;status.textContent='Recognized: “'+value+'”. Starting pedigree search…';if(!submitted){submitted=true;searchWorldwide()}}else if(!status.textContent.includes('denied')&&!status.textContent.includes('detected')&&!status.textContent.includes('stopped'))status.textContent='No clear words were captured. Tap Speak to retry or type the name.'};
- try{rec.start()}catch(e){if(session===k9RecognitionSession){k9Recognition=null;k9RecognitionTargetId=null;button.removeAttribute('aria-pressed');button.innerHTML='<span aria-hidden="true">🎙</span> Speak';status.textContent='Could not start listening. Check microphone permission or type the name.'}}
+ const session=++k9RecognitionSession;
+ (async()=>{
+  const capture=await startK9AudioCapture();
+  if(session!==k9RecognitionSession){if(capture)await stopK9AudioCapture(capture);return}
+  let rec;try{rec=new SR()}catch(e){if(capture)await stopK9AudioCapture(capture);status.textContent='Could not start the microphone. Check browser permission or type the name.';return}
+  k9Recognition=rec;k9RecognitionTargetId='worldwide-search';rec.lang='en-US';rec.continuous=false;rec.interimResults=true;rec.maxAlternatives=3;
+  button.setAttribute('aria-pressed','true');button.textContent='Listening…';status.textContent=capture?'Listening with enhanced voice recognition… Say the dog’s registered name, call name, or registration number.':'Listening. Say the dog’s registered name, call name, or registration number.';
+  let finalText='';
+  rec.onresult=e=>{if(session!==k9RecognitionSession||k9Recognition!==rec)return;let interim='';for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)finalText+=e.results[i][0].transcript;else interim+=e.results[i][0].transcript}if(interim)status.textContent='Hearing: '+interim};
+  rec.onerror=e=>{if(session!==k9RecognitionSession||k9Recognition!==rec)return;status.textContent=e.error==='not-allowed'?'Microphone permission was denied. Allow microphone access or type the name.':e.error==='no-speech'?'No speech was detected. Tap Speak to try again, or type the name.':'Voice search stopped ('+e.error+'). You can type the name instead.'};
+  rec.onend=async()=>{
+   if(session!==k9RecognitionSession||k9Recognition!==rec)return;
+   const audio=await stopK9AudioCapture(capture);
+   if(session!==k9RecognitionSession||k9Recognition!==rec)return;
+   k9Recognition=null;k9RecognitionTargetId=null;button.removeAttribute('aria-pressed');button.innerHTML='<span aria-hidden="true">🎙</span> Speak';
+   if(finalText.trim()){
+    status.textContent='Checking the dog name and spoken spelling…';
+    const result=await k9SmartVoiceResult(finalText,'worldwide-search',audio);
+    if(session!==k9RecognitionSession)return;
+    target.value=result.text;status.textContent=(result.smart?'AI voice correction applied: ':'Recognized: ')+ '“'+result.text+'”. Starting pedigree search…';
+    searchWorldwide();
+   }else if(!status.textContent.includes('denied')&&!status.textContent.includes('detected')&&!status.textContent.includes('stopped'))status.textContent='No clear words were captured. Tap Speak to retry or type the name.';
+  };
+  try{rec.start()}catch(e){if(capture)await stopK9AudioCapture(capture);if(session===k9RecognitionSession){k9Recognition=null;k9RecognitionTargetId=null;button.removeAttribute('aria-pressed');button.innerHTML='<span aria-hidden="true">🎙</span> Speak';status.textContent='Could not start listening. Check microphone permission or type the name.'}}
+ })();
 }
 function closePedigreeReader(){
  const workspace=document.getElementById('pedigreeImportWorkspace');
@@ -1730,13 +1746,31 @@ function dictateWhelpDate(){
  const SR=voiceSupport(),target=document.getElementById('dogDob'),display=document.getElementById('dogDobDisplay'),status=document.getElementById('voiceStatus');if(!target||!display||!status)return;
  if(!SR){status.textContent='Speech recognition is unavailable. Type the date or use the calendar.';return}
  if(k9Recognition){status.textContent='The microphone is already active for another field. Let it finish first.';return}
- const session=++k9RecognitionSession;let rec;try{rec=new SR()}catch(e){status.textContent='Could not prepare the microphone. Type the date or use the calendar.';return}
- k9Recognition=rec;k9RecognitionTargetId='dogDob';rec.lang='en-US';rec.continuous=false;rec.interimResults=true;let finalText='';
- status.textContent='Listening for the birthday… Say month, day, year—for example, “May 14, 2022.”';
- rec.onresult=e=>{if(session!==k9RecognitionSession||k9Recognition!==rec)return;let interim='';for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)finalText+=e.results[i][0].transcript;else interim+=e.results[i][0].transcript}if(interim)status.textContent='Hearing birthday: '+interim};
- rec.onerror=e=>{if(session!==k9RecognitionSession||k9Recognition!==rec)return;status.textContent=e.error==='not-allowed'?'Microphone permission was denied. Type the date or use the calendar.':'Could not capture the date. Tap the field to try again.'};
- rec.onend=()=>{if(session!==k9RecognitionSession||k9Recognition!==rec)return;k9Recognition=null;k9RecognitionTargetId=null;if(finalText.trim()){const value=parseK9SpokenDate(finalText);if(value){target.value=value;display.value=formatK9Date(value);target.dispatchEvent(new Event('input',{bubbles:true}));target.dispatchEvent(new Event('change',{bubbles:true}));status.textContent='Birthday captured: '+display.value+'. Review it before saving.'}else status.textContent='I could not identify that date (“'+finalText.trim()+'”). Say it like “May 14, 2022,” or type it.'}else status.textContent='No birthday was captured. Tap the date field to try again or type it.'};
- try{rec.start()}catch(e){if(session===k9RecognitionSession){k9Recognition=null;k9RecognitionTargetId=null;status.textContent='Could not start listening. Check microphone permission or type the date.'}}
+ const session=++k9RecognitionSession;
+ (async()=>{
+  const capture=await startK9AudioCapture();
+  if(session!==k9RecognitionSession){if(capture)await stopK9AudioCapture(capture);return}
+  let rec;try{rec=new SR()}catch(e){if(capture)await stopK9AudioCapture(capture);status.textContent='Could not prepare the microphone. Type the date or use the calendar.';return}
+  k9Recognition=rec;k9RecognitionTargetId='dogDob';rec.lang='en-US';rec.continuous=false;rec.interimResults=true;let finalText='';
+  status.textContent=capture?'Listening with enhanced voice recognition… Say month, day, year—for example, “May 14, 2022.”':'Listening for the birthday… Say month, day, year—for example, “May 14, 2022.”';
+  rec.onresult=e=>{if(session!==k9RecognitionSession||k9Recognition!==rec)return;let interim='';for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)finalText+=e.results[i][0].transcript;else interim+=e.results[i][0].transcript}if(interim)status.textContent='Hearing birthday: '+interim};
+  rec.onerror=e=>{if(session!==k9RecognitionSession||k9Recognition!==rec)return;status.textContent=e.error==='not-allowed'?'Microphone permission was denied. Type the date or use the calendar.':'Could not capture the date. Tap the field to try again.'};
+  rec.onend=async()=>{
+   if(session!==k9RecognitionSession||k9Recognition!==rec)return;
+   const audio=await stopK9AudioCapture(capture);
+   if(session!==k9RecognitionSession||k9Recognition!==rec)return;
+   k9Recognition=null;k9RecognitionTargetId=null;
+   if(finalText.trim()){
+    status.textContent='Interpreting the spoken date…';
+    const result=await k9SmartVoiceResult(finalText,'dogDob',audio);
+    if(session!==k9RecognitionSession)return;
+    const value=parseK9SpokenDate(result.text);
+    if(value){target.value=value;display.value=formatK9Date(value);target.dispatchEvent(new Event('input',{bubbles:true}));target.dispatchEvent(new Event('change',{bubbles:true}));status.textContent=(result.smart?'AI interpreted birthday: ':'Birthday captured: ')+display.value+'. Review it before saving.'}
+    else status.textContent='I could not identify that date (“'+result.text+'”). Say it like “May 14, 2022,” or type it.';
+   }else status.textContent='No birthday was captured. Tap the date field to try again or type it.';
+  };
+  try{rec.start()}catch(e){if(capture)await stopK9AudioCapture(capture);if(session===k9RecognitionSession){k9Recognition=null;k9RecognitionTargetId=null;status.textContent='Could not start listening. Check microphone permission or type the date.'}}
+ })();
 }
 function formatK9Date(value){if(!value)return '';const [y,m,d]=value.split('-');return m+' / '+d+' / '+y}
 function syncK9DateFromText(){const display=document.getElementById('dogDobDisplay'),hidden=document.getElementById('dogDob');if(!display||!hidden)return;const digits=display.value.replace(/\D/g,'').slice(0,8);let formatted=digits;if(digits.length>4)formatted=digits.slice(0,2)+' / '+digits.slice(2,4)+' / '+digits.slice(4);else if(digits.length>2)formatted=digits.slice(0,2)+' / '+digits.slice(2);display.value=formatted;if(digits.length===8){const m=Number(digits.slice(0,2)),d=Number(digits.slice(2,4)),y=Number(digits.slice(4)),dt=new Date(y,m-1,d);if(y>=1800&&y<=new Date().getFullYear()&&dt.getFullYear()===y&&dt.getMonth()===m-1&&dt.getDate()===d){hidden.value=y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');hidden.dispatchEvent(new Event('input',{bubbles:true}));hidden.dispatchEvent(new Event('change',{bubbles:true}))}else hidden.value=''}else hidden.value=''}
