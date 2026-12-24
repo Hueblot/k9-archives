@@ -387,6 +387,34 @@ input:focus,select:focus,textarea:focus{border-color:rgba(183,243,74,.62);box-sh
 .k9-date-open:active,.k9-date-mic:active{transform:scale(.96)}
 .k9-date-open:focus-visible,.k9-date-mic:focus-visible{outline:2px solid #a9c5da;outline-offset:2px}
 @media(max-width:420px){.k9-date-open,.k9-date-mic{width:34px;height:34px;min-width:34px;min-height:34px;flex-basis:34px}.k9-date-open svg{width:14px;height:14px}.k9-date-mic svg{width:13px;height:13px}}
+
+/* Focused Worldwide Pedigree Finder + on-demand reader */
+.k9-world-hub{padding:clamp(18px,3vw,30px);border-color:#687581;background:linear-gradient(145deg,rgba(36,43,51,.97),rgba(11,15,20,.98));box-shadow:0 22px 55px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.06)}
+.k9-world-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
+.k9-world-heading h2{font-family:"Space Grotesk",sans-serif;font-size:clamp(23px,3vw,32px);letter-spacing:-.035em;margin:8px 0 7px}
+.k9-world-heading p{max-width:650px;margin:0;line-height:1.6}
+.k9-world-mark{flex:none;border:1px solid #687581;border-radius:8px;padding:9px 11px;color:#dce3ea;font:700 10px "Barlow Condensed",sans-serif;letter-spacing:.15em}
+.k9-world-mark span{color:#8794a1}
+.k9-world-searchbar{display:flex;gap:10px;margin-top:23px;padding:8px;border:1px solid #687581;border-radius:11px;background:rgba(4,7,11,.68)}
+.k9-world-searchbar input{border:0;background:transparent;min-width:0;min-height:48px;box-shadow:none!important}
+.k9-world-searchbar .btn{white-space:nowrap;min-width:185px}
+.k9-world-foot{display:flex;gap:18px;flex-wrap:wrap;margin:13px 3px 0;color:#9da9b4;font:600 10px "Barlow Condensed",sans-serif;letter-spacing:.12em}
+.k9-world-foot span:first-child{color:#d8e0e7}.k9-world-foot i{display:inline-block;width:6px;height:6px;background:#aeb8c3;border-radius:50%;margin:0 6px 1px 0;box-shadow:0 0 9px #cbd6e0}
+.k9-world-results{margin-top:22px;border-top:1px solid #48535e;padding-top:17px}
+.k9-world-results h3{font:600 19px "Space Grotesk",sans-serif;margin:5px 0}
+.k9-result-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;padding:15px 2px;border-bottom:1px solid #343e48}
+.k9-result-source{font:600 10px "Barlow Condensed",sans-serif;letter-spacing:.13em;color:#aeb9c4;text-transform:uppercase}
+.k9-result-card strong{display:block;margin:5px 0;color:#f0f3f6;font-size:15px;line-height:1.35}
+.k9-result-card p{margin:0;color:#aeb7c1;font-size:12px;line-height:1.5}
+.k9-result-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.k9-result-actions .btn{font-size:12px;padding:9px 12px}
+.k9-reader-drawer{margin-top:20px;padding:18px;border:1px solid #82909d;border-radius:11px;background:linear-gradient(145deg,rgba(26,32,39,.98),rgba(8,12,17,.99));box-shadow:0 18px 38px rgba(0,0,0,.24)}
+.k9-reader-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid #414c57}
+.k9-reader-top strong{display:block;margin-top:4px;font:600 17px "Space Grotesk",sans-serif}
+.k9-reader-close{border:1px solid #53606c!important;color:#dce3e9!important}
+.k9-reader-drawer .panel{background:rgba(6,9,13,.45);border-color:#48535e}
+@media(max-width:650px){.k9-world-heading{display:block}.k9-world-mark{display:inline-block;margin-top:15px}.k9-world-searchbar{flex-direction:column;padding:9px}.k9-world-searchbar .btn{width:100%;min-height:47px}.k9-world-foot{gap:8px 13px;font-size:9px}.k9-result-card{grid-template-columns:1fr;gap:10px}.k9-result-actions{justify-content:flex-start}.k9-reader-drawer{padding:13px}}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 
@@ -956,16 +984,14 @@ input:focus,select:focus,textarea:focus{border-color:rgba(183,243,74,.62);box-sh
 <section id="breeding" class="view">
 <div class="eyebrow">K9 ARCHIVES · BREEDING INTELLIGENCE</div><h1>Breeding Room</h1>
 <p class="muted">Find outside pedigrees, read their source pages, and collect imported dogs in a temporary workspace for comparison.</p>
-<div class="panel">
- <div class="eyebrow">WORLDWIDE PEDIGREE SEARCH · PUBLIC SOURCES</div>
- <h2>Find a bloodline. Bring it into K9 Archives.</h2>
- <p class="muted">Search is restricted to dog pedigree and ancestry pages. Enter a dog's registered or call name, then open a matching source in the K9 Archives reader.</p>
- <div class="search k9-world-search" style="max-width:850px"><input id="breedingSearchInput" placeholder="Enter dog name or registration number…" aria-label="Dog name or registration number" onkeydown="if(event.key==='Enter')searchWorldwide('pedigree')"><button class="btn" id="worldSearchBtn" type="button" onclick="searchWorldwide('pedigree')">Find Pedigrees</button></div>
- <div class="muted small" style="margin-top:10px">Public pedigree pages only · External records are reviewed before becoming permanent archive records.</div>
- <div id="worldResults" class="panel" style="display:none;margin-top:18px"></div>
- <div id="pedigreeImportWorkspace" class="panel" style="display:none;margin-top:16px">
-  <div class="eyebrow">K9 ARCHIVES · SOURCE READER</div>
-  <p id="pedigreeReaderStatus" class="muted small" aria-live="polite">Select a pedigree result to read its source.</p>
+<div class="panel k9-world-hub">
+ <div class="k9-world-heading"><div><div class="eyebrow">K9 ARCHIVES · WORLDWIDE PEDIGREE FINDER</div><h2>Find the bloodline. Import the pedigree.</h2><p class="muted">Search public dog pedigree databases and source pages worldwide. Select a result to send it straight to the K9 Archives reader.</p></div><div class="k9-world-mark" aria-hidden="true">K9<span> / </span>WORLD</div></div>
+ <div class="k9-world-searchbar"><input id="breedingSearchInput" placeholder="Dog name or registration number…" aria-label="Dog name or registration number" onkeydown="if(event.key==='Enter')searchWorldwide()"><button class="btn" id="worldSearchBtn" type="button" onclick="searchWorldwide()">Search Pedigrees <span aria-hidden="true">→</span></button></div>
+ <div class="k9-world-foot"><span><i></i> PEDIGREE SOURCES ONLY</span><span>PUBLICLY ACCESSIBLE PAGES</span><span>REVIEW BEFORE ARCHIVING</span></div>
+ <div id="worldResults" class="k9-world-results" style="display:none"></div>
+ <div id="pedigreeImportWorkspace" class="k9-reader-drawer" style="display:none">
+  <div class="k9-reader-top"><div><div class="eyebrow">K9 ARCHIVES · PEDIGREE READER</div><strong>Source extraction</strong></div><button class="quiet k9-reader-close" type="button" onclick="closePedigreeReader()" aria-label="Close reader">Close ×</button></div>
+  <p id="pedigreeReaderStatus" class="muted small" aria-live="polite">Preparing selected pedigree source…</p>
   <div id="pedigreeReaderResult" style="margin-top:12px"></div>
  </div>
  <input id="pedigreeSourceUrl" type="hidden" aria-hidden="true">
@@ -1585,44 +1611,45 @@ async function searchArchive(fromArchive=false){
  const cfg=getDbConfig();if(cfg.url&&cfg.key){try{const term=q.replace(/[,*()]/g,' ').trim();const params=new URLSearchParams({select:'id,name,breed,kennel,sire_name,dam_name,source_url',or:'(name.ilike.*'+term+'*,breed.ilike.*'+term+'*)',limit:'25'});const res=await fetch(cfg.url+'/rest/v1/dogs?'+params.toString(),{headers:{apikey:cfg.key,Authorization:'Bearer '+cfg.key}});if(res.ok){const rows=await res.json();if(rows.length){box.className='panel';box.innerHTML='<strong>Approved shared K9 Archives records</strong>'+rows.map(d=>'<div class="dogrow"><strong>'+esc(d.name)+'</strong><div class="muted small">'+esc(d.breed)+' · '+esc(d.kennel||'Breeder not listed')+'</div><div class="muted small">Sire: '+esc(d.sire_name||'Not entered')+' · Dam: '+esc(d.dam_name||'Not entered')+'</div>'+(safeExternalUrl(d.source_url)?'<a target="_blank" rel="noopener" href="'+esc(safeExternalUrl(d.source_url))+'">Original source</a>':'')+'</div>').join('')}else if(!matches.length){box.className='empty';box.textContent='No approved records found in the shared database or your private archive.'}}else if(!matches.length){box.textContent='Shared database is not ready. Check Account setup.'}}catch(e){if(!matches.length)box.textContent='Could not reach shared database. Check Account setup.'}}
 }
 const K9_WORLD_SEARCH_FUNCTION='https://fbijmancwvkkvkewtrcc.supabase.co/functions/v1/k9-worldwide-search';
+function closePedigreeReader(){
+ const workspace=document.getElementById('pedigreeImportWorkspace');
+ if(workspace)workspace.style.display='none';
+ const result=document.getElementById('pedigreeReaderResult');if(result)result.innerHTML='';
+ const status=document.getElementById('pedigreeReaderStatus');if(status)status.textContent='Select a pedigree result to read its source.';
+}
 function readPedigreeResultUrl(encodedUrl){
  let url='';try{url=decodeURIComponent(encodedUrl)}catch(e){return}
  const field=document.getElementById('pedigreeSourceUrl');
  field.value=url;
  document.getElementById('pedigreeReaderResult').innerHTML='';
- document.getElementById('pedigreeReaderStatus').textContent='Selected a search result. Sending its page directly to the pedigree reader…';
+ document.getElementById('pedigreeReaderStatus').textContent='Sending the selected public pedigree page to the K9 Archives reader…';
  document.getElementById('pedigreeImportWorkspace').style.display='block';
  document.getElementById('pedigreeImportWorkspace').scrollIntoView({behavior:'smooth',block:'start'});
  readPedigreeUrl();
 }
-async function searchWorldwide(mode='pedigree'){
+async function searchWorldwide(){
  const q=(document.getElementById('breedingSearchInput')?.value||'').trim();
- if(!q){alert('Enter a dog name or identifying detail first.');return}
+ if(!q){alert('Enter a dog name or registration number first.');return}
  const panel=document.getElementById('worldResults'),btn=document.getElementById('worldSearchBtn');
- panel.style.display='block';panel.innerHTML='<p class="muted">Searching public pedigree databases…</p>';
- if(btn){btn.disabled=true;btn.textContent='Searching…'}
+ panel.style.display='block';panel.innerHTML='<p class="muted">Searching public pedigree sources worldwide…</p>';
+ closePedigreeReader();
+ if(btn){btn.disabled=true;btn.innerHTML='Searching…'}
  try{
-  const breed=document.getElementById('worldBreedFilter')?.value.trim()||'';
-  const response=await fetch(K9_WORLD_SEARCH_FUNCTION,{method:'POST',headers:{'Content-Type':'application/json','apikey':K9_PUBLIC_DB.key},body:JSON.stringify({query:q,mode,breed})});
+  const response=await fetch(K9_WORLD_SEARCH_FUNCTION,{method:'POST',headers:{'Content-Type':'application/json','apikey':K9_PUBLIC_DB.key},body:JSON.stringify({query:q,mode:'pedigree'})});
   const payload=await response.json().catch(()=>({error:'Search returned an unreadable response.'}));
   if(!response.ok)throw Error(payload.error||('Search failed (HTTP '+response.status+').'));
-  const results=payload.results||[];
-  if(!results.length){panel.innerHTML='<div class="eyebrow">WORLDWIDE PEDIGREE FINDER</div><h3>No matching pages found</h3><p class="muted small">Try a different spelling, registration number, kennel name, or a broader search.</p>';return}
-  panel.innerHTML='<div class="eyebrow">WORLDWIDE PEDIGREE FINDER · '+esc(payload.provider||'Web Search')+'</div><h3 style="margin:6px 0">Results for '+esc(q)+'</h3><p class="muted small">'+results.length+' public page(s) found. Search listings are references, not verified pedigree records.</p>'+results.map((r,i)=>{
-   const safeUrl=esc(r.url),encoded=encodeURIComponent(r.url);
-   let host='';try{host=new URL(r.url).hostname}catch(e){}
-   return '<article class="dogrow"><div class="muted small">'+esc(host)+'</div><strong>'+esc(r.title)+'</strong><p class="muted small">'+esc(r.description||'No description supplied by source.')+'</p><div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn" type="button" onclick="readPedigreeResultUrl(\''+encoded+'\')">Open &amp; Read Pedigree</button><a class="btn secondary" href="'+safeUrl+'" target="_blank" rel="noopener">Open Source</a></div></article>';
-  }).join('')+'<p class="muted small">Search results are shown temporarily and are not saved as K9 Archives records.</p>';
+  const results=(payload.results||[]).filter(r=>/^https?:\/\//i.test(r.url||''));
+  if(!results.length){panel.innerHTML='<div class="eyebrow">SEARCH COMPLETE</div><h3>No public pedigree pages found</h3><p class="muted small">Try the registered name, call name, or registration number. Login-protected and paid database pages may not appear.</p>';return}
+  panel.innerHTML='<div class="eyebrow">SEARCH RESULTS · '+esc(payload.provider||'Worldwide Search')+'</div><h3>Pedigree sources for '+esc(q)+'</h3><p class="muted small">'+results.length+' public result(s). Choose a source to read it directly into the temporary K9 Archives review workspace.</p>'+results.map(r=>{
+   const encoded=encodeURIComponent(r.url);
+   let host='';try{host=new URL(r.url).hostname.replace(/^www\./,'')}catch(e){}
+   return '<article class="k9-result-card"><div><div class="k9-result-source">'+esc(host)+'</div><strong>'+esc(r.title||'Pedigree source')+'</strong><p>'+esc(r.description||'No source description supplied.')+'</p></div><div class="k9-result-actions"><button class="btn" type="button" onclick="readPedigreeResultUrl(\''+encoded+'\')">Read this pedigree →</button></div></article>';
+  }).join('')+'<p class="muted small" style="margin-top:13px">External source data is provisional. Confirm dog identity and every parent relationship before saving an approved archive record.</p>';
  }catch(e){
   panel.innerHTML='<div class="notice">'+esc(e.message||'Worldwide Pedigree Search is temporarily unavailable.')+'</div>';
- }finally{if(btn){btn.disabled=false;btn.textContent='Search Worldwide'}}
+ }finally{if(btn){btn.disabled=false;btn.innerHTML='Search Pedigrees <span aria-hidden="true">→</span>'}}
 }
-function openWorldSearch(mode='pedigree'){searchWorldwide(mode)}
-
-
-
-
-
+function openWorldSearch(){searchWorldwide()}
 
 function parseK9SpokenDate(raw){
  const t=String(raw||'').trim();
