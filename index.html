@@ -804,7 +804,7 @@ function renderPedigreeLibraryTemplate(d,pd){
   }
   html+='</div>'+(gen<depth?'<div class="pedigree-column-link" aria-hidden="true">›</div>':'');
  }
- html+='</div></div><div class="pedigree-heritage-foot">'+depth+' generations · Sire and dam lines remain distinct from foundation dog through each ancestor generation.</div></div><div class="pedigree-heritage-actions"><button class="btn" type="button" onclick="openPedigreeAnalysisById(\\''+esc(d.id)+'\\')">ANALYZE PEDIGREE</button><button class="btn secondary" type="button" onclick="show(&quot;certificate&quot;)">PAID PRINT COPY · LOCKED</button></div>';
+ html+='</div></div><div class="pedigree-heritage-foot">'+depth+' generations · Sire and dam lines remain distinct from foundation dog through each ancestor generation.</div></div><div class="pedigree-heritage-actions"><button class="btn" type="button" onclick="openPedigreeAnalysisById(\''+esc(d.id)+'\')">ANALYZE PEDIGREE</button><button class="btn secondary" type="button" onclick="show(&quot;certificate&quot;)">PAID PRINT COPY · LOCKED</button></div>';
  return html;
 }
 function openPedigreeAnalysisById(id){
