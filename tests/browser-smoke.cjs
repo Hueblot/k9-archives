@@ -22,7 +22,7 @@ const assert = require('node:assert/strict');
 
     // Breed Search opens its alphabetical Rolodex on tap and filters/selects without extra panels.
     const breedInput = page.locator('#breedSearchInput');
-    await breedInput.click();
+    await page.locator('.breed-home-panel .home-search button').click();
     await page.waitForFunction(() => {
       const panel = document.querySelector('#breedRollodex');
       return panel && !panel.hidden && document.querySelectorAll('#breedDirectoryList .breed-entry').length > 100;
