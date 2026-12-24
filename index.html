@@ -705,7 +705,7 @@ let k9EntryExtraBreedValues={};
 let k9EntryExtraCrossValues={};
 let k9EntryPhotoFiles={};
 function k9EntryPhotoSelected(path,input){const file=input.files&&input.files[0];if(!file)return;k9EntryPhotoFiles[path]=file;const label=document.getElementById('k9PhotoName_'+path);if(label)label.textContent=file.name;const preview=document.getElementById('k9PhotoPreview_'+path);if(preview){preview.src=URL.createObjectURL(file);preview.style.display='block'}}
-function pedigreeViewTools(id){return '<div class="pedigree-view-tools" aria-label="Pedigree zoom controls"><button type="button" aria-label="Zoom out" onclick="adjustPedigreeZoom(\\''+id+'\\',-0.1)">−</button><input type="range" min="0.35" max="1.5" step="0.05" value="1" aria-label="Pedigree zoom" oninput="setPedigreeZoom(\\''+id+'\\',this.value)"><output>100%</output><button type="button" aria-label="Zoom in" onclick="adjustPedigreeZoom(\\''+id+'\\',0.1)">+</button><button type="button" class="fit-view" onclick="fitPedigreeView(\\''+id+'\\')">FIT</button></div>'}
+function pedigreeViewTools(id){return '<div class="pedigree-view-tools" aria-label="Pedigree zoom controls"><button type="button" aria-label="Zoom out" onclick="adjustPedigreeZoom(\''+id+'\',-0.1)">−</button><input type="range" min="0.35" max="1.5" step="0.05" value="1" aria-label="Pedigree zoom" oninput="setPedigreeZoom(\''+id+'\',this.value)"><output>100%</output><button type="button" aria-label="Zoom in" onclick="adjustPedigreeZoom(\''+id+'\',0.1)">+</button><button type="button" class="fit-view" onclick="fitPedigreeView(\''+id+'\')">FIT</button></div>'}
 function pedigreeZoomTarget(id){const host=document.getElementById(id);return host?host.querySelector('.k9-tree-columns,.pedigree-heritage-tree'):null}
 function setPedigreeZoom(id,value){const host=document.getElementById(id),tree=pedigreeZoomTarget(id);if(!host||!tree)return;const zoom=Math.max(.35,Math.min(1.5,Number(value)||1));tree.style.zoom=String(zoom);host.dataset.zoom=String(zoom);const tools=host.parentElement?.querySelector('.pedigree-view-tools');if(tools){const slider=tools.querySelector('input[type=range]'),output=tools.querySelector('output');if(slider)slider.value=String(zoom);if(output)output.textContent=Math.round(zoom*100)+'%'}}
 function adjustPedigreeZoom(id,delta){const host=document.getElementById(id);setPedigreeZoom(id,(Number(host?.dataset.zoom)||1)+delta)}
@@ -787,8 +787,8 @@ function pedigreeNode(name,role,featured=false){
 function renderPedigreeLibraryTemplate(d,pd){
  const a=pd.ancestors||{},p=pd.pedigree||{},requestedDepth=Number(pd.requested_generations),depth=Number.isInteger(requestedDepth)&&requestedDepth>=3&&requestedDepth<=10?requestedDepth:3;
  const sire=d.sire_name||p.sire||'',dam=d.dam_name||p.dam||'';
- const alignedLineage=depth<=5,gridRows=Math.pow(2,depth-1);
- let html='<div class="pedigree-heritage"><div class="pedigree-heritage-head"><div class="pedigree-heritage-kicker">K9 ARCHIVES · PEDIGREE</div><h2>'+esc(d.name||'Unnamed Dog')+'</h2><div class="pedigree-heritage-meta">'+esc(d.breed||'Breed not recorded')+' · '+esc(d.sex||'Sex not recorded')+' · '+esc(d.date_of_birth||'Whelp not recorded')+'</div></div><div class="pedigree-heritage-tree">';
+ const gridRows=Math.pow(2,depth-1),viewportId='savedPedigreeViewport_'+String(d.id).replace(/[^a-zA-Z0-9_-]/g,'');
+ let html='<div class="pedigree-heritage"><div class="pedigree-heritage-head"><div class="pedigree-heritage-kicker">K9 ARCHIVES · PEDIGREE</div><h2>'+esc(d.name||'Unnamed Dog')+'</h2><div class="pedigree-heritage-meta">'+esc(d.breed||'Breed not recorded')+' · '+esc(d.sex||'Sex not recorded')+' · '+esc(d.date_of_birth||'Whelp not recorded')+'</div></div>'+pedigreeViewTools(viewportId)+'<div class="pedigree-view-viewport" id="'+viewportId+'"><div class="pedigree-heritage-tree">';
  let paths=[];
  for(let gen=1;gen<=depth;gen++){
   let names,roles;
@@ -797,14 +797,14 @@ function renderPedigreeLibraryTemplate(d,pd){
   else if(gen===3){paths=['sire_sire','sire_dam','dam_sire','dam_dam'];names=paths.map(path=>a[path]||'');roles=paths.map(path=>path.replace(/_/g,' · '))}
   else {paths=paths.flatMap(path=>[path+'_sire',path+'_dam']);names=paths.map(path=>a[path]||'');roles=paths.map(path=>path.replace(/_/g,' · '))}
   const rowSpan=Math.pow(2,depth-gen);
-  html+='<div class="pedigree-generation pedigree-column'+(alignedLineage?' pedigree-lineage-column':'')+'"'+(alignedLineage?' style="--pedigree-rows:'+gridRows+'"':'')+'><div class="pedigree-generation-label">GENERATION '+gen+'</div>';
+  html+='<div class="pedigree-generation pedigree-column pedigree-lineage-column" style="--pedigree-rows:'+gridRows+'"><div class="pedigree-generation-label">GENERATION '+gen+'</div>';
   for(let i=0;i<names.length;i++){
    const node=pedigreeNode(names[i],roles[i],gen===1);
-   html+=alignedLineage?'<div class="pedigree-node-slot" style="--node-row-span:'+rowSpan+'">'+node+'</div>':node;
+   html+='<div class="pedigree-node-slot" style="--node-row-span:'+rowSpan+'">'+node+'</div>';
   }
   html+='</div>'+(gen<depth?'<div class="pedigree-column-link" aria-hidden="true">›</div>':'');
  }
- html+='</div><div class="pedigree-heritage-foot">'+depth+' generations · Sire and dam lines remain distinct from foundation dog through each ancestor generation.</div></div><div class="pedigree-heritage-actions"><button class="btn" type="button" onclick="openPedigreeAnalysisById(\''+esc(d.id)+'\')">ANALYZE PEDIGREE</button><button class="btn secondary" type="button" onclick="show(&quot;certificate&quot;)">PAID PRINT COPY · LOCKED</button></div>';
+ html+='</div></div><div class="pedigree-heritage-foot">'+depth+' generations · Sire and dam lines remain distinct from foundation dog through each ancestor generation.</div></div><div class="pedigree-heritage-actions"><button class="btn" type="button" onclick="openPedigreeAnalysisById(\\''+esc(d.id)+'\\')">ANALYZE PEDIGREE</button><button class="btn secondary" type="button" onclick="show(&quot;certificate&quot;)">PAID PRINT COPY · LOCKED</button></div>';
  return html;
 }
 function openPedigreeAnalysisById(id){
