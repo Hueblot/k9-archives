@@ -1133,7 +1133,8 @@ async function signedK9Photo(path,session,cfg){
  return url.startsWith('http')?url:(cfg.url+(url.startsWith('/storage/v1')?url:'/storage/v1'+url));
 }
 function getCrossBreedValue(i){const sel=document.getElementById('crossBreed'+i),custom=document.getElementById('crossBreedCustom'+i);if(!sel)return '';return sel.value==='Other / enter breed'?(custom?.value||'').trim():sel.value.trim()}
-function toggleCrossBreedCustom(i){const sel=document.getElementById('crossBreed'+i),custom=document.getElementById('crossBreedCustom'+i);if(custom){custom.style.display=sel?.value==='Other / enter breed'?'block':'none';if(sel?.value!=='Other / enter breed')custom.value=''}}\nfunction isCrossbreedSelection(value){const v=String(value||'').trim().toLowerCase();return v==='crossbreed'||v.includes('crossbreed')}
+function toggleCrossBreedCustom(i){const sel=document.getElementById('crossBreed'+i),custom=document.getElementById('crossBreedCustom'+i);if(custom){custom.style.display=sel?.value==='Other / enter breed'?'block':'none';if(sel?.value!=='Other / enter breed')custom.value=''}}
+function isCrossbreedSelection(value){const v=String(value||'').trim().toLowerCase();return v==='crossbreed'||v.includes('crossbreed')}
 function toggleAncestorCrossbreed(path){const breed=document.querySelector('[data-ancestor-breed-path="'+path+'"]'),wrap=document.getElementById('ancestorCrossWrap_'+path);if(wrap)wrap.hidden=!isCrossbreedSelection(breed?.value)}
 function syncInheritedAncestorCrossbreeds(){const composition=[1,2,3,4].map(getCrossBreedValue).filter(Boolean).join(' × ');document.querySelectorAll('#pedigreeEntryTree [data-ancestor-breed-path]').forEach(el=>{const path=el.dataset.ancestorBreedPath,comp=document.querySelector('[data-ancestor-cross-path="'+path+'"]');if(comp&&!comp.dataset.userSet){comp.value=composition;k9EntryExtraCrossValues[path]=composition}})}
 
