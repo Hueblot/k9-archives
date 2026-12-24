@@ -1921,7 +1921,7 @@ document.addEventListener('focusin',e=>{if(e.target?.matches?.('input:not([type=
 /* Field-first voice: one tap dictates; double-tap toggles guided entry. */
 let k9GuidedVoiceMode=false,k9FieldTapTimer=null,k9LastVoiceField=null;
 function k9VoiceEligibleField(el){
- if(!el||!el.matches?.('input,textarea')||el.closest('#k9VoicePanel'))return false;
+ if(!el||!el.id||!el.matches?.('input,textarea')||el.closest('#k9VoicePanel'))return false;
  if(el.disabled||el.readOnly||el.type==='hidden'||['button','submit','reset','checkbox','radio','file','password'].includes(el.type))return false;
  if(el.getClientRects().length===0)return false;
  return true;
