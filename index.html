@@ -388,12 +388,12 @@ input:focus,select:focus,textarea:focus{border-color:rgba(183,243,74,.62);box-sh
    </div>
    <div class="home-panel primary">
     <label for="homeSearch">K9 SEARCH</label>
-    <div class="search home-search"><input id="homeSearch" placeholder="Enter registered dog name, kennel or ID..."><button class="btn" onclick="searchArchive()">Search Dogs</button></div>
+    <div class="search home-search"><input id="homeSearch" placeholder="Tap to speak or type a registered dog name, kennel or ID..."><button class="btn" onclick="searchArchive()">Search Dogs</button></div>
     <div class="hint">Search records already in the K9 database.</div>
    </div>
    <div class="home-panel worldwide">
     <label for="worldHomeSearch">WORLDWIDE SEARCH</label>
-    <div class="search"><input id="worldHomeSearch" placeholder="Find a dog across pedigree websites..."><button class="btn secondary" onclick="searchWorldwideHome()">Search</button></div>
+    <div class="search"><input id="worldHomeSearch" placeholder="Tap to speak or type to find a dog across pedigree websites..."><button class="btn secondary" onclick="searchWorldwideHome()">Search</button></div>
     <div class="hint">Discover external pedigrees and public dog records. External sources are not automatically verified.</div>
    </div>
    <div class="home-panel add">
@@ -404,7 +404,7 @@ input:focus,select:focus,textarea:focus{border-color:rgba(183,243,74,.62);box-sh
   <div class="home-footnote">DISCOVER · RESEARCH · PRESERVE</div>
  </div></section>
 
-<section id="archives" class="view"><div class="eyebrow">THE RECORD COLLECTION</div><h1>Explore the Archives</h1><p class="muted">Search the growing collection of canine records.</p><div class="search" style="max-width:850px"><input id="archiveSearch" placeholder="Dog name, breed, kennel or registration"><button class="btn" onclick="searchArchive(true)">Search K9 Archives</button><button class="btn secondary" onclick="searchWorldwide(true)">Worldwide Search</button></div><div id="searchResults" class="empty" style="margin-top:20px">Search your private archive and approved shared K9 Archives records, or use Worldwide Search to research public websites. External results are not verified K9 Archives records.</div><div id="worldResults" class="panel" style="display:none;margin-top:16px"></div></section>
+<section id="archives" class="view"><div class="eyebrow">THE RECORD COLLECTION</div><h1>Explore the Archives</h1><p class="muted">Search the growing collection of canine records.</p><div class="search" style="max-width:850px"><input id="archiveSearch" placeholder="Tap to speak or type a dog name, breed, kennel or registration"><button class="btn" onclick="searchArchive(true)">Search K9 Archives</button><button class="btn secondary" onclick="searchWorldwide(true)">Worldwide Search</button></div><div id="searchResults" class="empty" style="margin-top:20px">Search your private archive and approved shared K9 Archives records, or use Worldwide Search to research public websites. External results are not verified K9 Archives records.</div><div id="worldResults" class="panel" style="display:none;margin-top:16px"></div></section>
 <section id="creditcenter" class="view credit-center-view"><div class="credit-hero"><div class="credit-hero-top"><span class="eyebrow">K9 ARCHIVES · MEMBER CREDIT CENTER</span><span class="credit-seal">RECORDS · BLOODLINES · HISTORY</span></div><div class="credit-hero-copy"><h1>Preserve the Bloodline.<br><em>Build the Record.</em></h1><p>Credits give you access to the tools that document, connect, and preserve canine history. Choose a package that fits the work ahead.</p></div><div class="credit-hero-foot"><span>YOUR ARCHIVE. YOUR RECORDS. YOUR HISTORY.</span><span>EST. K9 ARCHIVES</span></div></div>
 <div class="credit-section-heading"><div><div class="eyebrow">THE CREDIT COLLECTION</div><h2>Choose Your Credit Package</h2><p class="muted">Straightforward pricing. More credits mean a lower cost per credit.</p></div></div>
 <div class="credit-package-grid"><article class="credit-package"><span class="credit-package-kicker">SINGLE</span><div class="credit-package-amount">$1<span>.00</span></div><h3>1 Credit</h3><p>$1.00 per credit</p><div class="credit-package-rule"></div><span class="credit-package-detail">A simple way to begin.</span></article><article class="credit-package"><span class="credit-package-kicker">VALUE PACK</span><div class="credit-package-amount">$4<span>.00</span></div><h3>5 Credits</h3><p>$0.80 per credit <b>· Save $1</b></p><div class="credit-package-rule"></div><span class="credit-package-detail">More room for ongoing records.</span></article><article class="credit-package featured"><span class="credit-package-kicker">BEST VALUE</span><div class="credit-package-amount">$10<span>.00</span></div><h3>15 Credits</h3><p>About $0.67 per credit <b>· Save $5</b></p><div class="credit-package-rule"></div><span class="credit-package-detail">Built for serious archive work.</span><span class="credit-feature-mark">MOST CREDIT FOR YOUR MONEY</span></article></div>
@@ -428,7 +428,7 @@ input:focus,select:focus,textarea:focus{border-color:rgba(183,243,74,.62);box-sh
   </div>
   <button class="btn" onclick="show('add')">＋ Add Dog</button><button class="btn secondary" id="memberSignOut" onclick="signOut()" hidden>Sign out</button>
  </div>
- <div class="workspace-search"><input id="workspaceSearch" type="search" placeholder="Search dogs, breeds, sire or dam…" oninput="renderDogs()" aria-label="Search dogs and pedigrees"></div>
+ <div class="workspace-search"><input id="workspaceSearch" type="search" placeholder="Tap to speak or type to search dogs, breeds, sire or dam…" oninput="renderDogs()" aria-label="Search dogs and pedigrees"></div>
  <div class="workspace-panel" id="pedigreeDetailPanel" hidden style="margin-bottom:14px"><div class="row" style="flex-wrap:wrap"><div><div class="eyebrow">RECORD DETAIL</div><h2 id="detailDogTitle" style="margin:5px 0">Dog record</h2><p id="detailDogSubtitle" class="muted small"></p></div><button class="btn secondary" type="button" onclick="closeDogRecord()">Back to library</button></div><div id="detailDogContent"></div></div><div class="workspace-panel" id="dogsPanel" role="tabpanel" aria-labelledby="dogsTab">
   <div class="workspace-panel-head"><div><h3>Dog records</h3><p class="muted small">Your dogs and the information attached to each record.</p></div><span class="workspace-count" id="dogsResultCount">0 records</span></div>
   <div id="dogList" class="empty">No dog records saved yet.</div>
@@ -492,7 +492,7 @@ let k9Recognition=null;
 let k9RecognitionSession=0;
 let k9RecognitionTargetId=null;
 let pedigreeEntryMode='voice';
-function voiceStatusFor(target){if(target&&target.id==='breedSearchInput')return document.getElementById('breedSearchHint');const detail=target&&target.closest('#pedigreeDetailPanel');return detail?detail.querySelector('#detailVoiceStatus'):document.getElementById('voiceStatus')}
+function voiceStatusFor(target){if(target&&target.id==='breedSearchInput')return document.getElementById('breedSearchHint');const detail=target&&target.closest('#pedigreeDetailPanel');return detail?detail.querySelector('#detailVoiceStatus'):document.getElementById('voiceStatus')||target&&target.closest('.field,.search,.workspace-search')?.querySelector('[data-k9-voice-status]')||null}
 function setPedigreeEntryMode(mode){
  pedigreeEntryMode=mode==='manual'?'manual':'voice';
  if(pedigreeEntryMode==='manual')stopVoiceForManualTyping();
@@ -563,6 +563,27 @@ function dictateInto(id){
  };
  startNew();
 }
+// Site-wide tap-to-speak for ordinary text-entry and search fields.
+function isK9VoiceField(el){
+ if(!el||!el.matches||!el.matches('input,textarea'))return false;
+ if(el.disabled||el.readOnly)return false;
+ if(el.tagName==='TEXTAREA')return true;
+ const type=(el.getAttribute('type')||'text').toLowerCase();
+ return ['text','search','url','tel'].includes(type)&&!el.closest('[data-no-voice]');
+}
+document.addEventListener('click',event=>{
+ const field=event.target&&event.target.closest?event.target.closest('input,textarea'):null;
+ if(!isK9VoiceField(field))return;
+ const inline=field.getAttribute('onclick')||'';
+ if(/dictateInto|maybeDictateField/.test(inline))return;
+ if(!field.id)field.id='k9VoiceField_'+(++k9VoiceFieldCounter);
+ dictateInto(field.id);
+});
+let k9VoiceFieldCounter=0;
+document.addEventListener('keydown',event=>{
+ const field=event.target;
+ if(isK9VoiceField(field)&&k9Recognition&&k9RecognitionTargetId===field.id&&event.key.length===1)stopVoiceForManualTyping();
+});
 async function uploadK9Photo(file,uid,dogId,key,session,cfg){
  if(!file)return null;
  if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error('Use a JPG, PNG, or WebP image for '+key+'.');
