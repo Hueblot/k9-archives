@@ -20,6 +20,23 @@ const assert = require('node:assert/strict');
     assert.ok(loaded, 'The K9 Archives page should load from the test server.');
     assert.match(await page.title(), /K9 Archives/i);
 
+    // Breed Search opens its alphabetical Rolodex on tap and filters/selects without extra panels.
+    const breedInput = page.locator('#breedSearchInput');
+    await breedInput.click();
+    await page.waitForFunction(() => {
+      const panel = document.querySelector('#breedRollodex');
+      return panel && !panel.hidden && document.querySelectorAll('#breedDirectoryList .breed-entry').length > 100;
+    });
+    const initialBreeds = await page.locator('#breedDirectoryList .breed-entry').allTextContents();
+    assert.deepEqual(initialBreeds, [...initialBreeds].sort((a, b) => a.localeCompare(b)), 'The breed Rolodex must be alphabetical.');
+    await breedInput.fill('French');
+    const filteredBreeds = await page.locator('#breedDirectoryList .breed-entry').allTextContents();
+    assert.ok(filteredBreeds.length >= 2, 'Typing should filter the breed Rolodex.');
+    assert.ok(filteredBreeds.every(name => name.toLowerCase().includes('french')), 'Filtered results must match the typed breed text.');
+    await page.locator('#breedDirectoryList .breed-entry', { hasText: 'French Terrier' }).click();
+    assert.equal(await breedInput.inputValue(), 'French Terrier', 'Selecting a breed must fill the search field.');
+    assert.equal(await page.locator('#breedRollodex').isVisible(), false, 'Selecting a breed must close the Rolodex.');
+
     // Main navigation remains responsive.
     await page.locator('nav [data-view="archives"]').click();
     assert.ok(await page.locator('#archives').evaluate(el => el.classList.contains('active')));
@@ -51,6 +68,15 @@ const assert = require('node:assert/strict');
         stop() { if (this.onend) this.onend(); }
       };
     });
+
+    // Breed Search keeps its secondary tap-to-speak behavior while the Rolodex remains available.
+    await page.evaluate(() => { window.__speechTranscript = 'American Bulldog'; });
+    await page.locator('#breedSearchInput').click();
+    await page.waitForFunction(() => {
+      const input = document.querySelector('#breedSearchInput');
+      return input && input.value === 'American Bulldog';
+    });
+    assert.match(await page.locator('#breedVoiceStatus').textContent(), /Review the text before saving|Updated field|Voice understood|Listening/i);
 
     // Add a Dog defaults to voice; corrections never require switching to manual.
     await page.locator('nav [data-view="add"]').click();
