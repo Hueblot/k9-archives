@@ -70,6 +70,7 @@ const assert = require('node:assert/strict');
     });
 
     // Breed Search keeps its secondary tap-to-speak behavior while the Rolodex remains available.
+    await page.evaluate(() => show('home'));
     await page.evaluate(() => { window.__speechTranscript = 'American Bulldog'; });
     await page.locator('#breedSearchInput').click();
     await page.waitForFunction(() => {
