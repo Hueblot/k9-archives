@@ -736,7 +736,7 @@ function pedigreeNode(name,role,featured=false){
  return '<div class="pedigree-node '+(featured?'featured ':'')+(!safe?'empty':'')+'"><strong>'+esc(safe||'Not recorded')+'</strong><small>'+esc(role)+'</small></div>';
 }
 function renderPedigreeLibraryTemplate(d,pd){
- const a=pd.ancestors||{},p=pd.pedigree||{},depth=[3,4,5,8,10].includes(Number(pd.requested_generations))?Number(pd.requested_generations):3;
+ const a=pd.ancestors||{},p=pd.pedigree||{},requestedDepth=Number(pd.requested_generations),depth=Number.isInteger(requestedDepth)&&requestedDepth>=3&&requestedDepth<=10?requestedDepth:3;
  const sire=d.sire_name||p.sire||'',dam=d.dam_name||p.dam||'';
  const alignedLineage=depth<=5,gridRows=Math.pow(2,depth-1);
  let html='<div class="pedigree-heritage"><div class="pedigree-heritage-head"><div class="pedigree-heritage-kicker">K9 ARCHIVES · PEDIGREE</div><h2>'+esc(d.name||'Unnamed Dog')+'</h2><div class="pedigree-heritage-meta">'+esc(d.breed||'Breed not recorded')+' · '+esc(d.sex||'Sex not recorded')+' · '+esc(d.date_of_birth||'Whelp not recorded')+'</div></div><div class="pedigree-heritage-tree">';
