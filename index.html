@@ -1828,6 +1828,6 @@ document.addEventListener('dblclick',e=>{
  k9GuidedVoiceMode=!k9GuidedVoiceMode;
  const st=voiceStatusFor(field);if(st)st.textContent=k9GuidedVoiceMode?'Guided voice entry is on. Speak each field; after each accepted value, the next field will listen. Double-tap any field to turn guided mode off.':'Guided voice entry is off. Tap a field to dictate.';
  if(k9GuidedVoiceMode)dictateInto(field.id);else if(k9Recognition){k9RecognitionSession++;try{k9Recognition.stop()}catch(_){}k9Recognition=null;k9RecognitionTargetId=null}
-,true);
+},true);
 </script>
 </body></html>
