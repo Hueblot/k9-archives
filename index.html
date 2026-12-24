@@ -969,7 +969,7 @@ input:focus,select:focus,textarea:focus{border-color:rgba(183,243,74,.62);box-sh
    </div>
    <div class="home-panel primary canine-search-panel">
     <label for="homeSearch">K9 SEARCH</label>
-    <div class="search home-search"><input id="homeSearch" name="k9-archive-canine-query" type="search" inputmode="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" role="searchbox" aria-label="Search canine records" placeholder="Tap to speak or type a dog name, kennel or ID…" onkeydown="if(event.key==='Enter')searchArchive()"><button class="btn" type="button" onclick="searchArchive()">Search Dogs</button></div>
+    <div class="search home-search"><input id="homeSearch" name="k9-archive-canine-query" type="search" inputmode="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" role="searchbox" aria-label="Search canine records" placeholder="Tap to speak or type a dog name, kennel or ID…" onclick="dictateCanineSearch();event.stopPropagation()" onkeydown="if(event.key==='Enter')searchArchive()"><button class="btn" type="button" onclick="searchArchive()">Search Dogs</button></div>
     <span id="homeSearchVoiceStatus" class="hint" role="status" aria-live="polite" hidden></span>
    </div>
    <div class="home-panel add">
@@ -1169,6 +1169,20 @@ async function k9SmartVoiceResult(fallbackText,fieldId,audioBlob){
 function applyK9VoiceValue(target,value){
  if(!target)return;
  target.value=value;target.dispatchEvent(new Event('input',{bubbles:true}));target.dispatchEvent(new Event('change',{bubbles:true}));
+}
+function dictateCanineSearch(){
+ const SR=voiceSupport(),target=document.getElementById('homeSearch'),status=document.getElementById('homeSearchVoiceStatus');
+ if(!target||!status)return;
+ if(!SR){status.hidden=false;status.textContent='Voice search is unavailable in this browser. Type the dog name and press Search Dogs.';return}
+ if(k9Recognition){status.hidden=false;status.textContent='Voice input is already active. Let it finish before starting another field.';return}
+ const session=++k9RecognitionSession;let rec;
+ try{rec=new SR()}catch(e){status.hidden=false;status.textContent='Could not start voice search. Type the dog name and press Search Dogs.';return}
+ k9Recognition=rec;k9RecognitionTargetId='homeSearch';rec.lang='en-US';rec.continuous=false;rec.interimResults=true;rec.maxAlternatives=3;
+ status.hidden=false;status.textContent='Listening for a dog name, kennel or ID…';let spoken='';
+ rec.onresult=e=>{if(session!==k9RecognitionSession||k9Recognition!==rec)return;let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const value=String(e.results[i][0]?.transcript||'').trim();if(e.results[i].isFinal)spoken=(spoken+' '+value).trim();else interim=(interim+' '+value).trim()}if(interim)status.textContent='Hearing: '+interim};
+ rec.onerror=e=>{if(session!==k9RecognitionSession||k9Recognition!==rec)return;const messages={'not-allowed':'Microphone permission was denied. Allow microphone access or type your search.','service-not-allowed':'Voice search is unavailable. Type your search instead.','no-speech':'No search terms were heard. Tap the field to try again.','audio-capture':'No microphone was detected. Type your search instead.','network':'Voice recognition connection failed. Type your search instead.'};status.textContent=messages[e.error]||'Voice search stopped. Type your search or tap to try again.'};
+ rec.onend=()=>{if(session!==k9RecognitionSession||k9Recognition!==rec)return;k9Recognition=null;k9RecognitionTargetId=null;if(spoken){const value=normalizeSpokenSpelling(spoken);target.value=value;target.dispatchEvent(new Event('input',{bubbles:true}));target.dispatchEvent(new Event('change',{bubbles:true}));status.textContent='Search ready: '+value+'. Press Search Dogs or Enter.'}else if(!/^(Microphone permission|Voice search is unavailable|No microphone|Voice recognition connection)/.test(status.textContent))status.textContent='No search terms were captured. Tap to try again or type your search.'};
+ try{rec.start()}catch(e){k9Recognition=null;k9RecognitionTargetId=null;status.textContent='Could not start voice search. Type your search instead.'}
 }
 function dictateBreedSearch(){
  const SR=voiceSupport(),target=document.getElementById('breedSearchInput'),status=document.getElementById('breedVoiceStatus');
