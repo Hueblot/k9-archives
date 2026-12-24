@@ -957,18 +957,19 @@ input:focus,select:focus,textarea:focus{border-color:rgba(183,243,74,.62);box-sh
 <div class="eyebrow">K9 ARCHIVES · BREEDING INTELLIGENCE</div><h1>Breeding Room</h1>
 <p class="muted">Find outside pedigrees, read their source pages, and collect imported dogs in a temporary workspace for comparison.</p>
 <div class="panel">
- <div class="eyebrow">WORLDWIDE PEDIGREE FINDER</div><h2>Search the web. Read the pedigree here.</h2>
- <div class="search" style="max-width:850px"><input id="breedingSearchInput" placeholder="Dog name, kennel, registry, or pedigree website" onkeydown="if(event.key==='Enter')searchWorldwide('pedigree')"><button class="btn" id="worldSearchBtn" type="button" onclick="searchWorldwide('pedigree')">Search Worldwide</button></div>
- <p class="muted small">Search results appear here. Choose <b>Read Pedigree</b> on a result to send its page directly to the reader below. External records remain unverified until reviewed.</p>
- <div class="row" style="justify-content:flex-start;flex-wrap:wrap;margin-top:10px"><button class="btn secondary" type="button" onclick="searchWorldwide('web')">General dog search</button><button class="btn secondary" type="button" onclick="searchWorldwide('kennel')">Kennel / breeder search</button></div>
- <div id="worldResults" class="panel" style="display:none;margin-top:16px"></div>
-<div class="section-divider" style="margin:22px 0;border-top:1px solid var(--line)"></div>
- <div class="eyebrow">PEDIGREE READER · SAME WORKSPACE</div><h2>Read a selected result or paste a link</h2>
- <p class="muted">Choose Read Pedigree from any search result above, or enter a public pedigree-page URL manually. The reader retrieves accessible page data and identifies possible dog and parent records for review.</p>
- <div class="field"><label for="pedigreeSourceUrl">PEDIGREE PAGE URL</label><input id="pedigreeSourceUrl" type="url" inputmode="url" autocomplete="url" placeholder="https://website.com/dog/pedigree" onkeydown="if(event.key==='Enter')readPedigreeUrl()"></div>
- <div class="row" style="justify-content:flex-start;flex-wrap:wrap;margin-top:12px"><button class="btn" id="readPedigreeBtn" type="button" onclick="readPedigreeUrl()">Read This URL</button><button class="btn secondary" type="button" onclick="pastePedigreeUrl()">Paste Link</button></div>
- <p id="pedigreeReaderStatus" class="muted small" aria-live="polite">No source loaded yet. Imported pedigrees remain temporary until you choose to save them.</p>
- <div id="pedigreeReaderResult" style="margin-top:16px"></div>
+ <div class="eyebrow">WORLDWIDE PEDIGREE SEARCH · PUBLIC SOURCES</div>
+ <h2>Find a bloodline. Bring it into K9 Archives.</h2>
+ <p class="muted">Search is restricted to dog pedigree and ancestry pages. Enter a dog's registered or call name, then open a matching source in the K9 Archives reader.</p>
+ <div class="search k9-world-search" style="max-width:850px"><input id="breedingSearchInput" placeholder="Enter dog name or registration number…" aria-label="Dog name or registration number" onkeydown="if(event.key==='Enter')searchWorldwide('pedigree')"><button class="btn" id="worldSearchBtn" type="button" onclick="searchWorldwide('pedigree')">Find Pedigrees</button></div>
+ <div class="muted small" style="margin-top:10px">Public pedigree pages only · External records are reviewed before becoming permanent archive records.</div>
+ <div id="worldResults" class="panel" style="display:none;margin-top:18px"></div>
+ <div id="pedigreeImportWorkspace" class="panel" style="display:none;margin-top:16px">
+  <div class="eyebrow">K9 ARCHIVES · SOURCE READER</div>
+  <p id="pedigreeReaderStatus" class="muted small" aria-live="polite">Select a pedigree result to read its source.</p>
+  <div id="pedigreeReaderResult" style="margin-top:12px"></div>
+ </div>
+ <input id="pedigreeSourceUrl" type="hidden" aria-hidden="true">
+ <button id="readPedigreeBtn" type="button" style="display:none" aria-hidden="true" tabindex="-1">Read source</button>
 </div>
 <div class="panel" style="margin-top:18px">
  <div class="eyebrow">ANALYSIS ROOM · TEMPORARY IMPORTS</div><h2>Imported pedigrees</h2>
@@ -1590,14 +1591,15 @@ function readPedigreeResultUrl(encodedUrl){
  field.value=url;
  document.getElementById('pedigreeReaderResult').innerHTML='';
  document.getElementById('pedigreeReaderStatus').textContent='Selected a search result. Sending its page directly to the pedigree reader…';
- document.getElementById('pedigreeSourceUrl').scrollIntoView({behavior:'smooth',block:'center'});
+ document.getElementById('pedigreeImportWorkspace').style.display='block';
+ document.getElementById('pedigreeImportWorkspace').scrollIntoView({behavior:'smooth',block:'start'});
  readPedigreeUrl();
 }
 async function searchWorldwide(mode='pedigree'){
  const q=(document.getElementById('breedingSearchInput')?.value||'').trim();
  if(!q){alert('Enter a dog name or identifying detail first.');return}
  const panel=document.getElementById('worldResults'),btn=document.getElementById('worldSearchBtn');
- panel.style.display='block';panel.innerHTML='<p class="muted">Searching public web sources…</p>';
+ panel.style.display='block';panel.innerHTML='<p class="muted">Searching public pedigree databases…</p>';
  if(btn){btn.disabled=true;btn.textContent='Searching…'}
  try{
   const breed=document.getElementById('worldBreedFilter')?.value.trim()||'';
@@ -1609,10 +1611,10 @@ async function searchWorldwide(mode='pedigree'){
   panel.innerHTML='<div class="eyebrow">WORLDWIDE PEDIGREE FINDER · '+esc(payload.provider||'Web Search')+'</div><h3 style="margin:6px 0">Results for '+esc(q)+'</h3><p class="muted small">'+results.length+' public page(s) found. Search listings are references, not verified pedigree records.</p>'+results.map((r,i)=>{
    const safeUrl=esc(r.url),encoded=encodeURIComponent(r.url);
    let host='';try{host=new URL(r.url).hostname}catch(e){}
-   return '<article class="dogrow"><div class="muted small">'+esc(host)+'</div><strong>'+esc(r.title)+'</strong><p class="muted small">'+esc(r.description||'No description supplied by source.')+'</p><div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn" type="button" onclick="readPedigreeResultUrl(\''+encoded+'\')">Read Pedigree</button><a class="btn secondary" href="'+safeUrl+'" target="_blank" rel="noopener">Open Source</a></div></article>';
+   return '<article class="dogrow"><div class="muted small">'+esc(host)+'</div><strong>'+esc(r.title)+'</strong><p class="muted small">'+esc(r.description||'No description supplied by source.')+'</p><div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn" type="button" onclick="readPedigreeResultUrl(\''+encoded+'\')">Open &amp; Read Pedigree</button><a class="btn secondary" href="'+safeUrl+'" target="_blank" rel="noopener">Open Source</a></div></article>';
   }).join('')+'<p class="muted small">Search results are shown temporarily and are not saved as K9 Archives records.</p>';
  }catch(e){
-  panel.innerHTML='<div class="notice">'+esc(e.message||'Worldwide Search is temporarily unavailable.')+'</div><p class="muted small">The manual URL reader remains available below.</p>';
+  panel.innerHTML='<div class="notice">'+esc(e.message||'Worldwide Pedigree Search is temporarily unavailable.')+'</div>';
  }finally{if(btn){btn.disabled=false;btn.textContent='Search Worldwide'}}
 }
 function openWorldSearch(mode='pedigree'){searchWorldwide(mode)}
