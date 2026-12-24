@@ -885,7 +885,7 @@ input:focus,select:focus,textarea:focus{border-color:rgba(183,243,74,.62);box-sh
 <style id="k9-entry-method-cards">
 /* Refined, compact entry-method selector; original mode actions remain intact. */
 #add .k9-entry-methods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 16px}
-#add .entry-method-card{appearance:none;width:100%;min-width:0;min-height:92px;display:grid;grid-template-columns:52px minmax(0,1fr) 18px;align-items:center;gap:12px;text-align:left;padding:13px 15px;border-radius:15px;cursor:pointer;color:#dce6ee;background:linear-gradient(150deg,rgba(42,53,64,.88),rgba(13,19,26,.98));border:1px solid rgba(164,184,201,.3);box-shadow:inset 0 1px rgba(255,255,255,.07),0 7px 18px rgba(0,0,0,.16);transition:border-color .18s ease,background .18s ease,box-shadow .18s ease,transform .18s ease}
+#add .entry-method-card{appearance:none;width:100%;min-width:0;min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;padding:13px 10px;border-radius:15px;cursor:pointer;color:#dce6ee;background:linear-gradient(150deg,rgba(42,53,64,.88),rgba(13,19,26,.98));border:1px solid rgba(164,184,201,.3);box-shadow:inset 0 1px rgba(255,255,255,.07),0 7px 18px rgba(0,0,0,.16);transition:border-color .18s ease,background .18s ease,box-shadow .18s ease,transform .18s ease}
 #add .entry-method-card:hover{border-color:rgba(173,205,226,.72);transform:translateY(-1px)}
 #add .entry-method-card[aria-pressed="true"]{background:linear-gradient(145deg,rgba(56,91,116,.62),rgba(19,31,42,.98));border-color:rgba(173,211,235,.88);box-shadow:inset 0 0 0 1px rgba(195,224,242,.1),0 0 0 2px rgba(126,181,215,.1),0 9px 22px rgba(0,0,0,.22)}
 #add .entry-method-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:14px;color:#b9cbd8;background:linear-gradient(145deg,rgba(198,215,229,.15),rgba(91,117,139,.1));border:1px solid rgba(190,209,224,.25)}
@@ -893,13 +893,13 @@ input:focus,select:focus,textarea:focus{border-color:rgba(183,243,74,.62);box-sh
 #add .entry-method-card[aria-pressed="true"] .entry-method-icon{color:#e2f3ff;background:linear-gradient(145deg,rgba(133,190,224,.25),rgba(69,123,158,.18));border-color:rgba(173,211,235,.58)}
 #add .entry-method-copy{display:block;min-width:0}
 #add .entry-method-copy strong{display:block;color:#f0f5f8;font-size:14px;line-height:1.25;font-weight:720;letter-spacing:.005em}
-#add .entry-method-copy small{display:block;margin-top:5px;color:#aab9c5;font-size:11px;line-height:1.4;font-weight:450}
-#add .entry-method-check{width:18px;height:18px;display:grid;place-items:center;border-radius:50%;color:transparent;border:1px solid rgba(177,197,213,.38);font-size:11px;font-weight:800}
+#add .entry-method-copy small{display:none}
+#add .entry-method-check{display:none}
 #add .entry-method-card[aria-pressed="true"] .entry-method-check{color:#12202a;background:#b9d9ec;border-color:#b9d9ec}
 #add #entryModeHelp{border:1px solid rgba(130,170,197,.25);background:linear-gradient(100deg,rgba(55,91,115,.17),rgba(18,27,36,.42));border-radius:10px;padding:11px 13px;color:#c7d3dc}
 #add #voiceStatus{padding-left:2px;letter-spacing:.01em}
 #add .entry-method-card:focus-visible{outline:2px solid #b9d9ec;outline-offset:3px}
-@media(max-width:560px){#add .k9-entry-methods{gap:8px}#add .entry-method-card{min-height:82px;padding:10px 9px;grid-template-columns:40px minmax(0,1fr) 16px;gap:8px}#add .entry-method-icon{width:39px;height:39px;border-radius:12px}#add .entry-method-icon svg{width:22px;height:22px}#add .entry-method-copy strong{font-size:12px}#add .entry-method-copy small{font-size:10px}}
+@media(max-width:560px){#add .k9-entry-methods{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#add .entry-method-card{min-height:100px;padding:10px 6px;gap:8px}#add .entry-method-icon{width:40px;height:40px;border-radius:12px}#add .entry-method-icon svg{width:22px;height:22px}#add .entry-method-copy strong{font-size:12px}}
 @media(prefers-reduced-motion:reduce){#add .entry-method-card{transition:none}}
 </style>
 </head>
