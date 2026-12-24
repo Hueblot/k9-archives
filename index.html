@@ -1150,4 +1150,13 @@ const cfgOnStart=getDbConfig();if(cfgOnStart.url&&cfgOnStart.key)initAccount();e
  .pedigree-node-slot>.pedigree-node{min-height:54px}
 }
 
+
+/* Keep the generation heading outside the ancestor slot grid. */
+.pedigree-generation.pedigree-lineage-column{
+ grid-template-rows:auto repeat(var(--pedigree-rows),minmax(48px,1fr));
+}
+.pedigree-lineage-column .pedigree-generation-label{
+ grid-row:1;
+}
+
 </style>
