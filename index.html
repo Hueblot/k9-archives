@@ -962,9 +962,8 @@ input:focus,select:focus,textarea:focus{border-color:rgba(183,243,74,.62);box-sh
  <p class="muted small">Search results appear here. Choose <b>Read Pedigree</b> on a result to send its page directly to the reader below. External records remain unverified until reviewed.</p>
  <div class="row" style="justify-content:flex-start;flex-wrap:wrap;margin-top:10px"><button class="btn secondary" type="button" onclick="searchWorldwide('web')">General dog search</button><button class="btn secondary" type="button" onclick="searchWorldwide('kennel')">Kennel / breeder search</button></div>
  <div id="worldResults" class="panel" style="display:none;margin-top:16px"></div>
-</div>
-<div class="panel" style="margin-top:18px">
- <div class="eyebrow">PEDIGREE READER</div><h2>Read a selected result or paste a link</h2>
+<div class="section-divider" style="margin:22px 0;border-top:1px solid var(--line)"></div>
+ <div class="eyebrow">PEDIGREE READER · SAME WORKSPACE</div><h2>Read a selected result or paste a link</h2>
  <p class="muted">Choose Read Pedigree from any search result above, or enter a public pedigree-page URL manually. The reader retrieves accessible page data and identifies possible dog and parent records for review.</p>
  <div class="field"><label for="pedigreeSourceUrl">PEDIGREE PAGE URL</label><input id="pedigreeSourceUrl" type="url" inputmode="url" autocomplete="url" placeholder="https://website.com/dog/pedigree" onkeydown="if(event.key==='Enter')readPedigreeUrl()"></div>
  <div class="row" style="justify-content:flex-start;flex-wrap:wrap;margin-top:12px"><button class="btn" id="readPedigreeBtn" type="button" onclick="readPedigreeUrl()">Read This URL</button><button class="btn secondary" type="button" onclick="pastePedigreeUrl()">Paste Link</button></div>
