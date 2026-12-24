@@ -961,7 +961,7 @@ input:focus,select:focus,textarea:focus{border-color:rgba(183,243,74,.62);box-sh
   <div class="home-dashboard">
    <div class="home-panel primary breed-home-panel" id="breedHomePanel">
     <label for="breedSearchInput">BREED SEARCH</label>
-    <div class="search home-search"><input id="breedSearchInput" name="breed-directory-query" type="search" inputmode="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" role="searchbox" aria-label="Search breeds" placeholder="Tap to speak or type a breed name…" onclick="dictateInto('breedSearchInput');event.stopPropagation()" onfocus="openBreedRollodex()" oninput="renderBreedDirectory(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();openBreedRollodex()}"><button class="btn" type="button" onclick="document.getElementById('breedSearchInput').focus();openBreedRollodex()">Search Breeds</button></div>
+    <div class="search home-search"><input id="breedSearchInput" name="breed-directory-query" type="search" inputmode="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" role="searchbox" aria-label="Search breeds" placeholder="Tap to speak or type a breed name…" onclick="dictateBreedSearch();event.stopPropagation()" onfocus="openBreedRollodex()" oninput="renderBreedDirectory(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();openBreedRollodex()}"><button class="btn" type="button" onclick="document.getElementById('breedSearchInput').focus();openBreedRollodex()">Search Breeds</button></div>
     <div id="breedRollodex" class="breed-rollodex" hidden onclick="event.stopPropagation()">
      <div id="breedDirectoryList" class="breed-directory-list" role="listbox" aria-label="Matching breeds"></div>
     </div>
@@ -1169,6 +1169,21 @@ async function k9SmartVoiceResult(fallbackText,fieldId,audioBlob){
 function applyK9VoiceValue(target,value){
  if(!target)return;
  target.value=value;target.dispatchEvent(new Event('input',{bubbles:true}));target.dispatchEvent(new Event('change',{bubbles:true}));
+}
+function dictateBreedSearch(){
+ const SR=voiceSupport(),target=document.getElementById('breedSearchInput'),status=document.getElementById('breedVoiceStatus');
+ if(!target||!status)return;
+ openBreedRollodex();
+ if(!SR){status.hidden=false;status.textContent='Voice search is unavailable in this browser. Choose from the breed list or type the breed.';return}
+ if(k9Recognition){status.hidden=false;status.textContent='Voice input is already active. Let it finish before starting another field.';return}
+ const session=++k9RecognitionSession;let rec;
+ try{rec=new SR()}catch(e){status.hidden=false;status.textContent='Could not start voice search. Choose a breed from the list or type it.';return}
+ k9Recognition=rec;k9RecognitionTargetId='breedSearchInput';rec.lang='en-US';rec.continuous=false;rec.interimResults=true;rec.maxAlternatives=3;
+ status.hidden=false;status.textContent='Listening for a breed name…';let spoken='';
+ rec.onresult=e=>{if(session!==k9RecognitionSession||k9Recognition!==rec)return;let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const value=String(e.results[i][0]?.transcript||'').trim();if(e.results[i].isFinal)spoken=(spoken+' '+value).trim();else interim=(interim+' '+value).trim()}if(interim)status.textContent='Hearing: '+interim};
+ rec.onerror=e=>{if(session!==k9RecognitionSession||k9Recognition!==rec)return;const messages={'not-allowed':'Microphone permission was denied. Choose from the list or type a breed.','service-not-allowed':'Voice search is unavailable. Choose from the list or type a breed.','no-speech':'No breed name was heard. Tap the field to try again.','audio-capture':'No microphone was detected. Choose from the list or type a breed.'};status.textContent=messages[e.error]||'Voice search stopped. Choose from the list or type a breed.'};
+ rec.onend=()=>{if(session!==k9RecognitionSession||k9Recognition!==rec)return;k9Recognition=null;k9RecognitionTargetId=null;if(spoken){const clean=spoken.replace(/[.,!?]+$/g,'').trim();const match=(breedNames||[]).find(name=>name.toLocaleLowerCase()===clean.toLocaleLowerCase());target.value=match||clean;if(match)document.getElementById('breedHomePanel').dataset.selectedBreed=match;else delete document.getElementById('breedHomePanel').dataset.selectedBreed;target.dispatchEvent(new Event('input',{bubbles:true}));target.dispatchEvent(new Event('change',{bubbles:true}));renderBreedDirectory(target.value);status.textContent=match?'Breed entered: '+match+'.':'Breed name entered. Choose a matching result or adjust the spelling.'}else if(!/^(Microphone permission|Voice search is unavailable|No microphone)/.test(status.textContent))status.textContent='No breed name was captured. Tap to try again or choose from the list.'};
+ try{rec.start()}catch(e){k9Recognition=null;k9RecognitionTargetId=null;status.textContent='Could not start voice search. Choose a breed from the list or type a breed.'}
 }
 function dictateInto(id){
  const SR=voiceSupport(),target=document.getElementById(id),status=voiceStatusFor(target);
