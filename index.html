@@ -1190,15 +1190,30 @@ async function finishPublicVoice(target,status,spoken,audioBlob,field){
 function startPublicVoice(field){
  const SR=voiceSupport(),target=document.getElementById(field),status=document.getElementById(field==='homeSearch'?'homeSearchVoiceStatus':'breedVoiceStatus');
  if(!target||!status)return;if(field==='breedSearchInput')openBreedRollodex();
- if(!SR){status.hidden=false;status.textContent='Voice recognition is unavailable in this browser. Type or choose from the breed list.';return}
- if(k9Recognition){status.hidden=false;status.textContent='Voice input is already active. Let it finish first.';return}
- const session=++k9RecognitionSession;let rec;try{rec=new SR()}catch(_){status.hidden=false;status.textContent='Could not start voice. Type or choose from the list.';return}
- k9Recognition=rec;k9RecognitionTargetId=field;rec.lang='en-US';rec.continuous=false;rec.interimResults=true;rec.maxAlternatives=5;
- status.hidden=false;status.textContent='Listening…';let spoken='',audioPromise=startK9AudioCapture();
- rec.onresult=e=>{if(session!==k9RecognitionSession||k9Recognition!==rec)return;let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i],v=String(r[0]?.transcript||'').trim();if(r.isFinal)spoken=(spoken+' '+v).trim();else interim=(interim+' '+v).trim()}if(interim)status.textContent='Hearing: '+interim};
- rec.onerror=e=>{if(session!==k9RecognitionSession||k9Recognition!==rec)return;const m={'not-allowed':'Microphone permission was denied. Type instead or choose from the breed list.','no-speech':'No speech was heard. Tap to retry or type instead.','audio-capture':'No microphone was detected. Type instead.','network':'Speech connection failed. Type instead or retry.'};status.textContent=m[e.error]||'Voice stopped. You can type instead.'};
- rec.onend=async()=>{if(session!==k9RecognitionSession||k9Recognition!==rec)return;k9Recognition=null;k9RecognitionTargetId=null;let capture=null;try{capture=await audioPromise}catch(_){}const audio=capture?await stopK9AudioCapture(capture):null;if(spoken){status.textContent='Understanding your speech…';await finishPublicVoice(target,status,spoken,audio,field)}else if(!/permission|unavailable|No microphone|connection failed/i.test(status.textContent))status.textContent='No speech captured. Tap to retry or type instead.'};
- try{rec.start()}catch(_){k9Recognition=null;k9RecognitionTargetId=null;status.textContent='Could not start voice. Type instead.'}
+ status.hidden=false;
+ if(!SR){status.textContent='Speech recognition is not available in this browser. Open K9 Archives in Chrome and allow microphone access.';return}
+ if(k9Recognition){status.textContent='Voice input is already active. Let it finish first.';return}
+ const session=++k9RecognitionSession;let rec;try{rec=new SR()}catch(_){status.textContent='Could not start speech recognition. Check microphone permission and try again.';return}
+ k9Recognition=rec;k9RecognitionTargetId=field;rec.lang='en-US';rec.continuous=false;rec.interimResults=true;rec.maxAlternatives=8;
+ status.textContent='Listening…';let spoken='';
+ rec.onresult=e=>{
+  if(session!==k9RecognitionSession||k9Recognition!==rec)return;
+  let interim='';
+  for(let i=e.resultIndex;i<e.results.length;i++){const result=e.results[i],alternatives=Array.from(result).map(a=>String(a.transcript||'').trim()).filter(Boolean);if(result.isFinal)spoken=(spoken+' '+(alternatives[0]||'')).trim();else interim=(interim+' '+(alternatives[0]||'')).trim()}
+  if(interim)status.textContent='Hearing: '+interim;
+ };
+ rec.onerror=e=>{
+  if(session!==k9RecognitionSession||k9Recognition!==rec)return;
+  const messages={'not-allowed':'Microphone permission is blocked. Allow microphone access for this site in Chrome settings.','service-not-allowed':'Chrome speech service is blocked. Check browser permissions and try again.','no-speech':'No speech was detected. Tap Speak and try again, speaking clearly after Listening appears.','audio-capture':'Chrome could not access the microphone. Check Android microphone permission.','network':'Chrome speech recognition could not reach its speech service. Check your connection and retry.'};
+  status.textContent=messages[e.error]||('Speech recognition stopped ('+e.error+'). Tap Speak to retry.');
+ };
+ rec.onend=async()=>{
+  if(session!==k9RecognitionSession||k9Recognition!==rec)return;
+  k9Recognition=null;k9RecognitionTargetId=null;
+  if(spoken){status.textContent='Understanding your speech…';await finishPublicVoice(target,status,spoken,null,field)}
+  else if(!/permission|blocked|could not access|could not reach|No speech/i.test(status.textContent))status.textContent='No speech was captured. Tap Speak to retry.';
+ };
+ try{rec.start()}catch(_){k9Recognition=null;k9RecognitionTargetId=null;status.textContent='Could not start speech recognition. Tap Speak to retry.'}
 }
 function dictateCanineSearch(){startPublicVoice('homeSearch')}
 function dictateBreedSearch(){startPublicVoice('breedSearchInput')}
