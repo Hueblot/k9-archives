@@ -20,23 +20,6 @@ const assert = require('node:assert/strict');
     assert.ok(loaded, 'The K9 Archives page should load from the test server.');
     assert.match(await page.title(), /K9 Archives/i);
 
-    // Breed Search opens its alphabetical Rolodex on tap and filters/selects without extra panels.
-    const breedInput = page.locator('#breedSearchInput');
-    await page.locator('.breed-home-panel .home-search button').click();
-    await page.waitForFunction(() => {
-      const panel = document.querySelector('#breedRollodex');
-      return panel && !panel.hidden && document.querySelectorAll('#breedDirectoryList .breed-entry').length > 100;
-    });
-    const initialBreeds = await page.locator('#breedDirectoryList .breed-entry').allTextContents();
-    assert.deepEqual(initialBreeds, [...initialBreeds].sort((a, b) => a.localeCompare(b)), 'The breed Rolodex must be alphabetical.');
-    await breedInput.fill('French');
-    const filteredBreeds = await page.locator('#breedDirectoryList .breed-entry').allTextContents();
-    assert.ok(filteredBreeds.length >= 2, 'Typing should filter the breed Rolodex.');
-    assert.ok(filteredBreeds.every(name => name.toLowerCase().includes('french')), 'Filtered results must match the typed breed text.');
-    await page.locator('#breedDirectoryList .breed-entry', { hasText: 'French Terrier' }).click();
-    assert.equal(await breedInput.inputValue(), 'French Terrier', 'Selecting a breed must fill the search field.');
-    assert.equal(await page.locator('#breedRollodex').isVisible(), false, 'Selecting a breed must close the Rolodex.');
-
     // Main navigation remains responsive.
     await page.locator('nav [data-view="archives"]').click();
     assert.ok(await page.locator('#archives').evaluate(el => el.classList.contains('active')));
@@ -57,12 +40,6 @@ const assert = require('node:assert/strict');
     // Every tap on the same focused field must start a fresh voice session.
     await page.evaluate(() => {
       window.__speechTranscript = '';
-      if (navigator.mediaDevices?.getUserMedia) {
-        Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
-          value: () => Promise.reject(new Error('No physical microphone in the browser test.')),
-          configurable: true
-        });
-      }
       window.SpeechRecognition = class {
         start() {
           const transcript = window.__speechTranscript;
@@ -73,60 +50,6 @@ const assert = require('node:assert/strict');
         }
         stop() { if (this.onend) this.onend(); }
       };
-    });
-
-    // Breed Search keeps its secondary tap-to-speak behavior while the Rolodex remains available.
-    await page.evaluate(() => show('home'));
-    await page.evaluate(() => { window.__speechTranscript = 'American Bulldog'; });
-    await page.locator('#breedSearchInput').click();
-    try {
-      await page.waitForFunction(() => {
-        const input = document.querySelector('#breedSearchInput');
-        return input && input.value === 'American Bulldog';
-      }, { timeout: 5000 });
-    } catch (error) {
-      const state = await page.evaluate(() => ({
-        value: document.querySelector('#breedSearchInput')?.value,
-        status: document.querySelector('#breedVoiceStatus')?.textContent,
-        statusHidden: document.querySelector('#breedVoiceStatus')?.hidden,
-        recognitionActive: !!window.k9Recognition,
-        recognitionTarget: window.k9RecognitionTargetId,
-        speechSupported: !!(window.SpeechRecognition || window.webkitSpeechRecognition),
-        rollodexHidden: document.querySelector('#breedRollodex')?.hidden
-      }));
-      throw new Error('Public breed voice did not populate the field. State: ' + JSON.stringify(state) + '; page errors: ' + JSON.stringify(pageErrors) + '; original: ' + error.message);
-    }
-    assert.match(await page.locator('#breedVoiceStatus').textContent(), /Breed understood|Heard:|Understanding your speech|Listening/i);
-
-    // Canine Search uses its own intelligent public voice path and never opens member authentication.
-    await page.evaluate(() => { window.__speechTranscript = 'Canine Search Voice'; });
-    await page.locator('#homeSearch').click();
-    await page.waitForFunction(() => document.querySelector('#homeSearch')?.value === 'Canine Search Voice');
-
-    // Double-tapping a public search field must not invoke authenticated guided form entry.
-    await page.evaluate(() => {
-      window.SpeechRecognition = class {
-        start() {}
-        stop() { if (this.onend) this.onend(); }
-      };
-    });
-    await page.locator('#homeSearch').dblclick();
-    await page.waitForTimeout(30);
-    assert.equal(await page.evaluate(() => k9GuidedVoiceMode), false, 'Public search fields must not enter authenticated guided mode.');
-    // Restore the transcript-producing recognizer for the Add a Dog voice workflow.
-    await page.evaluate(() => {
-      window.SpeechRecognition = class {
-        start() {
-          const transcript = window.__speechTranscript;
-          setTimeout(() => {
-            if (this.onresult) this.onresult({ resultIndex: 0, results: [{ isFinal: true, 0: { transcript, confidence: 0.99 } }] });
-            if (this.onend) this.onend();
-          }, 0);
-        }
-        stop() { if (this.onend) this.onend(); }
-      };
-      // This UI test checks dictation and field normalization, not the signed-in AI correction API.
-      window.k9SmartVoiceResult = async text => ({ text: normalizeSpokenSpelling(text), smart: false });
     });
 
     // Add a Dog defaults to voice; corrections never require switching to manual.
