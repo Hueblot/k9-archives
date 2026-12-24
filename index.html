@@ -380,11 +380,11 @@ input:focus,select:focus,textarea:focus{border-color:rgba(183,243,74,.62);box-sh
   <div class="home-dashboard">
    <div class="home-panel breed-home-panel" id="breedHomePanel" onclick="toggleBreedRollodex(event)">
     <label>BREED SEARCH</label>
-    <input id="breedSearchInput" type="search" autocomplete="off" placeholder="Type a breed name or tap to browse…" aria-label="Search breeds" onfocus="openBreedRollodex()" oninput="renderBreedDirectory(this.value)" onclick="event.stopPropagation()">
+    <input id="breedSearchInput" type="search" autocomplete="off" placeholder="Tap and speak a breed, or type to search…" aria-label="Search breeds — tap to speak or type" onfocus="openBreedRollodex()" oninput="renderBreedDirectory(this.value)" onclick="event.stopPropagation();dictateInto('breedSearchInput')">
     <div id="breedRollodex" class="breed-rollodex" hidden onclick="event.stopPropagation()">
      <div id="breedDirectoryList" class="breed-directory-list" role="listbox" aria-label="Matching breeds"></div>
     </div>
-    <div class="hint" id="breedSearchHint">Start typing to filter the alphabetical breed directory.</div>
+    <div class="hint" id="breedSearchHint">Tap the search field and speak a breed name, or type to filter the alphabetical directory.</div>
    </div>
    <div class="home-panel primary">
     <label for="homeSearch">K9 SEARCH</label>
@@ -492,7 +492,7 @@ let k9Recognition=null;
 let k9RecognitionSession=0;
 let k9RecognitionTargetId=null;
 let pedigreeEntryMode='voice';
-function voiceStatusFor(target){const detail=target&&target.closest('#pedigreeDetailPanel');return detail?detail.querySelector('#detailVoiceStatus'):document.getElementById('voiceStatus')}
+function voiceStatusFor(target){if(target&&target.id==='breedSearchInput')return document.getElementById('breedSearchHint');const detail=target&&target.closest('#pedigreeDetailPanel');return detail?detail.querySelector('#detailVoiceStatus'):document.getElementById('voiceStatus')}
 function setPedigreeEntryMode(mode){
  pedigreeEntryMode=mode==='manual'?'manual':'voice';
  if(pedigreeEntryMode==='manual')stopVoiceForManualTyping();
