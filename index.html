@@ -759,6 +759,30 @@ input:focus,select:focus,textarea:focus{border-color:rgba(183,243,74,.62);box-sh
 }
 </style>
 
+<style id="k9-responsive-pedigree-viewer">
+/* Responsive pedigree viewing: auto-fit plus touch zoom and pan */
+#pedigreeDetailPanel .pedigree-view-tools{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap;margin:10px 0 8px}
+#pedigreeDetailPanel .pedigree-view-tools button{min-width:38px;padding:7px 11px;font-size:12px}
+#pedigreeDetailPanel .pedigree-viewport{position:relative;width:100%;overflow:hidden;touch-action:none;overscroll-behavior:contain;border-radius:10px;cursor:grab;background:rgba(13,18,23,.10)}
+#pedigreeDetailPanel .pedigree-viewport.is-dragging{cursor:grabbing}
+#pedigreeDetailPanel .pedigree-zoom-content{transform-origin:top left;will-change:transform;width:max-content;min-width:100%}
+#pedigreeDetailPanel .pedigree-heritage-tree{display:flex;align-items:stretch;gap:clamp(5px,.7vw,10px);width:max-content;min-width:100%;padding:10px 4px 12px}
+#pedigreeDetailPanel .pedigree-generation.pedigree-column{flex:0 0 clamp(84px,11vw,154px);min-width:0;width:clamp(84px,11vw,154px);gap:5px}
+#pedigreeDetailPanel .pedigree-node{min-width:0;min-height:0;padding:6px 4px;overflow:hidden}
+#pedigreeDetailPanel .pedigree-node strong{display:block;overflow-wrap:anywhere;word-break:break-word;font-size:clamp(9px,1vw,12px);line-height:1.2}
+#pedigreeDetailPanel .pedigree-node small{font-size:8px;line-height:1.15}
+#pedigreeDetailPanel .pedigree-generation-label{font-size:8px;letter-spacing:.08em;white-space:nowrap}
+#pedigreeDetailPanel .pedigree-column-link{align-self:center;flex:0 0 8px;font-size:14px}
+#pedigreeDetailPanel .pedigree-fit-note{font-size:10px;color:#566570;margin:4px 2px 0}
+@media(max-width:680px){
+ #pedigreeDetailPanel .pedigree-heritage{padding:10px!important}
+ #pedigreeDetailPanel .pedigree-heritage-tree{gap:4px;padding:7px 2px}
+ #pedigreeDetailPanel .pedigree-generation.pedigree-column{flex-basis:76px;min-width:76px;width:76px;gap:4px}
+ #pedigreeDetailPanel .pedigree-node{padding:5px 3px;border-radius:5px!important}
+ #pedigreeDetailPanel .pedigree-node strong{font-size:9px;line-height:1.15}
+ #pedigreeDetailPanel .pedigree-column-link{flex-basis:5px;font-size:11px}
+}
+</style>
 </head>
 <body>
 <header><div class="shell top">
@@ -1243,6 +1267,31 @@ function closeDogRecord(){
  document.getElementById('dogsPanel').hidden=workspaceTab!=='dogs';
  document.getElementById('pedigreesPanel').hidden=workspaceTab!=='pedigrees';
 }
+
+function setupPedigreeViewport(){
+ const host=document.getElementById('detailDogContent'),tree=host?.querySelector('.pedigree-heritage-tree');if(!host||!tree)return;
+ if(tree.closest('.pedigree-viewport'))return;
+ const toolbar=document.createElement('div');toolbar.className='pedigree-view-tools';toolbar.innerHTML='<button class="btn secondary" type="button" data-ped-zoom="out" aria-label="Zoom out">−</button><button class="btn secondary" type="button" data-ped-zoom="in" aria-label="Zoom in">＋</button><button class="btn secondary" type="button" data-ped-fit>FIT SCREEN</button><button class="btn secondary" type="button" data-ped-reset>RESET</button>';
+ const viewport=document.createElement('div');viewport.className='pedigree-viewport';viewport.setAttribute('aria-label','Interactive pedigree. Pinch to zoom, drag to move.');
+ const content=document.createElement('div');content.className='pedigree-zoom-content';
+ const note=document.createElement('div');note.className='pedigree-fit-note';note.textContent='Auto-fitted to your screen · Pinch to zoom · Drag to move';
+ tree.parentNode.insertBefore(toolbar,tree);tree.parentNode.insertBefore(viewport,tree);viewport.appendChild(content);content.appendChild(tree);viewport.after(note);
+ let scale=1,minScale=1,x=0,y=0,pointers=new Map(),start=null,pinch=null;
+ const apply=()=>{content.style.transform='translate('+x+'px,'+y+'px) scale('+scale+')';content.style.width=tree.scrollWidth+'px';viewport.style.height=Math.max(150,tree.scrollHeight*scale+20)+'px';};
+ const fit=()=>{content.style.transform='none';content.style.width='max-content';const available=Math.max(240,viewport.clientWidth-8),natural=Math.max(tree.scrollWidth,1);minScale=Math.min(1,available/natural);scale=minScale;x=4;y=8;apply()};
+ const zoomAt=(next,cx=viewport.clientWidth/2,cy=viewport.clientHeight/2)=>{const old=scale;next=Math.max(minScale,Math.min(3,next));const ratio=next/old;x=cx-(cx-x)*ratio;y=cy-(cy-y)*ratio;scale=next;apply()};
+ toolbar.querySelector('[data-ped-zoom="in"]').onclick=()=>zoomAt(scale*1.2);
+ toolbar.querySelector('[data-ped-zoom="out"]').onclick=()=>zoomAt(scale/1.2);
+ toolbar.querySelector('[data-ped-fit]').onclick=fit;
+ toolbar.querySelector('[data-ped-reset]').onclick=()=>{fit()};
+ viewport.addEventListener('pointerdown',e=>{viewport.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===1)start={x:e.clientX,y:e.clientY,ox:x,oy:y};if(pointers.size===2){const a=[...pointers.values()];pinch={distance:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),scale,cx:(a[0].x+a[1].x)/2,cy:(a[0].y+a[1].y)/2}}});
+ viewport.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===2&&pinch){const a=[...pointers.values()],dist=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),rect=viewport.getBoundingClientRect();zoomAt(pinch.scale*dist/Math.max(1,pinch.distance),(a[0].x+a[1].x)/2-rect.left,(a[0].y+a[1].y)/2-rect.top)}else if(start){x=start.ox+e.clientX-start.x;y=start.oy+e.clientY-start.y;apply();viewport.classList.add('is-dragging')}});
+ const end=e=>{pointers.delete(e.pointerId);if(pointers.size<2)pinch=null;if(!pointers.size){start=null;viewport.classList.remove('is-dragging')}};
+ viewport.addEventListener('pointerup',end);viewport.addEventListener('pointercancel',end);viewport.addEventListener('lostpointercapture',end);
+ let resizeTimer;const ro=window.ResizeObserver?new ResizeObserver(()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(fit,80)}):null;if(ro)ro.observe(viewport);
+ requestAnimationFrame(()=>requestAnimationFrame(fit));
+}
+
 async function openDogRecord(index){
  const d=state.dogs[index];if(!d)return;
  document.getElementById('pedigreeDetailPanel').hidden=false;
@@ -1260,6 +1309,7 @@ async function openDogRecord(index){
  }
  html+='</div><div id="extendedAncestorFields" style="margin-top:18px"><div class="eyebrow">ADDITIONAL ANCESTORS</div><p class="muted small">Expand a generation to enter the remaining ancestors in that branch. These fields follow the selected generation count.</p></div><div class="field" style="margin-top:14px"><label for="detailGeneration">GENERATIONS</label><select id="detailGeneration" onchange="buildExtendedAncestorSections('+index+')"><option value="3">3 generations</option><option value="4">4 generations</option><option value="5">5 generations</option><option value="6">6 generations</option><option value="7">7 generations</option><option value="8">8 generations</option><option value="9">9 generations</option><option value="10">10 generations</option></select></div><div class="row" style="justify-content:flex-start;margin-top:16px;flex-wrap:wrap"><button class="btn" type="button" onclick="saveDogDetail('+index+')">Save pedigree details</button></div></details><div class="row" style="justify-content:flex-start;margin-top:12px"><button class="btn secondary" type="button" onclick="closeDogRecord()">Back to library</button></div>';
  document.getElementById('detailDogContent').innerHTML=html;
+ setupPedigreeViewport();
  document.getElementById('detailGeneration').value=String([3,5,8,10].includes(depth)?depth:3);
  buildExtendedAncestorSections(index);
  const session=await ensureAuthSession(),cfg=getDbConfig();
