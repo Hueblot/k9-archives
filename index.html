@@ -1153,14 +1153,16 @@ function stopK9AudioCapture(capture){
   try{recorder.stop()}catch(e){finish()}
  });
 }
-async function k9SmartVoiceResult(fallbackText,fieldId,audioBlob){
- const fallback=normalizeSpokenSpelling(fallbackText);
- const auth=await ensureAuthSession(),cfg=getDbConfig();
- if(!auth?.access_token||!cfg?.url||!cfg?.key)return {text:fallback,smart:false};
+async function k9SmartVoiceResult(fallbackText,fieldId,audioBlob,publicRequest=false,context=''){
+ const fallback=normalizeSpokenSpelling(fallbackText),cfg=getDbConfig();let auth=null;
+ if(!publicRequest)auth=await ensureAuthSession();
+ if(!cfg?.url||!cfg?.key||(!publicRequest&&!auth?.access_token))return {text:fallback,smart:false};
  try{
   const body=new FormData();body.append('transcript',String(fallbackText||''));body.append('field',String(fieldId||'general').slice(0,80));
+  if(context)body.append('context',String(context).slice(0,24000));
   if(audioBlob&&audioBlob.size>500)body.append('audio',audioBlob,'k9-voice.webm');
-  const response=await fetch(cfg.url+'/functions/v1/k9-smart-voice',{method:'POST',headers:{apikey:cfg.key,Authorization:'Bearer '+auth.access_token},body});
+  const headers={apikey:cfg.key};if(auth?.access_token)headers.Authorization='Bearer '+auth.access_token;
+  const response=await fetch(cfg.url+'/functions/v1/k9-smart-voice',{method:'POST',headers,body});
   const data=await response.json().catch(()=>({error:'The voice service returned an unreadable response.'}));
   if(!response.ok)throw Error(data.error||('Smart voice failed (HTTP '+response.status+').'));
   return {text:String(data.text||fallback).trim(),smart:true,transcript:data.transcript||fallbackText};
@@ -1170,35 +1172,36 @@ function applyK9VoiceValue(target,value){
  if(!target)return;
  target.value=value;target.dispatchEvent(new Event('input',{bubbles:true}));target.dispatchEvent(new Event('change',{bubbles:true}));
 }
-function dictateCanineSearch(){
- const SR=voiceSupport(),target=document.getElementById('homeSearch'),status=document.getElementById('homeSearchVoiceStatus');
- if(!target||!status)return;
- if(!SR){status.hidden=false;status.textContent='Voice search is unavailable in this browser. Type the dog name and press Search Dogs.';return}
- if(k9Recognition){status.hidden=false;status.textContent='Voice input is already active. Let it finish before starting another field.';return}
- const session=++k9RecognitionSession;let rec;
- try{rec=new SR()}catch(e){status.hidden=false;status.textContent='Could not start voice search. Type the dog name and press Search Dogs.';return}
- k9Recognition=rec;k9RecognitionTargetId='homeSearch';rec.lang='en-US';rec.continuous=false;rec.interimResults=true;rec.maxAlternatives=3;
- status.hidden=false;status.textContent='Listening for a dog name, kennel or ID…';let spoken='';
- rec.onresult=e=>{if(session!==k9RecognitionSession||k9Recognition!==rec)return;let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const value=String(e.results[i][0]?.transcript||'').trim();if(e.results[i].isFinal)spoken=(spoken+' '+value).trim();else interim=(interim+' '+value).trim()}if(interim)status.textContent='Hearing: '+interim};
- rec.onerror=e=>{if(session!==k9RecognitionSession||k9Recognition!==rec)return;const messages={'not-allowed':'Microphone permission was denied. Allow microphone access or type your search.','service-not-allowed':'Voice search is unavailable. Type your search instead.','no-speech':'No search terms were heard. Tap the field to try again.','audio-capture':'No microphone was detected. Type your search instead.','network':'Voice recognition connection failed. Type your search instead.'};status.textContent=messages[e.error]||'Voice search stopped. Type your search or tap to try again.'};
- rec.onend=()=>{if(session!==k9RecognitionSession||k9Recognition!==rec)return;k9Recognition=null;k9RecognitionTargetId=null;if(spoken){const value=normalizeSpokenSpelling(spoken);target.value=value;target.dispatchEvent(new Event('input',{bubbles:true}));target.dispatchEvent(new Event('change',{bubbles:true}));status.textContent='Search ready: '+value+'. Press Search Dogs or Enter.'}else if(!/^(Microphone permission|Voice search is unavailable|No microphone|Voice recognition connection)/.test(status.textContent))status.textContent='No search terms were captured. Tap to try again or type your search.'};
- try{rec.start()}catch(e){k9Recognition=null;k9RecognitionTargetId=null;status.textContent='Could not start voice search. Type your search instead.'}
+async function finishPublicVoice(target,status,spoken,audioBlob,field){
+ const fallback=normalizeSpokenSpelling(spoken);
+ let context='';
+ if(field==='breedSearchInput')context='Allowed breed names. Match the closest exact canonical breed name from this list and return only that name: '+(breedNames||[]).join(' | ');
+ const result=await k9SmartVoiceResult(fallback,field,audioBlob,true,context);
+ const value=String(result.text||fallback).trim();if(!value)return;
+ if(field==='breedSearchInput'){
+  const key=value.toLocaleLowerCase().replace(/[^a-z0-9]/g,'');
+  const match=(breedNames||[]).find(name=>name.toLocaleLowerCase().replace(/[^a-z0-9]/g,'')===key);
+  target.value=match||value;const panel=document.getElementById('breedHomePanel');
+  if(match)panel.dataset.selectedBreed=match;else delete panel.dataset.selectedBreed;
+  target.dispatchEvent(new Event('input',{bubbles:true}));target.dispatchEvent(new Event('change',{bubbles:true}));renderBreedDirectory(target.value);
+  status.textContent=match?'Breed understood: '+match+'.':'Heard: '+value+'. Check the closest breed in the list or type to correct it.';
+ }else{target.value=value;target.dispatchEvent(new Event('input',{bubbles:true}));target.dispatchEvent(new Event('change',{bubbles:true}));status.textContent=(result.smart?'Understood: ':'Heard: ')+value+'. Press Search Dogs or Enter.'}
 }
-function dictateBreedSearch(){
- const SR=voiceSupport(),target=document.getElementById('breedSearchInput'),status=document.getElementById('breedVoiceStatus');
- if(!target||!status)return;
- openBreedRollodex();
- if(!SR){status.hidden=false;status.textContent='Voice search is unavailable in this browser. Choose from the breed list or type the breed.';return}
- if(k9Recognition){status.hidden=false;status.textContent='Voice input is already active. Let it finish before starting another field.';return}
- const session=++k9RecognitionSession;let rec;
- try{rec=new SR()}catch(e){status.hidden=false;status.textContent='Could not start voice search. Choose a breed from the list or type it.';return}
- k9Recognition=rec;k9RecognitionTargetId='breedSearchInput';rec.lang='en-US';rec.continuous=false;rec.interimResults=true;rec.maxAlternatives=3;
- status.hidden=false;status.textContent='Listening for a breed name…';let spoken='';
- rec.onresult=e=>{if(session!==k9RecognitionSession||k9Recognition!==rec)return;let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const value=String(e.results[i][0]?.transcript||'').trim();if(e.results[i].isFinal)spoken=(spoken+' '+value).trim();else interim=(interim+' '+value).trim()}if(interim)status.textContent='Hearing: '+interim};
- rec.onerror=e=>{if(session!==k9RecognitionSession||k9Recognition!==rec)return;const messages={'not-allowed':'Microphone permission was denied. Choose from the list or type a breed.','service-not-allowed':'Voice search is unavailable. Choose from the list or type a breed.','no-speech':'No breed name was heard. Tap the field to try again.','audio-capture':'No microphone was detected. Choose from the list or type a breed.'};status.textContent=messages[e.error]||'Voice search stopped. Choose from the list or type a breed.'};
- rec.onend=()=>{if(session!==k9RecognitionSession||k9Recognition!==rec)return;k9Recognition=null;k9RecognitionTargetId=null;if(spoken){const clean=spoken.replace(/[.,!?]+$/g,'').trim();const match=(breedNames||[]).find(name=>name.toLocaleLowerCase()===clean.toLocaleLowerCase());target.value=match||clean;if(match)document.getElementById('breedHomePanel').dataset.selectedBreed=match;else delete document.getElementById('breedHomePanel').dataset.selectedBreed;target.dispatchEvent(new Event('input',{bubbles:true}));target.dispatchEvent(new Event('change',{bubbles:true}));renderBreedDirectory(target.value);status.textContent=match?'Breed entered: '+match+'.':'Breed name entered. Choose a matching result or adjust the spelling.'}else if(!/^(Microphone permission|Voice search is unavailable|No microphone)/.test(status.textContent))status.textContent='No breed name was captured. Tap to try again or choose from the list.'};
- try{rec.start()}catch(e){k9Recognition=null;k9RecognitionTargetId=null;status.textContent='Could not start voice search. Choose a breed from the list or type a breed.'}
+function startPublicVoice(field){
+ const SR=voiceSupport(),target=document.getElementById(field),status=document.getElementById(field==='homeSearch'?'homeSearchVoiceStatus':'breedVoiceStatus');
+ if(!target||!status)return;if(field==='breedSearchInput')openBreedRollodex();
+ if(!SR){status.hidden=false;status.textContent='Voice recognition is unavailable in this browser. Type or choose from the breed list.';return}
+ if(k9Recognition){status.hidden=false;status.textContent='Voice input is already active. Let it finish first.';return}
+ const session=++k9RecognitionSession;let rec;try{rec=new SR()}catch(_){status.hidden=false;status.textContent='Could not start voice. Type or choose from the list.';return}
+ k9Recognition=rec;k9RecognitionTargetId=field;rec.lang='en-US';rec.continuous=false;rec.interimResults=true;rec.maxAlternatives=5;
+ status.hidden=false;status.textContent='Listening…';let spoken='',audioPromise=startK9AudioCapture();
+ rec.onresult=e=>{if(session!==k9RecognitionSession||k9Recognition!==rec)return;let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i],v=String(r[0]?.transcript||'').trim();if(r.isFinal)spoken=(spoken+' '+v).trim();else interim=(interim+' '+v).trim()}if(interim)status.textContent='Hearing: '+interim};
+ rec.onerror=e=>{if(session!==k9RecognitionSession||k9Recognition!==rec)return;const m={'not-allowed':'Microphone permission was denied. Type instead or choose from the breed list.','no-speech':'No speech was heard. Tap to retry or type instead.','audio-capture':'No microphone was detected. Type instead.','network':'Speech connection failed. Type instead or retry.'};status.textContent=m[e.error]||'Voice stopped. You can type instead.'};
+ rec.onend=async()=>{if(session!==k9RecognitionSession||k9Recognition!==rec)return;k9Recognition=null;k9RecognitionTargetId=null;let capture=null;try{capture=await audioPromise}catch(_){}const audio=capture?await stopK9AudioCapture(capture):null;if(spoken){status.textContent='Understanding your speech…';await finishPublicVoice(target,status,spoken,audio,field)}else if(!/permission|unavailable|No microphone|connection failed/i.test(status.textContent))status.textContent='No speech captured. Tap to retry or type instead.'};
+ try{rec.start()}catch(_){k9Recognition=null;k9RecognitionTargetId=null;status.textContent='Could not start voice. Type instead.'}
 }
+function dictateCanineSearch(){startPublicVoice('homeSearch')}
+function dictateBreedSearch(){startPublicVoice('breedSearchInput')}
 function dictateInto(id){
  const SR=voiceSupport(),target=document.getElementById(id),status=voiceStatusFor(target);
  if(!target||!status)return;
@@ -1847,7 +1850,7 @@ function advanceK9GuidedVoice(from){
 document.addEventListener('click',e=>{
  const field=e.target?.closest?.('input,textarea');if(!k9VoiceEligibleField(field))return;
  const inlineVoice=field.getAttribute('onclick')||'';
- if(/\b(?:dictateInto|maybeDictateField|dictateWhelpDate)\s*\(/.test(inlineVoice))return;
+ if(/\b(?:dictateInto|maybeDictateField|dictateWhelpDate|dictateBreedSearch|dictateCanineSearch)\s*\(/.test(inlineVoice))return;
  if(k9FieldTapTimer)clearTimeout(k9FieldTapTimer);
  k9FieldTapTimer=setTimeout(()=>{k9FieldTapTimer=null;if(!k9GuidedVoiceMode)dictateInto(field.id)},260);
 },true);
