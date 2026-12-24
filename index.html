@@ -1101,6 +1101,7 @@ function setPedigreeEntryMode(mode){
 }
 function maybeDictateField(id){if(pedigreeEntryMode==='voice')dictateInto(id)}
 function stopVoiceForManualTyping(){
+ if(k9ActiveAudioCapture){stopK9AudioCapture(k9ActiveAudioCapture);k9ActiveAudioCapture=null}
  if(!k9Recognition)return;
  const active=k9Recognition;++k9RecognitionSession;k9Recognition=null;k9RecognitionTargetId=null;
  active.onresult=null;active.onerror=null;active.onend=null;
@@ -1128,6 +1129,7 @@ function normalizeSpokenSpelling(transcript){
  }else if(tokens.length>=2&&/^[A-Z]{3,}$/.test(tokens[tokens.length-1])&&/^[A-Z]?[a-z][A-Za-z'’]*$/.test(tokens[tokens.length-2])&&!/[’']$/.test(tokens[tokens.length-2])){tokens.splice(tokens.length-2,2,tokens[tokens.length-1]);value=tokens.join(' ')}
  return value.trim();
 }
+let k9ActiveAudioCapture=null;
 async function startK9AudioCapture(){
  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return null;
  let stream=null;
@@ -1137,14 +1139,14 @@ async function startK9AudioCapture(){
   const recorder=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream);
   const chunks=[];recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
   recorder.start(250);
-  return {recorder,stream,chunks};
+  const capture={recorder,stream,chunks};k9ActiveAudioCapture=capture;return capture;
  }catch(e){if(stream)stream.getTracks().forEach(t=>t.stop());return null}
 }
 function stopK9AudioCapture(capture){
  if(!capture)return Promise.resolve(null);
  const {recorder,stream,chunks}=capture;
  return new Promise(resolve=>{
-  const finish=()=>{stream.getTracks().forEach(t=>t.stop());const type=recorder.mimeType||'audio/webm';resolve(chunks.length?new Blob(chunks,{type}):null)};
+  const finish=()=>{stream.getTracks().forEach(t=>t.stop());if(k9ActiveAudioCapture===capture)k9ActiveAudioCapture=null;const type=recorder.mimeType||'audio/webm';resolve(chunks.length?new Blob(chunks,{type}):null)};
   if(recorder.state==='inactive'){finish();return}
   recorder.addEventListener('stop',finish,{once:true});
   try{recorder.stop()}catch(e){finish()}
@@ -1195,7 +1197,7 @@ function dictateInto(id){
    if(session!==k9RecognitionSession||k9Recognition!==rec)return;
    const audio=await stopK9AudioCapture(capture);
    if(session!==k9RecognitionSession||k9Recognition!==rec)return;
-   if(finalText.trim()){
+   if(finalText.trim()||(audio&&audio.size>500)){
     status.textContent='Interpreting your words and checking names…';
     const result=await k9SmartVoiceResult(finalText,id,audio);
     if(session!==k9RecognitionSession||k9Recognition!==rec)return;
@@ -1680,7 +1682,7 @@ function startWorldwideVoiceSearch(){
    const audio=await stopK9AudioCapture(capture);
    if(session!==k9RecognitionSession||k9Recognition!==rec)return;
    k9Recognition=null;k9RecognitionTargetId=null;button.removeAttribute('aria-pressed');button.innerHTML='<span aria-hidden="true">🎙</span> Speak';
-   if(finalText.trim()){
+   if(finalText.trim()||(audio&&audio.size>500)){
     status.textContent='Checking the dog name and spoken spelling…';
     const result=await k9SmartVoiceResult(finalText,'worldwide-search',audio);
     if(session!==k9RecognitionSession)return;
@@ -1760,7 +1762,7 @@ function dictateWhelpDate(){
    const audio=await stopK9AudioCapture(capture);
    if(session!==k9RecognitionSession||k9Recognition!==rec)return;
    k9Recognition=null;k9RecognitionTargetId=null;
-   if(finalText.trim()){
+   if(finalText.trim()||(audio&&audio.size>500)){
     status.textContent='Interpreting the spoken date…';
     const result=await k9SmartVoiceResult(finalText,'dogDob',audio);
     if(session!==k9RecognitionSession)return;
