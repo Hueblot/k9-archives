@@ -6,9 +6,11 @@ The following source folders mirror the active functions deployed to project `fb
 
 - `functions/k9-worldwide-search/index.ts` — deployed version 5
 - `functions/k9-pedigree-reader/index.ts` — deployed version 7
-- `functions/k9-smart-voice/index.ts` — deployed version 3
+- `functions/k9-smart-voice/index.ts` — deployed version 4
 
 The Supabase platform supplies `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` to Edge Functions. External secrets used by the deployed code include `BRAVE_SEARCH_API_KEY` and `OPENAI_API_KEY`. Configure secrets in Supabase; never commit secret values.
+
+The pedigree reader validates public hostnames and redirects against private/local DNS answers before fetching. DNS rebinding between validation and connection remains a residual SSRF risk; do not describe the reader as fully SSRF-proof until fetches are pinned to the validated address or egress controls are added.
 
 ## Migration history warning
 
