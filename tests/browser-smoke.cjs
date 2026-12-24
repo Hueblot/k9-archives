@@ -113,6 +113,19 @@ const assert = require('node:assert/strict');
     await page.locator('#homeSearch').dblclick();
     await page.waitForTimeout(30);
     assert.equal(await page.evaluate(() => k9GuidedVoiceMode), false, 'Public search fields must not enter authenticated guided mode.');
+    // Restore the transcript-producing recognizer for the Add a Dog voice workflow.
+    await page.evaluate(() => {
+      window.SpeechRecognition = class {
+        start() {
+          const transcript = window.__speechTranscript;
+          setTimeout(() => {
+            if (this.onresult) this.onresult({ resultIndex: 0, results: [{ isFinal: true, 0: { transcript, confidence: 0.99 } }] });
+            if (this.onend) this.onend();
+          }, 0);
+        }
+        stop() { if (this.onend) this.onend(); }
+      };
+    });
 
     // Add a Dog defaults to voice; corrections never require switching to manual.
     await page.locator('nav [data-view="add"]').click();
