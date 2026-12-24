@@ -360,6 +360,275 @@ input:focus,select:focus,textarea:focus{border-color:rgba(183,243,74,.62);box-sh
 @media(max-width:680px){.k9-tree-column{width:158px!important;min-width:158px!important}.k9-tree-square{min-height:74px!important}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+/* Pedigree builder — brighter, polished steel presentation */
+.k9-entry-tree{
+ background:
+  radial-gradient(ellipse at 12% 0%,rgba(211,224,236,.22),transparent 42%),
+  radial-gradient(ellipse at 92% 100%,rgba(183,243,74,.075),transparent 38%),
+  linear-gradient(135deg,#596a79 0%,#465766 52%,#394957 100%);
+ border:1px solid #8b9baa;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(10,18,25,.18),0 16px 34px rgba(0,0,0,.24);
+}
+.k9-entry-tree-head strong{color:#f4f7fa;text-shadow:0 1px 2px rgba(0,0,0,.18)}
+.k9-entry-tree-head small{color:#e0e7ed}
+.k9-entry-tree .record-tag{background:rgba(18,27,34,.38);border:1px solid rgba(226,235,242,.28);color:#f1f5f8}
+.k9-tree-columns{padding:8px 5px 13px}
+.k9-tree-column{background:rgba(230,238,244,.075);border:1px solid rgba(230,238,244,.16);border-radius:11px;padding:9px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.k9-tree-generation{color:#e5edf3;font-size:10px;text-shadow:0 1px 2px rgba(0,0,0,.2)}
+.k9-tree-square{border:1px solid #a0b0bd;background:linear-gradient(145deg,#718392,#5c6e7d);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 3px 9px rgba(8,15,22,.18)}
+.k9-tree-square label{color:#f0f4f7}
+.k9-tree-square input{background:#26333e;border:1px solid #8193a1;color:#fff}
+.k9-tree-square input::placeholder{color:#b2bec8}
+.k9-tree-square input:focus{outline:none;border-color:#c8f27d;box-shadow:0 0 0 2px rgba(183,243,74,.16)}
+.k9-tree-square.root{border:1px solid #c7ef83;background:linear-gradient(145deg,#596e49,#3b4b35);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 5px 15px rgba(8,15,22,.22)}
+.k9-tree-square.root label{color:#e5f7c8}
+.k9-tree-link{color:#e4edf3;text-shadow:0 1px 4px rgba(0,0,0,.25);font-size:22px}
+.k9-tree-note{color:#e2eaf0}
+@media(max-width:680px){.k9-entry-tree{padding:13px}.k9-tree-column{padding:7px}}
+
+</style>
+
+<style>
+.k9-entry-photo-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:2px}
+.k9-entry-photo-button{display:inline-flex;align-items:center;justify-content:center;padding:5px 8px;border:1px solid rgba(229,239,247,.38);border-radius:5px;background:rgba(20,30,39,.36);color:#f1f5f8!important;font-size:10px!important;letter-spacing:.02em!important;text-transform:none!important;cursor:pointer}
+.k9-entry-photo-button:hover{border-color:#c7ef83;background:rgba(183,243,74,.12)}
+.k9-entry-photo-name{font-size:10px;color:#e1e9ef}
+.k9-entry-photo-preview{width:100%;max-height:105px;object-fit:cover;border-radius:6px;border:1px solid rgba(235,242,247,.35);margin-top:4px}
+</style>
+
+<style>
+/* Two-tone pedigree studio: a bright steel canvas with raised, generation-coded dog cards */
+.k9-entry-tree{
+ background:
+  radial-gradient(ellipse at 12% 0%,rgba(255,255,255,.88),transparent 46%),
+  radial-gradient(ellipse at 92% 100%,rgba(187,204,218,.55),transparent 42%),
+  linear-gradient(135deg,#dce5eb 0%,#c5d2dc 52%,#b5c4d0 100%) !important;
+ border:1px solid #9aabb8 !important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 16px 34px rgba(0,0,0,.25) !important;
+ color:#24313b;
+}
+.k9-entry-tree-head strong{color:#243542!important;text-shadow:none!important}
+.k9-entry-tree-head small{color:#425665!important}
+.k9-entry-tree .record-tag{background:#344958!important;border:1px solid #718696!important;color:#f5f8fa!important}
+.k9-tree-columns{align-items:stretch;gap:12px!important;padding:14px 5px 16px!important;scroll-snap-type:x proximity;scroll-padding-inline:8px;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.k9-tree-column{scroll-snap-align:start;scroll-snap-stop:normal}
+.k9-entry-tree-head{position:relative}
+.k9-entry-tree-head:after{content:"SWIPE TO VIEW EACH GENERATION  →";display:block;flex:0 0 100%;padding:8px 10px;border:1px solid rgba(65,86,101,.24);border-radius:7px;background:rgba(255,255,255,.32);color:#425665;font-size:9px;font-weight:800;letter-spacing:.13em}
+.k9-entry-tree:after{content:"";display:block;position:sticky;right:0;bottom:0;width:18px;height:1px;margin-left:auto;background:transparent}
+.k9-tree-column{
+ background:linear-gradient(180deg,rgba(255,255,255,.43),rgba(235,242,247,.24))!important;
+ border:1px solid rgba(93,116,133,.35)!important;border-radius:13px!important;
+ padding:10px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 5px 14px rgba(49,68,82,.10)!important
+}
+.k9-tree-generation{
+ color:#334d5f!important;font-size:10px!important;font-weight:850!important;
+ letter-spacing:.16em!important;padding:4px 2px 7px;border-bottom:1px solid rgba(67,91,108,.22);margin-bottom:5px!important
+}
+.k9-tree-square{
+ background:linear-gradient(150deg,#f8fbfd 0%,#dce6ed 100%)!important;
+ border:1px solid #8fa4b3!important;border-radius:10px!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 5px 11px rgba(35,53,67,.22)!important;
+ padding:10px!important;gap:7px!important;min-height:78px!important
+}
+.k9-tree-square label{color:#3d5668!important;font-size:9px!important;font-weight:800!important;letter-spacing:.09em!important}
+.k9-tree-square input{
+ background:#fff!important;border:1px solid #a6b7c3!important;color:#172b39!important;
+ font-size:13px!important;font-weight:700!important;box-shadow:inset 0 1px 3px rgba(22,40,54,.08)
+}
+.k9-tree-square input::placeholder{color:#718491!important;font-weight:450!important}
+.k9-tree-square input:focus{border-color:#6d9138!important;box-shadow:0 0 0 3px rgba(143,184,73,.22)!important}
+.k9-tree-square.root{
+ background:linear-gradient(145deg,#526b50 0%,#304735 100%)!important;
+ border:1px solid #b7d78a!important;min-height:112px!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 9px 20px rgba(32,56,38,.3)!important
+}
+.k9-tree-square.root label{color:#e8f4d8!important}
+.k9-tree-square.root input{background:#f7fbf1!important;border-color:#b5c99e!important;color:#1d3325!important}
+.k9-tree-square.gen-card-2:not(.root){background:linear-gradient(145deg,#e8f1f6,#c7d9e5)!important;border-color:#7897ab!important}
+.k9-tree-square.gen-card-3:not(.root){background:linear-gradient(145deg,#f4eee2,#e3d6bf)!important;border-color:#b29b76!important}
+.k9-tree-square.gen-card-2 label{color:#36566c!important}
+.k9-tree-square.gen-card-3 label{color:#68563b!important}
+.k9-tree-square.gen-card-2 input,.k9-tree-square.gen-card-3 input{background:rgba(255,255,255,.94)!important}
+.k9-tree-link{color:#425d70!important;text-shadow:0 1px 0 rgba(255,255,255,.8)!important;font-size:28px!important;font-weight:700}
+.k9-tree-note{color:#344d5d!important;font-weight:550}
+.k9-entry-photo-button{background:#344958!important;border-color:#718b9c!important;color:#fff!important}
+.k9-entry-photo-name{color:#42596a!important}
+.k9-entry-photo-preview{border-color:#8298a7!important;box-shadow:0 4px 10px rgba(35,53,67,.18)}
+@media(max-width:680px){
+ .k9-entry-tree{padding:12px!important}
+ .k9-entry-tree-head{gap:8px!important;margin-bottom:10px!important}
+ .k9-entry-tree-head:after{font-size:8px;padding:9px 10px}
+ .k9-tree-columns{gap:9px!important;padding:10px 3px 14px!important;scrollbar-width:thin;scrollbar-color:#718797 rgba(52,73,88,.14)}
+ .k9-tree-column{width:148px!important;min-width:148px!important;padding:8px!important;min-height:0!important;gap:8px!important}
+ .k9-tree-column:first-child{justify-content:center!important}
+ .k9-tree-square{min-height:72px!important;padding:8px!important}
+ .k9-tree-square.root{min-height:104px!important}
+ .k9-tree-square input{font-size:12px!important;padding:8px 7px!important}
+ .k9-tree-generation{font-size:9px!important;letter-spacing:.11em!important}
+ .k9-tree-link{flex-basis:10px!important;font-size:22px!important}
+}
+/* K9 Pedigree Intelligence — premium analysis workspace */
+.analysis-topline{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:24px}
+.analysis-kicker,.analysis-label{font-size:10px;letter-spacing:.19em;font-weight:800;color:#aebbc6}
+.analysis-hero{position:relative;overflow:hidden;padding:30px;border:1px solid #56616c;border-radius:18px;background:radial-gradient(ellipse at 90% 0%,rgba(172,210,116,.13),transparent 38%),linear-gradient(135deg,#20262c,#101418 68%,#171d20);box-shadow:inset 0 1px rgba(255,255,255,.08),0 18px 45px rgba(0,0,0,.28)}
+.analysis-hero:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 45%,rgba(255,255,255,.035) 50%,transparent 56%)}
+.analysis-hero h1{font-size:clamp(28px,5vw,42px);letter-spacing:-.045em;margin:10px 0 8px;color:#f1f4f6}
+.analysis-hero p{max-width:760px;color:#b5bec6;margin:0;line-height:1.65}
+.analysis-hero-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.analysis-chip{border:1px solid #4a555e;background:rgba(7,11,14,.38);border-radius:30px;padding:7px 11px;color:#d4dce2;font-size:11px}
+.analysis-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.analysis-stat{padding:18px;border:1px solid #3b454d;border-radius:13px;background:linear-gradient(145deg,#1d2329,#111519);box-shadow:inset 0 1px rgba(255,255,255,.035)}
+.analysis-stat span{display:block;font-size:9px;letter-spacing:.14em;color:#9eabb5;font-weight:800}
+.analysis-stat strong{display:block;font-size:29px;letter-spacing:-.04em;color:#eff3f5;margin:8px 0 3px}
+.analysis-stat small{font-size:11px;color:#a6b0b8}
+.analysis-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;margin-top:14px}
+.analysis-panel{border:1px solid #3c464e;border-radius:14px;background:linear-gradient(145deg,#1a2025,#101418);padding:20px;box-shadow:inset 0 1px rgba(255,255,255,.035),0 12px 30px rgba(0,0,0,.14)}
+.analysis-panel h2{font-size:16px;letter-spacing:.01em;margin:0 0 5px;color:#e9eef1}
+.analysis-panel>p{font-size:12px;color:#aab4bc;line-height:1.6;margin:0 0 14px}
+.analysis-list{display:grid;gap:8px}
+.analysis-row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:11px 12px;border:1px solid #303a42;border-radius:9px;background:rgba(255,255,255,.025)}
+.analysis-row strong{font-size:12px;color:#e4e9ec;overflow-wrap:anywhere}
+.analysis-row small{font-size:10px;color:#aab5bd;text-align:right}
+.analysis-empty{padding:16px;border:1px dashed #48545d;border-radius:10px;color:#aeb8c0;font-size:12px;line-height:1.6}
+.analysis-branchbar{display:flex;height:10px;overflow:hidden;border-radius:20px;background:#293139;margin:12px 0 8px}
+.analysis-branchbar span{display:block;background:linear-gradient(90deg,#9fc76b,#d4e7a7)}
+.analysis-branchbar span+span{background:linear-gradient(90deg,#8b9eac,#c0ccd4)}
+.analysis-legend{display:flex;justify-content:space-between;gap:12px;color:#aab4bc;font-size:10px}
+.analysis-caveat{border-left:3px solid #a8c77b;padding:12px 14px;background:rgba(150,190,99,.07);color:#c4cdd2;font-size:11px;line-height:1.65;border-radius:0 8px 8px 0;margin-top:14px}
+.analysis-footer{color:#83909a;font-size:10px;letter-spacing:.08em;margin:18px 2px}
+@media(max-width:760px){.analysis-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.analysis-grid{grid-template-columns:1fr}.analysis-hero{padding:22px 18px}.analysis-stat{padding:14px}.analysis-stat strong{font-size:25px}}
+</style>
+
+
+<style>
+/* K9 ARCHIVES — PEARL MARBLE / BLACK CHROME PEDIGREE STUDIO
+   Visual skin only: preserve the existing left-to-right pedigree structure and data flow. */
+:root{
+ --k9-pearl-ink:#20262c;
+ --k9-pearl-line:#4c555e;
+ --k9-pearl-silver:#89949e;
+ --k9-pearl-muted:#59636d;
+}
+.k9-entry-tree,
+.pedigree-heritage{
+ color:var(--k9-pearl-ink)!important;
+ background-color:#f2f3f3!important;
+ background-image:
+  radial-gradient(ellipse at 16% 8%,rgba(255,255,255,.98) 0%,rgba(255,255,255,.72) 24%,transparent 55%),
+  radial-gradient(ellipse at 88% 92%,rgba(196,203,210,.30),transparent 42%),
+  linear-gradient(128deg,rgba(250,251,251,.97),rgba(232,235,237,.94) 48%,rgba(247,248,248,.98)),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 800'%3E%3Cg fill='none' stroke='%237b858e' stroke-width='2' opacity='.22'%3E%3Cpath d='M-80 120 C100 70 160 210 310 145 S520 15 700 105 970 205 1280 65'/%3E%3Cpath d='M-80 132 C100 82 160 222 310 157 S520 27 700 117 970 217 1280 77' stroke-width='5' opacity='.42'/%3E%3Cpath d='M-100 555 C110 430 230 650 420 525 S650 365 830 470 1080 610 1300 430'/%3E%3Cpath d='M-100 568 C110 443 230 663 420 538 S650 378 830 483 1080 623 1300 443' stroke-width='5' opacity='.35'/%3E%3Cpath d='M260 -60 C320 100 180 190 290 350 S430 580 350 860' opacity='.5'/%3E%3Cpath d='M900 -60 C820 110 1010 190 900 370 S850 610 1010 860' opacity='.38'/%3E%3C/g%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='1' opacity='.72'%3E%3Cpath d='M-80 116 C100 66 160 206 310 141 S520 11 700 101 970 201 1280 61'/%3E%3Cpath d='M-100 551 C110 426 230 646 420 521 S650 361 830 466 1080 606 1300 426'/%3E%3C/g%3E%3C/svg%3E")!important;
+ background-size:cover,cover,cover,cover!important;
+ background-position:center!important;
+ border:1px solid #68737d!important;
+ border-radius:13px!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 4px rgba(255,255,255,.22),0 14px 32px rgba(24,32,40,.18)!important;
+}
+.k9-entry-tree-head strong{color:#202830!important;text-shadow:none!important;letter-spacing:.15em}
+.k9-entry-tree-head small,.k9-tree-note{color:#515e68!important}
+.k9-entry-tree .record-tag{
+ background:rgba(34,42,49,.92)!important;
+ color:#f4f6f7!important;
+ border:1px solid #64717c!important;
+}
+.k9-tree-columns{gap:11px!important}
+.k9-tree-column{
+ background:rgba(255,255,255,.13)!important;
+ border:1px solid rgba(73,84,94,.22)!important;
+ border-radius:9px!important;
+ box-shadow:inset 0 1px rgba(255,255,255,.68)!important;
+}
+.k9-tree-generation{
+ color:#34414b!important;
+ border-bottom:1px solid rgba(65,76,86,.25)!important;
+ text-shadow:none!important;
+}
+.k9-tree-square{
+ background:rgba(255,255,255,.12)!important;
+ border:1.6px solid #515d67!important;
+ border-radius:8px!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 2px 5px rgba(22,30,37,.10)!important;
+}
+.k9-tree-square label{color:#4a5660!important;font-weight:800!important}
+.k9-tree-square input{
+ background:rgba(255,255,255,.10)!important;
+ border:1px solid rgba(70,82,93,.34)!important;
+ color:#17212a!important;
+ text-align:center!important;
+ font-weight:750!important;
+}
+.k9-tree-square input::placeholder{color:#68737d!important}
+.k9-tree-square input:focus{
+ background:rgba(255,255,255,.72)!important;
+ border-color:#303b44!important;
+ box-shadow:0 0 0 2px rgba(54,66,77,.14)!important;
+}
+.k9-tree-square.root{
+ background:rgba(255,255,255,.20)!important;
+ border:2px solid #343e47!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.82),0 4px 10px rgba(22,30,37,.14)!important;
+}
+.k9-tree-square.root label{color:#27323b!important}
+.k9-tree-link{color:#3d4953!important;text-shadow:0 1px 0 rgba(255,255,255,.8)!important}
+.k9-ancestor-breed label{color:#505d67!important}
+.k9-ancestor-breed input{background:rgba(255,255,255,.42)!important;color:#202a33!important;border-color:#7b8791!important}
+.k9-entry-photo-button{background:#34414b!important;border-color:#56636e!important;color:#fff!important}
+.k9-entry-photo-name{color:#4b5862!important}
+
+/* Saved pedigree presentation: the same pearl stone and transparent, dark-edged cards. */
+.pedigree-heritage{
+ padding:clamp(14px,2.5vw,24px)!important;
+}
+.pedigree-heritage:before{display:none!important}
+.pedigree-heritage-head{
+ text-align:left!important;
+ border-bottom:1px solid rgba(62,73,83,.30)!important;
+}
+.pedigree-heritage-kicker{color:#4d5b66!important}
+.pedigree-heritage-head h2{color:#202a33!important}
+.pedigree-heritage-meta{color:#4e5b65!important}
+.pedigree-generation-label{color:#3d4a54!important}
+.pedigree-node{
+ background:rgba(255,255,255,.13)!important;
+ border:1.6px solid #505c66!important;
+ color:#1d2730!important;
+ border-radius:7px!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.58),0 2px 5px rgba(22,30,37,.08)!important;
+}
+.pedigree-node strong{color:#1d2730!important}
+.pedigree-node small{color:#4d5963!important}
+.pedigree-node.featured{
+ background:rgba(255,255,255,.25)!important;
+ color:#17212a!important;
+ border:2px solid #343f48!important;
+}
+.pedigree-node.featured small{color:#45515b!important}
+.pedigree-node.empty{
+ background:rgba(255,255,255,.08)!important;
+ border:1.5px dashed #66727c!important;
+ color:#606b75!important;
+}
+.pedigree-column-link{color:#3f4b55!important}
+.pedigree-heritage-foot{
+ color:#4c5963!important;
+ border-color:rgba(62,73,83,.30)!important;
+}
+@media(max-width:680px){
+ .k9-entry-tree,.pedigree-heritage{background-attachment:scroll!important}
+ .pedigree-generation.pedigree-column{flex-basis:154px;min-width:154px}
+}
+@media print{
+ .pedigree-heritage{
+  -webkit-print-color-adjust:exact;
+  print-color-adjust:exact;
+  box-shadow:none!important;
+  break-inside:avoid;
+ }
+}
+</style>
 </head>
 <body>
 <header><div class="shell top">
@@ -966,271 +1235,3 @@ load();
 const cfgOnStart=getDbConfig();if(cfgOnStart.url&&cfgOnStart.key)initAccount();else{const nav=document.getElementById('adminNav');if(nav)nav.hidden=true;}
 </script>
 </body></html>
-<style>
-
-/* Pedigree builder — brighter, polished steel presentation */
-.k9-entry-tree{
- background:
-  radial-gradient(ellipse at 12% 0%,rgba(211,224,236,.22),transparent 42%),
-  radial-gradient(ellipse at 92% 100%,rgba(183,243,74,.075),transparent 38%),
-  linear-gradient(135deg,#596a79 0%,#465766 52%,#394957 100%);
- border:1px solid #8b9baa;
- box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(10,18,25,.18),0 16px 34px rgba(0,0,0,.24);
-}
-.k9-entry-tree-head strong{color:#f4f7fa;text-shadow:0 1px 2px rgba(0,0,0,.18)}
-.k9-entry-tree-head small{color:#e0e7ed}
-.k9-entry-tree .record-tag{background:rgba(18,27,34,.38);border:1px solid rgba(226,235,242,.28);color:#f1f5f8}
-.k9-tree-columns{padding:8px 5px 13px}
-.k9-tree-column{background:rgba(230,238,244,.075);border:1px solid rgba(230,238,244,.16);border-radius:11px;padding:9px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
-.k9-tree-generation{color:#e5edf3;font-size:10px;text-shadow:0 1px 2px rgba(0,0,0,.2)}
-.k9-tree-square{border:1px solid #a0b0bd;background:linear-gradient(145deg,#718392,#5c6e7d);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 3px 9px rgba(8,15,22,.18)}
-.k9-tree-square label{color:#f0f4f7}
-.k9-tree-square input{background:#26333e;border:1px solid #8193a1;color:#fff}
-.k9-tree-square input::placeholder{color:#b2bec8}
-.k9-tree-square input:focus{outline:none;border-color:#c8f27d;box-shadow:0 0 0 2px rgba(183,243,74,.16)}
-.k9-tree-square.root{border:1px solid #c7ef83;background:linear-gradient(145deg,#596e49,#3b4b35);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 5px 15px rgba(8,15,22,.22)}
-.k9-tree-square.root label{color:#e5f7c8}
-.k9-tree-link{color:#e4edf3;text-shadow:0 1px 4px rgba(0,0,0,.25);font-size:22px}
-.k9-tree-note{color:#e2eaf0}
-@media(max-width:680px){.k9-entry-tree{padding:13px}.k9-tree-column{padding:7px}}
-
-</style>
-
-<style>
-.k9-entry-photo-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:2px}
-.k9-entry-photo-button{display:inline-flex;align-items:center;justify-content:center;padding:5px 8px;border:1px solid rgba(229,239,247,.38);border-radius:5px;background:rgba(20,30,39,.36);color:#f1f5f8!important;font-size:10px!important;letter-spacing:.02em!important;text-transform:none!important;cursor:pointer}
-.k9-entry-photo-button:hover{border-color:#c7ef83;background:rgba(183,243,74,.12)}
-.k9-entry-photo-name{font-size:10px;color:#e1e9ef}
-.k9-entry-photo-preview{width:100%;max-height:105px;object-fit:cover;border-radius:6px;border:1px solid rgba(235,242,247,.35);margin-top:4px}
-</style>
-
-<style>
-/* Two-tone pedigree studio: a bright steel canvas with raised, generation-coded dog cards */
-.k9-entry-tree{
- background:
-  radial-gradient(ellipse at 12% 0%,rgba(255,255,255,.88),transparent 46%),
-  radial-gradient(ellipse at 92% 100%,rgba(187,204,218,.55),transparent 42%),
-  linear-gradient(135deg,#dce5eb 0%,#c5d2dc 52%,#b5c4d0 100%) !important;
- border:1px solid #9aabb8 !important;
- box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 16px 34px rgba(0,0,0,.25) !important;
- color:#24313b;
-}
-.k9-entry-tree-head strong{color:#243542!important;text-shadow:none!important}
-.k9-entry-tree-head small{color:#425665!important}
-.k9-entry-tree .record-tag{background:#344958!important;border:1px solid #718696!important;color:#f5f8fa!important}
-.k9-tree-columns{align-items:stretch;gap:12px!important;padding:14px 5px 16px!important;scroll-snap-type:x proximity;scroll-padding-inline:8px;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
-.k9-tree-column{scroll-snap-align:start;scroll-snap-stop:normal}
-.k9-entry-tree-head{position:relative}
-.k9-entry-tree-head:after{content:"SWIPE TO VIEW EACH GENERATION  →";display:block;flex:0 0 100%;padding:8px 10px;border:1px solid rgba(65,86,101,.24);border-radius:7px;background:rgba(255,255,255,.32);color:#425665;font-size:9px;font-weight:800;letter-spacing:.13em}
-.k9-entry-tree:after{content:"";display:block;position:sticky;right:0;bottom:0;width:18px;height:1px;margin-left:auto;background:transparent}
-.k9-tree-column{
- background:linear-gradient(180deg,rgba(255,255,255,.43),rgba(235,242,247,.24))!important;
- border:1px solid rgba(93,116,133,.35)!important;border-radius:13px!important;
- padding:10px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 5px 14px rgba(49,68,82,.10)!important
-}
-.k9-tree-generation{
- color:#334d5f!important;font-size:10px!important;font-weight:850!important;
- letter-spacing:.16em!important;padding:4px 2px 7px;border-bottom:1px solid rgba(67,91,108,.22);margin-bottom:5px!important
-}
-.k9-tree-square{
- background:linear-gradient(150deg,#f8fbfd 0%,#dce6ed 100%)!important;
- border:1px solid #8fa4b3!important;border-radius:10px!important;
- box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 5px 11px rgba(35,53,67,.22)!important;
- padding:10px!important;gap:7px!important;min-height:78px!important
-}
-.k9-tree-square label{color:#3d5668!important;font-size:9px!important;font-weight:800!important;letter-spacing:.09em!important}
-.k9-tree-square input{
- background:#fff!important;border:1px solid #a6b7c3!important;color:#172b39!important;
- font-size:13px!important;font-weight:700!important;box-shadow:inset 0 1px 3px rgba(22,40,54,.08)
-}
-.k9-tree-square input::placeholder{color:#718491!important;font-weight:450!important}
-.k9-tree-square input:focus{border-color:#6d9138!important;box-shadow:0 0 0 3px rgba(143,184,73,.22)!important}
-.k9-tree-square.root{
- background:linear-gradient(145deg,#526b50 0%,#304735 100%)!important;
- border:1px solid #b7d78a!important;min-height:112px!important;
- box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 9px 20px rgba(32,56,38,.3)!important
-}
-.k9-tree-square.root label{color:#e8f4d8!important}
-.k9-tree-square.root input{background:#f7fbf1!important;border-color:#b5c99e!important;color:#1d3325!important}
-.k9-tree-square.gen-card-2:not(.root){background:linear-gradient(145deg,#e8f1f6,#c7d9e5)!important;border-color:#7897ab!important}
-.k9-tree-square.gen-card-3:not(.root){background:linear-gradient(145deg,#f4eee2,#e3d6bf)!important;border-color:#b29b76!important}
-.k9-tree-square.gen-card-2 label{color:#36566c!important}
-.k9-tree-square.gen-card-3 label{color:#68563b!important}
-.k9-tree-square.gen-card-2 input,.k9-tree-square.gen-card-3 input{background:rgba(255,255,255,.94)!important}
-.k9-tree-link{color:#425d70!important;text-shadow:0 1px 0 rgba(255,255,255,.8)!important;font-size:28px!important;font-weight:700}
-.k9-tree-note{color:#344d5d!important;font-weight:550}
-.k9-entry-photo-button{background:#344958!important;border-color:#718b9c!important;color:#fff!important}
-.k9-entry-photo-name{color:#42596a!important}
-.k9-entry-photo-preview{border-color:#8298a7!important;box-shadow:0 4px 10px rgba(35,53,67,.18)}
-@media(max-width:680px){
- .k9-entry-tree{padding:12px!important}
- .k9-entry-tree-head{gap:8px!important;margin-bottom:10px!important}
- .k9-entry-tree-head:after{font-size:8px;padding:9px 10px}
- .k9-tree-columns{gap:9px!important;padding:10px 3px 14px!important;scrollbar-width:thin;scrollbar-color:#718797 rgba(52,73,88,.14)}
- .k9-tree-column{width:148px!important;min-width:148px!important;padding:8px!important;min-height:0!important;gap:8px!important}
- .k9-tree-column:first-child{justify-content:center!important}
- .k9-tree-square{min-height:72px!important;padding:8px!important}
- .k9-tree-square.root{min-height:104px!important}
- .k9-tree-square input{font-size:12px!important;padding:8px 7px!important}
- .k9-tree-generation{font-size:9px!important;letter-spacing:.11em!important}
- .k9-tree-link{flex-basis:10px!important;font-size:22px!important}
-}
-/* K9 Pedigree Intelligence — premium analysis workspace */
-.analysis-topline{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:24px}
-.analysis-kicker,.analysis-label{font-size:10px;letter-spacing:.19em;font-weight:800;color:#aebbc6}
-.analysis-hero{position:relative;overflow:hidden;padding:30px;border:1px solid #56616c;border-radius:18px;background:radial-gradient(ellipse at 90% 0%,rgba(172,210,116,.13),transparent 38%),linear-gradient(135deg,#20262c,#101418 68%,#171d20);box-shadow:inset 0 1px rgba(255,255,255,.08),0 18px 45px rgba(0,0,0,.28)}
-.analysis-hero:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 45%,rgba(255,255,255,.035) 50%,transparent 56%)}
-.analysis-hero h1{font-size:clamp(28px,5vw,42px);letter-spacing:-.045em;margin:10px 0 8px;color:#f1f4f6}
-.analysis-hero p{max-width:760px;color:#b5bec6;margin:0;line-height:1.65}
-.analysis-hero-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
-.analysis-chip{border:1px solid #4a555e;background:rgba(7,11,14,.38);border-radius:30px;padding:7px 11px;color:#d4dce2;font-size:11px}
-.analysis-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
-.analysis-stat{padding:18px;border:1px solid #3b454d;border-radius:13px;background:linear-gradient(145deg,#1d2329,#111519);box-shadow:inset 0 1px rgba(255,255,255,.035)}
-.analysis-stat span{display:block;font-size:9px;letter-spacing:.14em;color:#9eabb5;font-weight:800}
-.analysis-stat strong{display:block;font-size:29px;letter-spacing:-.04em;color:#eff3f5;margin:8px 0 3px}
-.analysis-stat small{font-size:11px;color:#a6b0b8}
-.analysis-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;margin-top:14px}
-.analysis-panel{border:1px solid #3c464e;border-radius:14px;background:linear-gradient(145deg,#1a2025,#101418);padding:20px;box-shadow:inset 0 1px rgba(255,255,255,.035),0 12px 30px rgba(0,0,0,.14)}
-.analysis-panel h2{font-size:16px;letter-spacing:.01em;margin:0 0 5px;color:#e9eef1}
-.analysis-panel>p{font-size:12px;color:#aab4bc;line-height:1.6;margin:0 0 14px}
-.analysis-list{display:grid;gap:8px}
-.analysis-row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:11px 12px;border:1px solid #303a42;border-radius:9px;background:rgba(255,255,255,.025)}
-.analysis-row strong{font-size:12px;color:#e4e9ec;overflow-wrap:anywhere}
-.analysis-row small{font-size:10px;color:#aab5bd;text-align:right}
-.analysis-empty{padding:16px;border:1px dashed #48545d;border-radius:10px;color:#aeb8c0;font-size:12px;line-height:1.6}
-.analysis-branchbar{display:flex;height:10px;overflow:hidden;border-radius:20px;background:#293139;margin:12px 0 8px}
-.analysis-branchbar span{display:block;background:linear-gradient(90deg,#9fc76b,#d4e7a7)}
-.analysis-branchbar span+span{background:linear-gradient(90deg,#8b9eac,#c0ccd4)}
-.analysis-legend{display:flex;justify-content:space-between;gap:12px;color:#aab4bc;font-size:10px}
-.analysis-caveat{border-left:3px solid #a8c77b;padding:12px 14px;background:rgba(150,190,99,.07);color:#c4cdd2;font-size:11px;line-height:1.65;border-radius:0 8px 8px 0;margin-top:14px}
-.analysis-footer{color:#83909a;font-size:10px;letter-spacing:.08em;margin:18px 2px}
-@media(max-width:760px){.analysis-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.analysis-grid{grid-template-columns:1fr}.analysis-hero{padding:22px 18px}.analysis-stat{padding:14px}.analysis-stat strong{font-size:25px}}
-</style>
-
-
-<style>
-/* K9 ARCHIVES — PEARL MARBLE / BLACK CHROME PEDIGREE STUDIO
-   Visual skin only: preserve the existing left-to-right pedigree structure and data flow. */
-:root{
- --k9-pearl-ink:#20262c;
- --k9-pearl-line:#4c555e;
- --k9-pearl-silver:#89949e;
- --k9-pearl-muted:#59636d;
-}
-.k9-entry-tree,
-.pedigree-heritage{
- color:var(--k9-pearl-ink)!important;
- background-color:#f2f3f3!important;
- background-image:
-  radial-gradient(ellipse at 16% 8%,rgba(255,255,255,.98) 0%,rgba(255,255,255,.72) 24%,transparent 55%),
-  radial-gradient(ellipse at 88% 92%,rgba(196,203,210,.30),transparent 42%),
-  linear-gradient(128deg,rgba(250,251,251,.97),rgba(232,235,237,.94) 48%,rgba(247,248,248,.98)),
-  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 800'%3E%3Cg fill='none' stroke='%237b858e' stroke-width='2' opacity='.22'%3E%3Cpath d='M-80 120 C100 70 160 210 310 145 S520 15 700 105 970 205 1280 65'/%3E%3Cpath d='M-80 132 C100 82 160 222 310 157 S520 27 700 117 970 217 1280 77' stroke-width='5' opacity='.42'/%3E%3Cpath d='M-100 555 C110 430 230 650 420 525 S650 365 830 470 1080 610 1300 430'/%3E%3Cpath d='M-100 568 C110 443 230 663 420 538 S650 378 830 483 1080 623 1300 443' stroke-width='5' opacity='.35'/%3E%3Cpath d='M260 -60 C320 100 180 190 290 350 S430 580 350 860' opacity='.5'/%3E%3Cpath d='M900 -60 C820 110 1010 190 900 370 S850 610 1010 860' opacity='.38'/%3E%3C/g%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='1' opacity='.72'%3E%3Cpath d='M-80 116 C100 66 160 206 310 141 S520 11 700 101 970 201 1280 61'/%3E%3Cpath d='M-100 551 C110 426 230 646 420 521 S650 361 830 466 1080 606 1300 426'/%3E%3C/g%3E%3C/svg%3E")!important;
- background-size:cover,cover,cover,cover!important;
- background-position:center!important;
- border:1px solid #68737d!important;
- border-radius:13px!important;
- box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 4px rgba(255,255,255,.22),0 14px 32px rgba(24,32,40,.18)!important;
-}
-.k9-entry-tree-head strong{color:#202830!important;text-shadow:none!important;letter-spacing:.15em}
-.k9-entry-tree-head small,.k9-tree-note{color:#515e68!important}
-.k9-entry-tree .record-tag{
- background:rgba(34,42,49,.92)!important;
- color:#f4f6f7!important;
- border:1px solid #64717c!important;
-}
-.k9-tree-columns{gap:11px!important}
-.k9-tree-column{
- background:rgba(255,255,255,.13)!important;
- border:1px solid rgba(73,84,94,.22)!important;
- border-radius:9px!important;
- box-shadow:inset 0 1px rgba(255,255,255,.68)!important;
-}
-.k9-tree-generation{
- color:#34414b!important;
- border-bottom:1px solid rgba(65,76,86,.25)!important;
- text-shadow:none!important;
-}
-.k9-tree-square{
- background:rgba(255,255,255,.12)!important;
- border:1.6px solid #515d67!important;
- border-radius:8px!important;
- box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 2px 5px rgba(22,30,37,.10)!important;
-}
-.k9-tree-square label{color:#4a5660!important;font-weight:800!important}
-.k9-tree-square input{
- background:rgba(255,255,255,.10)!important;
- border:1px solid rgba(70,82,93,.34)!important;
- color:#17212a!important;
- text-align:center!important;
- font-weight:750!important;
-}
-.k9-tree-square input::placeholder{color:#68737d!important}
-.k9-tree-square input:focus{
- background:rgba(255,255,255,.72)!important;
- border-color:#303b44!important;
- box-shadow:0 0 0 2px rgba(54,66,77,.14)!important;
-}
-.k9-tree-square.root{
- background:rgba(255,255,255,.20)!important;
- border:2px solid #343e47!important;
- box-shadow:inset 0 1px 0 rgba(255,255,255,.82),0 4px 10px rgba(22,30,37,.14)!important;
-}
-.k9-tree-square.root label{color:#27323b!important}
-.k9-tree-link{color:#3d4953!important;text-shadow:0 1px 0 rgba(255,255,255,.8)!important}
-.k9-ancestor-breed label{color:#505d67!important}
-.k9-ancestor-breed input{background:rgba(255,255,255,.42)!important;color:#202a33!important;border-color:#7b8791!important}
-.k9-entry-photo-button{background:#34414b!important;border-color:#56636e!important;color:#fff!important}
-.k9-entry-photo-name{color:#4b5862!important}
-
-/* Saved pedigree presentation: the same pearl stone and transparent, dark-edged cards. */
-.pedigree-heritage{
- padding:clamp(14px,2.5vw,24px)!important;
-}
-.pedigree-heritage:before{display:none!important}
-.pedigree-heritage-head{
- text-align:left!important;
- border-bottom:1px solid rgba(62,73,83,.30)!important;
-}
-.pedigree-heritage-kicker{color:#4d5b66!important}
-.pedigree-heritage-head h2{color:#202a33!important}
-.pedigree-heritage-meta{color:#4e5b65!important}
-.pedigree-generation-label{color:#3d4a54!important}
-.pedigree-node{
- background:rgba(255,255,255,.13)!important;
- border:1.6px solid #505c66!important;
- color:#1d2730!important;
- border-radius:7px!important;
- box-shadow:inset 0 1px 0 rgba(255,255,255,.58),0 2px 5px rgba(22,30,37,.08)!important;
-}
-.pedigree-node strong{color:#1d2730!important}
-.pedigree-node small{color:#4d5963!important}
-.pedigree-node.featured{
- background:rgba(255,255,255,.25)!important;
- color:#17212a!important;
- border:2px solid #343f48!important;
-}
-.pedigree-node.featured small{color:#45515b!important}
-.pedigree-node.empty{
- background:rgba(255,255,255,.08)!important;
- border:1.5px dashed #66727c!important;
- color:#606b75!important;
-}
-.pedigree-column-link{color:#3f4b55!important}
-.pedigree-heritage-foot{
- color:#4c5963!important;
- border-color:rgba(62,73,83,.30)!important;
-}
-@media(max-width:680px){
- .k9-entry-tree,.pedigree-heritage{background-attachment:scroll!important}
- .pedigree-generation.pedigree-column{flex-basis:154px;min-width:154px}
-}
-@media print{
- .pedigree-heritage{
-  -webkit-print-color-adjust:exact;
-  print-color-adjust:exact;
-  box-shadow:none!important;
-  break-inside:avoid;
- }
-}
-</style>
