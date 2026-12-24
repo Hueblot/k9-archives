@@ -83,14 +83,14 @@ const assert = require('node:assert/strict');
       const input = document.querySelector('#breedSearchInput');
       return input && input.value === 'American Bulldog';
     });
-    assert.match(await page.locator('#breedVoiceStatus').textContent(), /Review the text before saving|Updated field|Voice understood|Listening/i);
+    assert.match(await page.locator('#breedVoiceStatus').textContent(), /Breed understood|Heard:|Understanding your speech|Listening/i);
 
-    // Canine Search uses the same site-wide tap-to-speak handler.
+    // Canine Search uses its own intelligent public voice path and never opens member authentication.
     await page.evaluate(() => { window.__speechTranscript = 'Canine Search Voice'; });
     await page.locator('#homeSearch').click();
     await page.waitForFunction(() => document.querySelector('#homeSearch')?.value === 'Canine Search Voice');
 
-    // Double-tap toggles guided mode even on the home search field.
+    // Double-tapping a public search field must not invoke authenticated guided form entry.
     await page.evaluate(() => {
       window.SpeechRecognition = class {
         start() {}
@@ -98,9 +98,8 @@ const assert = require('node:assert/strict');
       };
     });
     await page.locator('#homeSearch').dblclick();
-    await page.waitForFunction(() => k9GuidedVoiceMode === true);
-    await page.locator('#homeSearch').dblclick();
-    await page.waitForFunction(() => k9GuidedVoiceMode === false);
+    await page.waitForTimeout(30);
+    assert.equal(await page.evaluate(() => k9GuidedVoiceMode), false, 'Public search fields must not enter authenticated guided mode.');
 
     // Add a Dog defaults to voice; corrections never require switching to manual.
     await page.locator('nav [data-view="add"]').click();
