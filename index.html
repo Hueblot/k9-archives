@@ -1357,7 +1357,7 @@ function renderPedigreeLibraryTemplate(d,pd){
   for(let i=0;i<names.length;i++)html+=pedigreeNode(names[i],roles[i],gen===1);
   html+='</div>'+(gen<depth?'<div class="pedigree-column-link" aria-hidden="true">›</div>':'');
  }
- html+='</div><div class="pedigree-heritage-foot">'+depth+' generations · A living record of lineage</div></div><div class="pedigree-heritage-actions"><button class="btn" type="button" onclick="openPedigreeAnalysisById(\''+esc(d.id)+'\')">ANALYZE PEDIGREE</button><button class="btn secondary" type="button" onclick="show(&quot;certificate&quot;)">PAID PRINT COPY · LOCKED</button></div>';
+ html+='</div><div class="pedigree-heritage-foot">'+depth+' generations · A living record of lineage</div></div><div class="pedigree-heritage-actions"><button class="btn" type="button" onclick="openPedigreeAnalysisById(\''+esc(d.id)+'\')">ANALYZE PEDIGREE</button><button class="btn secondary" type="button" onclick="printDogPedigreeById(\'"+esc(d.id)+"\')">PRINT PEDIGREE</button></div>';
  return html;
 }
 function openPedigreeAnalysisById(id){
