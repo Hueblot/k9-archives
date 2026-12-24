@@ -417,9 +417,9 @@ input:focus,select:focus,textarea:focus{border-color:rgba(183,243,74,.62);box-sh
 
 .k9-world-voice{min-width:105px;white-space:nowrap}.k9-world-voice[aria-pressed="true"]{border-color:#d7e0e8;background:#465361;color:#fff;box-shadow:0 0 0 2px rgba(215,224,232,.12)}#worldVoiceStatus{margin:8px 3px 0;min-height:18px}@media(max-width:650px){.k9-world-voice{width:100%;min-height:44px}}\n
 /* K9 site-wide voice assistant */
-#k9VoiceLauncher{position:fixed;right:18px;bottom:18px;z-index:10020;border:1px solid #d5dde5;border-radius:999px;padding:13px 18px;background:linear-gradient(135deg,#e3e9ef,#84919e);color:#10151a;font-weight:800;box-shadow:0 12px 35px #0009;display:flex;align-items:center;gap:9px}
+#k9VoiceLauncher{display:none!important;position:fixed;right:18px;bottom:18px;z-index:10020;border:1px solid #d5dde5;border-radius:999px;padding:13px 18px;background:linear-gradient(135deg,#e3e9ef,#84919e);color:#10151a;font-weight:800;box-shadow:0 12px 35px #0009;display:flex;align-items:center;gap:9px}
 #k9VoiceLauncher .k9-vmic{font-size:18px}
-#k9VoicePanel{position:fixed;right:18px;bottom:82px;z-index:10021;width:min(410px,calc(100vw - 28px));max-height:min(72vh,650px);overflow:auto;border:1px solid #75818d;border-radius:16px;background:linear-gradient(145deg,#20262d,#0d1116);color:#eef2f6;box-shadow:0 24px 70px #000d;padding:18px}
+#k9VoicePanel{display:none!important;position:fixed;right:18px;bottom:82px;z-index:10021;width:min(410px,calc(100vw - 28px));max-height:min(72vh,650px);overflow:auto;border:1px solid #75818d;border-radius:16px;background:linear-gradient(145deg,#20262d,#0d1116);color:#eef2f6;box-shadow:0 24px 70px #000d;padding:18px}
 #k9VoicePanel[hidden]{display:none}
 .k9-voice-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.k9-voice-head strong{font-size:16px;letter-spacing:.04em}.k9-voice-close{background:transparent;border:1px solid #58636e;color:#e8edf2;border-radius:8px;padding:6px 10px}
 .k9-voice-sub{color:#aeb8c2;font-size:12px;margin:7px 0 14px}.k9-voice-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.k9-voice-actions button{flex:1;min-width:110px}.k9-voice-status{font-size:12px;color:#c3ced8;min-height:20px;margin:9px 0}.k9-voice-transcript{min-height:92px;resize:vertical;background:#090d11;border-color:#63707c}.k9-voice-examples{font-size:11px;color:#9faab5;line-height:1.7;margin-top:10px}.k9-voice-live{display:inline-flex;align-items:center;gap:7px;color:#e5edf5;font-size:12px}.k9-voice-dot{width:8px;height:8px;border-radius:50%;background:#d85b5b;box-shadow:0 0 12px #d85b5b}
@@ -994,7 +994,7 @@ input:focus,select:focus,textarea:focus{border-color:rgba(183,243,74,.62);box-sh
 <p class="muted">Find outside pedigrees, read their source pages, and collect imported dogs in a temporary workspace for comparison.</p>
 <div class="panel k9-world-hub">
  <div class="k9-world-heading"><div><div class="eyebrow">K9 ARCHIVES · WORLDWIDE PEDIGREE FINDER</div><h2>Find the bloodline. Import the pedigree.</h2><p class="muted">Search public dog pedigree databases and source pages worldwide. Select a result to send it straight to the K9 Archives reader.</p></div><div class="k9-world-mark" aria-hidden="true">K9<span> / </span>WORLD</div></div>
- <div class="k9-world-searchbar"><input id="breedingSearchInput" placeholder="Dog name or registration number…" aria-label="Dog name or registration number" onkeydown="if(event.key==='Enter')searchWorldwide()"><button class="btn secondary k9-world-voice" id="worldVoiceBtn" type="button" onclick="startWorldwideVoiceSearch()" aria-label="Speak dog name to search"><span aria-hidden="true">🎙</span> Speak</button><button class="btn" id="worldSearchBtn" type="button" onclick="searchWorldwide()">Search Pedigrees <span aria-hidden="true">→</span></button></div><p id="worldVoiceStatus" class="muted small" aria-live="polite">Type a dog name or tap Speak to search by voice. You can always edit the words before searching.</p>
+ <div class="k9-world-searchbar"><input id="breedingSearchInput" placeholder="Tap to speak or type a dog name or registration number…" aria-label="Dog name or registration number" onkeydown="if(event.key==='Enter')searchWorldwide()"><button class="btn" id="worldSearchBtn" type="button" onclick="searchWorldwide()">Search Pedigrees <span aria-hidden="true">→</span></button></div><p id="worldVoiceStatus" class="muted small" aria-live="polite">Tap the search field to speak, or type the dog name. Double-tap the field for guided voice entry.</p>
  <div class="k9-world-foot"><span><i></i> PEDIGREE SOURCES ONLY</span><span>PUBLICLY ACCESSIBLE PAGES</span><span>REVIEW BEFORE ARCHIVING</span></div>
  <div id="worldResults" class="k9-world-results" style="display:none"></div>
  <div id="pedigreeImportWorkspace" class="k9-reader-drawer" style="display:none">
@@ -1110,7 +1110,7 @@ let k9Recognition=null;
 let k9RecognitionSession=0;
 let k9RecognitionTargetId=null;
 let pedigreeEntryMode='voice';
-function voiceStatusFor(target){if(target&&target.id==='homeSearch')return document.getElementById('homeSearchVoiceStatus');if(target&&target.id==='breedSearchInput')return document.getElementById('breedVoiceStatus');const detail=target&&target.closest('#pedigreeDetailPanel');return detail?detail.querySelector('#detailVoiceStatus'):document.getElementById('voiceStatus')}
+function voiceStatusFor(target){if(target&&target.id==='homeSearch')return document.getElementById('homeSearchVoiceStatus');if(target&&target.id==='breedSearchInput')return document.getElementById('breedVoiceStatus');if(target&&target.id==='breedingSearchInput')return document.getElementById('worldVoiceStatus');const detail=target&&target.closest('#pedigreeDetailPanel');return detail?detail.querySelector('#detailVoiceStatus'):document.getElementById('voiceStatus')}
 function setPedigreeEntryMode(mode){
  pedigreeEntryMode=mode==='manual'?'manual':'voice';
  if(pedigreeEntryMode==='manual')stopVoiceForManualTyping();
@@ -1225,6 +1225,7 @@ function dictateInto(id){
     if(session!==k9RecognitionSession||k9Recognition!==rec)return;
     applyK9VoiceValue(target,result.text);
     status.textContent=(result.smart?'AI voice correction applied. ':'Voice entry captured. ')+(errorText||'Review the text before saving.');
+    if(k9GuidedVoiceMode)advanceK9GuidedVoice(target);
     if(result.error)status.textContent+=' AI service unavailable; browser recognition was used.';
    }else status.textContent=errorText||'Microphone is idle. No clear speech was captured; tap the field to try again.';
    k9Recognition=null;k9RecognitionTargetId=null;
@@ -1917,6 +1918,36 @@ function applyK9SiteVoice(){
  k9SetVoiceStatus('I heard the words, but I could not safely match them to a website command. Edit the text, or tap a field and use Voice Assist to dictate there. Nothing was saved or changed.');
 }
 document.addEventListener('focusin',e=>{if(e.target?.matches?.('input:not([type=button]):not([type=submit]),textarea')&&!e.target.closest('#k9VoicePanel'))k9SiteVoiceFieldId=e.target.id||null});
+/* Field-first voice: one tap dictates; double-tap toggles guided entry. */
+let k9GuidedVoiceMode=false,k9FieldTapTimer=null,k9LastVoiceField=null;
+function k9VoiceEligibleField(el){
+ if(!el||!el.matches?.('input,textarea')||el.closest('#k9VoicePanel'))return false;
+ if(el.disabled||el.readOnly||el.type==='hidden'||['button','submit','reset','checkbox','radio','file','password'].includes(el.type))return false;
+ if(el.getClientRects().length===0)return false;
+ return true;
+}
+function k9GuidedFields(from){
+ const scope=from?.closest('form')||from?.closest('.view')||document;
+ return Array.from(scope.querySelectorAll('input,textarea')).filter(k9VoiceEligibleField);
+}
+function advanceK9GuidedVoice(from){
+ const fields=k9GuidedFields(from),index=fields.indexOf(from),next=fields[index+1];
+ if(!next){k9GuidedVoiceMode=false;const st=voiceStatusFor(from);if(st)st.textContent+=' Guided entry complete.';return}
+ next.focus({preventScroll:false});k9LastVoiceField=next;setTimeout(()=>{if(k9GuidedVoiceMode&&document.activeElement===next)dictateInto(next.id)},180);
+}
+document.addEventListener('click',e=>{
+ const field=e.target?.closest?.('input,textarea');if(!k9VoiceEligibleField(field))return;
+ if(k9FieldTapTimer)clearTimeout(k9FieldTapTimer);
+ k9FieldTapTimer=setTimeout(()=>{k9FieldTapTimer=null;if(!k9GuidedVoiceMode)dictateInto(field.id)},260);
+});
+document.addEventListener('dblclick',e=>{
+ const field=e.target?.closest?.('input,textarea');if(!k9VoiceEligibleField(field))return;
+ if(k9FieldTapTimer)clearTimeout(k9FieldTapTimer);k9FieldTapTimer=null;
+ k9GuidedVoiceMode=!k9GuidedVoiceMode;k9LastVoiceField=field;
+ const st=voiceStatusFor(field);if(st)st.textContent=k9GuidedVoiceMode?'Guided voice entry is on. Speak each field; after each accepted value, the next field will listen. Double-tap any field to turn guided mode off.':'Guided voice entry is off. Tap a field to dictate.';
+ if(k9GuidedVoiceMode)dictateInto(field.id);else if(k9Recognition){k9RecognitionSession++;try{k9Recognition.stop()}catch(_){}k9Recognition=null;k9RecognitionTargetId=null}
+});
+
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('k9VoicePanel')?.hidden)closeK9VoicePanel()});
 \n</script>
 </body></html>
