@@ -1184,7 +1184,7 @@ async function finishPublicVoice(target,status,spoken,audioBlob,field){
   target.value=match||value;const panel=document.getElementById('breedHomePanel');
   if(match)panel.dataset.selectedBreed=match;else delete panel.dataset.selectedBreed;
   target.dispatchEvent(new Event('input',{bubbles:true}));target.dispatchEvent(new Event('change',{bubbles:true}));renderBreedDirectory(target.value);
-  status.textContent=match?'Breed understood: '+match+'.':'Heard: '+value+'. Check the closest breed in the list or type to correct it.';
+  status.textContent=!result.smart?'Heard: '+value+'. Intelligent voice correction is offline; choose the matching breed from the list or correct the text.':match?'Breed understood: '+match+'.':'Heard: '+value+'. Check the closest breed in the list or type to correct it.';
  }else{target.value=value;target.dispatchEvent(new Event('input',{bubbles:true}));target.dispatchEvent(new Event('change',{bubbles:true}));status.textContent=(result.smart?'Understood: ':'Heard: ')+value+'. Press Search Dogs or Enter.'}
 }
 function startPublicVoice(field){
