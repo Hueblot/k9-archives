@@ -415,7 +415,7 @@ input:focus,select:focus,textarea:focus{border-color:rgba(183,243,74,.62);box-sh
 .k9-reader-drawer .panel{background:rgba(6,9,13,.45);border-color:#48535e}
 @media(max-width:650px){.k9-world-heading{display:block}.k9-world-mark{display:inline-block;margin-top:15px}.k9-world-searchbar{flex-direction:column;padding:9px}.k9-world-searchbar .btn{width:100%;min-height:47px}.k9-world-foot{gap:8px 13px;font-size:9px}.k9-result-card{grid-template-columns:1fr;gap:10px}.k9-result-actions{justify-content:flex-start}.k9-reader-drawer{padding:13px}}
 
-</style>
+.k9-world-voice{min-width:105px;white-space:nowrap}.k9-world-voice[aria-pressed="true"]{border-color:#d7e0e8;background:#465361;color:#fff;box-shadow:0 0 0 2px rgba(215,224,232,.12)}#worldVoiceStatus{margin:8px 3px 0;min-height:18px}@media(max-width:650px){.k9-world-voice{width:100%;min-height:44px}}\n</style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <style>
@@ -986,7 +986,7 @@ input:focus,select:focus,textarea:focus{border-color:rgba(183,243,74,.62);box-sh
 <p class="muted">Find outside pedigrees, read their source pages, and collect imported dogs in a temporary workspace for comparison.</p>
 <div class="panel k9-world-hub">
  <div class="k9-world-heading"><div><div class="eyebrow">K9 ARCHIVES · WORLDWIDE PEDIGREE FINDER</div><h2>Find the bloodline. Import the pedigree.</h2><p class="muted">Search public dog pedigree databases and source pages worldwide. Select a result to send it straight to the K9 Archives reader.</p></div><div class="k9-world-mark" aria-hidden="true">K9<span> / </span>WORLD</div></div>
- <div class="k9-world-searchbar"><input id="breedingSearchInput" placeholder="Dog name or registration number…" aria-label="Dog name or registration number" onkeydown="if(event.key==='Enter')searchWorldwide()"><button class="btn" id="worldSearchBtn" type="button" onclick="searchWorldwide()">Search Pedigrees <span aria-hidden="true">→</span></button></div>
+ <div class="k9-world-searchbar"><input id="breedingSearchInput" placeholder="Dog name or registration number…" aria-label="Dog name or registration number" onkeydown="if(event.key==='Enter')searchWorldwide()"><button class="btn secondary k9-world-voice" id="worldVoiceBtn" type="button" onclick="startWorldwideVoiceSearch()" aria-label="Speak dog name to search"><span aria-hidden="true">🎙</span> Speak</button><button class="btn" id="worldSearchBtn" type="button" onclick="searchWorldwide()">Search Pedigrees <span aria-hidden="true">→</span></button></div><p id="worldVoiceStatus" class="muted small" aria-live="polite">Type a dog name or tap Speak to search by voice. You can always edit the words before searching.</p>
  <div class="k9-world-foot"><span><i></i> PEDIGREE SOURCES ONLY</span><span>PUBLICLY ACCESSIBLE PAGES</span><span>REVIEW BEFORE ARCHIVING</span></div>
  <div id="worldResults" class="k9-world-results" style="display:none"></div>
  <div id="pedigreeImportWorkspace" class="k9-reader-drawer" style="display:none">
@@ -1611,6 +1611,21 @@ async function searchArchive(fromArchive=false){
  const cfg=getDbConfig();if(cfg.url&&cfg.key){try{const term=q.replace(/[,*()]/g,' ').trim();const params=new URLSearchParams({select:'id,name,breed,kennel,sire_name,dam_name,source_url',or:'(name.ilike.*'+term+'*,breed.ilike.*'+term+'*)',limit:'25'});const res=await fetch(cfg.url+'/rest/v1/dogs?'+params.toString(),{headers:{apikey:cfg.key,Authorization:'Bearer '+cfg.key}});if(res.ok){const rows=await res.json();if(rows.length){box.className='panel';box.innerHTML='<strong>Approved shared K9 Archives records</strong>'+rows.map(d=>'<div class="dogrow"><strong>'+esc(d.name)+'</strong><div class="muted small">'+esc(d.breed)+' · '+esc(d.kennel||'Breeder not listed')+'</div><div class="muted small">Sire: '+esc(d.sire_name||'Not entered')+' · Dam: '+esc(d.dam_name||'Not entered')+'</div>'+(safeExternalUrl(d.source_url)?'<a target="_blank" rel="noopener" href="'+esc(safeExternalUrl(d.source_url))+'">Original source</a>':'')+'</div>').join('')}else if(!matches.length){box.className='empty';box.textContent='No approved records found in the shared database or your private archive.'}}else if(!matches.length){box.textContent='Shared database is not ready. Check Account setup.'}}catch(e){if(!matches.length)box.textContent='Could not reach shared database. Check Account setup.'}}
 }
 const K9_WORLD_SEARCH_FUNCTION='https://fbijmancwvkkvkewtrcc.supabase.co/functions/v1/k9-worldwide-search';
+function startWorldwideVoiceSearch(){
+ const SR=voiceSupport(),target=document.getElementById('breedingSearchInput'),status=document.getElementById('worldVoiceStatus'),button=document.getElementById('worldVoiceBtn');
+ if(!target||!status||!button)return;
+ if(!SR){status.textContent='Voice search is not supported in this browser. Type the dog name instead, or use your keyboard microphone.';return}
+ if(k9Recognition){status.textContent='Another voice entry is using the microphone. Let it finish before starting Worldwide Search voice input.';return}
+ const session=++k9RecognitionSession;let rec;
+ try{rec=new SR()}catch(e){status.textContent='Could not start the microphone. Check browser permission or type the name.';return}
+ k9Recognition=rec;k9RecognitionTargetId='worldwide-search';rec.lang='en-US';rec.continuous=false;rec.interimResults=true;rec.maxAlternatives=3;
+ button.setAttribute('aria-pressed','true');button.textContent='Listening…';status.textContent='Listening. Say the dog’s registered name, call name, or registration number.';
+ let finalText='',submitted=false;
+ rec.onresult=e=>{if(session!==k9RecognitionSession||k9Recognition!==rec)return;let interim='';for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)finalText+=e.results[i][0].transcript;else interim+=e.results[i][0].transcript}if(interim)status.textContent='Hearing: '+interim};
+ rec.onerror=e=>{if(session!==k9RecognitionSession||k9Recognition!==rec)return;const msg=e.error==='not-allowed'?'Microphone permission was denied. Allow microphone access or type the name.':e.error==='no-speech'?'No speech was detected. Tap Speak to try again, or type the name.':'Voice search stopped ('+e.error+'). You can type the name instead.';status.textContent=msg};
+ rec.onend=()=>{if(session!==k9RecognitionSession||k9Recognition!==rec)return;k9Recognition=null;k9RecognitionTargetId=null;button.removeAttribute('aria-pressed');button.innerHTML='<span aria-hidden="true">🎙</span> Speak';const value=normalizeSpokenSpelling(finalText);if(value){target.value=value;status.textContent='Recognized: “'+value+'”. Starting pedigree search…';if(!submitted){submitted=true;searchWorldwide()}}else if(!status.textContent.includes('denied')&&!status.textContent.includes('detected')&&!status.textContent.includes('stopped'))status.textContent='No clear words were captured. Tap Speak to retry or type the name.'};
+ try{rec.start()}catch(e){if(session===k9RecognitionSession){k9Recognition=null;k9RecognitionTargetId=null;button.removeAttribute('aria-pressed');button.innerHTML='<span aria-hidden="true">🎙</span> Speak';status.textContent='Could not start listening. Check microphone permission or type the name.'}}
+}
 function closePedigreeReader(){
  const workspace=document.getElementById('pedigreeImportWorkspace');
  if(workspace)workspace.style.display='none';
