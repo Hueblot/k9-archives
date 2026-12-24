@@ -629,6 +629,60 @@ input:focus,select:focus,textarea:focus{border-color:rgba(183,243,74,.62);box-sh
  }
 }
 </style>
+
+<style id="k9-pedigree-studio-canvas">
+/* The Pearl Marble artwork belongs to the complete Build a Pedigree canvas.
+   Generation columns remain data-driven and expand from 3 through 10. */
+#add #pedigreeEntryTree{width:100%;max-width:100%;min-width:0}
+#add .k9-entry-tree{
+ box-sizing:border-box;width:100%;max-width:100%;min-height:300px;
+ padding:clamp(16px,2.8vw,30px)!important;
+ border:1.5px solid #414c56!important;border-radius:16px!important;
+ background-color:#eef0f1!important;
+ background-image:
+  radial-gradient(ellipse at 15% 8%,rgba(255,255,255,.98),transparent 48%),
+  radial-gradient(ellipse at 88% 88%,rgba(184,193,201,.34),transparent 44%),
+  linear-gradient(130deg,rgba(250,251,251,.96),rgba(225,230,233,.91) 50%,rgba(247,248,248,.97)),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 800'%3E%3Cg fill='none' stroke='%236b7781' stroke-width='2' opacity='.27'%3E%3Cpath d='M-80 120 C100 70 160 210 310 145 S520 15 700 105 970 205 1280 65'/%3E%3Cpath d='M-80 132 C100 82 160 222 310 157 S520 27 700 117 970 217 1280 77' stroke-width='5' opacity='.4'/%3E%3Cpath d='M-100 555 C110 430 230 650 420 525 S650 365 830 470 1080 610 1300 430'/%3E%3Cpath d='M-100 568 C110 443 230 663 420 538 S650 378 830 483 1080 623 1300 443' stroke-width='5' opacity='.34'/%3E%3Cpath d='M260 -60 C320 100 180 190 290 350 S430 580 350 860'/%3E%3Cpath d='M900 -60 C820 110 1010 190 900 370 S850 610 1010 860' opacity='.4'/%3E%3C/g%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='1' opacity='.8'%3E%3Cpath d='M-80 116 C100 66 160 206 310 141 S520 11 700 101 970 201 1280 61'/%3E%3Cpath d='M-100 551 C110 426 230 646 420 521 S650 361 830 466 1080 606 1300 426'/%3E%3C/g%3E%3C/svg%3E")!important;
+ background-size:cover,cover,cover,cover!important;background-position:center!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.96),inset 0 0 0 5px rgba(255,255,255,.22),0 16px 38px rgba(20,29,37,.18)!important;
+ color:#202830!important;overflow-x:auto!important;overscroll-behavior-x:contain;
+}
+#add .k9-entry-tree-head{padding:2px 2px 14px!important;border-bottom:1px solid rgba(58,70,80,.25);margin-bottom:14px!important}
+#add .k9-entry-tree-head strong{color:#202830!important}
+#add .k9-entry-tree-head small,#add .k9-tree-note{color:#4c5963!important}
+#add .k9-tree-columns{width:max-content;min-width:100%;align-items:stretch!important;gap:10px!important;padding:12px 4px 16px!important}
+#add .k9-tree-column{
+ flex:0 0 174px!important;width:174px!important;min-width:174px!important;
+ background:rgba(255,255,255,.10)!important;border:1px solid rgba(68,80,90,.18)!important;
+ border-radius:10px!important;padding:9px!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.52)!important;
+}
+#add .k9-tree-generation{color:#35424c!important;border-bottom:1px solid rgba(57,70,81,.22)!important;padding-bottom:7px}
+#add .k9-tree-square{
+ background:rgba(255,255,255,.24)!important;border:1.6px solid #4b5863!important;
+ border-radius:8px!important;color:#202830!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.78),0 3px 8px rgba(24,33,41,.10)!important;
+}
+#add .k9-tree-square label,#add .k9-ancestor-breed label{color:#45525d!important}
+#add .k9-tree-square input,#add .k9-ancestor-breed input{
+ background:rgba(255,255,255,.48)!important;border:1px solid rgba(65,78,89,.42)!important;
+ color:#18232c!important;text-align:center!important;
+}
+#add .k9-tree-square input::placeholder{color:#69757e!important}
+#add .k9-tree-square.root{background:rgba(255,255,255,.38)!important;border:2px solid #303c46!important}
+#add .k9-tree-link{color:#3e4b56!important}
+#add .k9-entry-photo-button{background:#34414b!important;border-color:#56636e!important;color:#fff!important}
+#add .k9-entry-photo-name{color:#4b5862!important}
+@media(max-width:680px){
+ #add .k9-entry-tree{padding:12px!important}
+ #add .k9-tree-column{flex-basis:158px!important;width:158px!important;min-width:158px!important}
+}
+@media print{
+ #add .k9-entry-tree{-webkit-print-color-adjust:exact;print-color-adjust:exact;box-shadow:none!important}
+}
+</style>
+
 </head>
 <body>
 <header><div class="shell top">
