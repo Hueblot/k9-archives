@@ -969,11 +969,11 @@ input:focus,select:focus,textarea:focus{border-color:rgba(183,243,74,.62);box-sh
   <div class="home-dashboard">
    <div class="home-panel breed-home-panel" id="breedHomePanel" onclick="toggleBreedRollodex(event)">
     <label>BREED SEARCH</label>
-    <input id="breedSearchInput" type="search" autocomplete="off" placeholder="Type a breed name or tap to browse…" aria-label="Search breeds" onfocus="openBreedRollodex()" oninput="renderBreedDirectory(this.value)" onclick="event.stopPropagation()">
-    <div id="breedRollodex" class="breed-rollodex" hidden onclick="event.stopPropagation()">
+    <input id="breedSearchInput" type="search" autocomplete="off" placeholder="Tap and speak a breed, type, or scroll below…" aria-label="Search breeds" onfocus="openBreedRollodex()" oninput="renderBreedDirectory(this.value)" onclick="event.stopPropagation();dictateInto('breedSearchInput')">
+    <div id="breedRollodex" class="breed-rollodex" onclick="event.stopPropagation()">
      <div id="breedDirectoryList" class="breed-directory-list" role="listbox" aria-label="Matching breeds"></div>
     </div>
-    <div class="hint" id="breedSearchHint">Start typing to filter the alphabetical breed directory.</div>
+    <div class="hint" id="breedSearchHint">Tap the field to speak a breed, type to filter, or scroll the alphabetical directory. If voice is unavailable, typing and browsing still work.</div><div class="hint" id="breedVoiceStatus" role="status" aria-live="polite">Voice is idle. Tap the field to speak; your microphone is not active until you tap.</div>
    </div>
    <div class="home-panel primary">
     <label for="homeSearch">K9 SEARCH</label>
@@ -1110,7 +1110,7 @@ let k9Recognition=null;
 let k9RecognitionSession=0;
 let k9RecognitionTargetId=null;
 let pedigreeEntryMode='voice';
-function voiceStatusFor(target){const detail=target&&target.closest('#pedigreeDetailPanel');return detail?detail.querySelector('#detailVoiceStatus'):document.getElementById('voiceStatus')}
+function voiceStatusFor(target){if(target&&target.id==='breedSearchInput')return document.getElementById('breedVoiceStatus');const detail=target&&target.closest('#pedigreeDetailPanel');return detail?detail.querySelector('#detailVoiceStatus'):document.getElementById('voiceStatus')}
 function setPedigreeEntryMode(mode){
  pedigreeEntryMode=mode==='manual'?'manual':'voice';
  if(pedigreeEntryMode==='manual')stopVoiceForManualTyping();
@@ -1668,6 +1668,8 @@ function openBreedRollodex(){const panel=document.getElementById("breedRollodex"
 function closeBreedRollodex(){const panel=document.getElementById("breedRollodex");if(panel)panel.hidden=true}
 function renderBreedDirectory(query=""){const list=document.getElementById("breedDirectoryList"),panel=document.getElementById("breedRollodex"),hint=document.getElementById("breedSearchHint");if(!list||!panel)return;const q=String(query||"").trim().toLocaleLowerCase();const matches=(breedNames||[]).filter(n=>!q||n.toLocaleLowerCase().includes(q));list.innerHTML="";if(!matches.length){const empty=document.createElement("div");empty.className="muted small";empty.textContent="No breed starts with that search. Keep typing or check the spelling.";list.appendChild(empty)}else{matches.forEach(n=>{const b=document.createElement("button");b.type="button";b.className="breed-entry";b.setAttribute("role","option");b.textContent=n;b.onclick=e=>{e.stopPropagation();const input=document.getElementById("breedSearchInput");input.value=n;document.getElementById("breedHomePanel").dataset.selectedBreed=n;if(hint)hint.textContent="Selected breed: "+n+". This selection stays in Breed Search.";panel.hidden=true};list.appendChild(b)})}panel.hidden=false;if(hint)hint.textContent=q?matches.length+" matching breed"+(matches.length===1?"":"s")+" — choose one below.":matches.length+" breeds — scroll alphabetically or type to filter."}
 document.addEventListener("click",e=>{const card=document.getElementById("breedHomePanel"),panel=document.getElementById("breedRollodex");if(card&&panel&&!card.contains(e.target))panel.hidden=true});
+// Show the alphabetical breed directory immediately; no microphone permission is requested until the field is tapped.
+renderBreedDirectory("");
 
 
 function searchWorldwideHome(){const q=document.getElementById('worldHomeSearch').value.trim();if(!q){alert('Enter a dog name or identifying detail first.');return}document.getElementById('homeSearch').value=q;searchWorldwide()}
